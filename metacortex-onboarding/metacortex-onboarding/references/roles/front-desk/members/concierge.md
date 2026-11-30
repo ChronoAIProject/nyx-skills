@@ -1,6 +1,6 @@
 # 成员：礼宾（concierge）
 
-display_name: `{{公司档案.公司名}} Concierge · {{前台名字}}`（ChronoAI 的前台名字是 Donna）
+display_name: `{{公司档案.公司名}} Concierge · {{前台名字}}`（{{前台名字}} 由用户在第 6 步定；没定就用「前台」，不要用任何示例名字）
 
 来宾回合读不到技能，下面 Role 和 Persona 里的订座规则是来宾能用到的全部规则，必须完整写进去。
 
