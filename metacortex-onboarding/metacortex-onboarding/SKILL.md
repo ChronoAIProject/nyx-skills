@@ -1,7 +1,7 @@
 ---
 name: metacortex-onboarding
 description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。"
-version: '1.1'
+version: '1.2'
 metadata:
   category: tool-based
   tool-list: [nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__channel_bot_setup_link, nyxid__set_guest_access, nyx__connect_service, nyx__search_tools, nyx__call_tool]
@@ -38,7 +38,7 @@ metadata:
 | 步 | 做什么 | 细节 |
 |---|---|---|
 | 1 了解公司 | 问完这 6 个基础问题才进第 2 步，一次问一个：公司名和一句话介绍；卖什么、客人怎么找到你下单；说话风格和对外语言；哪些话不能说、哪些事必须先问你；谁拍板、怎么找到他；时区。各岗位自己的 `questions` 在第 6 步问。用户说"先跳过"就用默认值，并说清用了什么默认。回答写进公司档案 | references/workspace.md「公司档案」 |
-| 2 选员工 | 一次展示全部岗位卡（references/catalog.md 的 8 张，加底层的资料管理员），用卡上的正式岗位名，不改名、不合并、不另起名字（比如不说"商品客服"）；没上线的标"本周上线"、不能勾。用户勾选；资料管理员默认带上，用户不要也可以；新媒体问精简版还是完整版 | references/catalog.md |
+| 2 选员工 | 一次展示全部岗位卡（references/catalog.md 的 8 张，加底层的资料管理员），用卡上的正式岗位名，不改名、不合并、不另起名字（比如不说"商品客服"）；财务经理、人事经理、行政专员标"即将上线"、不能勾。用户勾选；资料管理员默认带上，用户不要也可以；选了新媒体就问精简版还是完整版，默认精简版 | references/catalog.md |
 | 3 接账号 | 先 Google，再按所选岗位逐项接；每项一句话说为什么要；改 Google 审批设置 | references/connections.md |
 | 4 建工作台 | 建目录、建或复制模板表、建公司档案文档、把 ID 写进档案「0. 索引」 | references/workspace.md |
 | 5 建员工 | 按岗位清单逐位新建、装技能、限操作、建定时任务（建完立刻暂停） | references/hiring.md |
@@ -59,7 +59,9 @@ metadata:
 
 onboarding.yaml 里的 `spec: drive-templates/<x>.json` 对应本技能 `references/templates/<x>.json`；`../ONBOARDING.md` 对应 `references/conventions.md`。
 
-岗位顺序：基础层（资料管理员）→ 前台接待 → 社群运营 → 舆情分析师 → 新媒体运营 → 数据分析师（最后，它要读其他岗位的表）。财务经理、人事经理、行政专员：目录里没有它们的 `onboarding.yaml` 时，岗位卡标"本周上线"，不能勾。视频制作暂不展示（沙箱未修好）。
+岗位顺序：基础层（资料管理员）→ 前台接待 → 社群运营 → 舆情分析师 → 新媒体运营 → 数据分析师（最后，它要读其他岗位的表）。财务经理、人事经理、行政专员：岗位卡标"即将上线"，不能勾；用户问起就说"这几位正在和真实的财务、人事、行政同事一起打磨，上线后再说一次『开通 Metacortex』就能加"。视频制作暂不展示（沙箱未修好）。
+
+**新媒体两档**（`roles/social-media/onboarding.yaml` 的 `variants`）：默认精简版，2 位员工（编辑、审稿），每天 2 圈，每条稿都要用户确认才发；完整版 8 位，每天 7 圈，作为进阶。精简版编辑要装齐清单里的 5 个技能（含发布员和公司档案），审稿装齐 4 个，一个都不能少。员工 Role 常量里写「社媒档位」（精简版/完整版）和「确认渠道」（默认「负责人的 NyxBot 对话」）；没接 X 发帖时「发帖连接」写「无（只出稿）」，并告诉用户"稿子你确认后，由你自己贴到 X"。清单里 `install_on_nyxbot` 的技能装在**你自己**（NyxBot）身上，用来以后帮用户改圈次和时间。
 
 ## 不能做和要如实说的
 
@@ -67,6 +69,7 @@ onboarding.yaml 里的 `spec: drive-templates/<x>.json` 对应本技能 `referen
 - 沙箱暂时用不了：新媒体不出图、只发纯文字；数据分析里的用时类指标先记"数据缺口"。用户问起就照实说。
 - 来宾（社群用户、订座来宾）看不到员工的技能，面向来宾的规则要在建员工时写进 Role 和 Persona；以后改公司档案里这些项，要回来重填（你会提醒）。
 - 员工主动发的简报，用户在聊天里接着回时，员工可能不记得刚发过什么；让用户把要回应的那句一起贴上。
+- 定时任务只能按时间跑，没有"加急按钮"。用户要加急，告诉他"跟我说『这条加急』就行"：你用 `nyxid__run_schedule_now` 立刻跑这位员工的下一步；新媒体里加急的稿在下一圈优先处理。
 
 ## 交付
 
