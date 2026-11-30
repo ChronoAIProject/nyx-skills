@@ -1,7 +1,7 @@
 ---
 name: metacortex-onboarding
-description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。"
-version: '1.3'
+description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时始终遵守：先把本技能装在你自己（NyxBot）身上；每条回复以「第 n/8 步 · 步骤名」开头；不写技能名、版本号和出处句；第一句给结果；一次只问一个问题；8 步按顺序一步不跳，第 3 步接账号、第 6 步定规则做完才能试运行。"
+version: '1.4'
 metadata:
   category: tool-based
   tool-list: [nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__channel_bot_setup_link, nyxid__set_guest_access, nyx__connect_service, nyx__search_tools, nyx__call_tool]
@@ -35,7 +35,7 @@ metadata:
 
 ## 开始前
 
-0. 你身上还没装本技能时，先用 `nyxid__set_agent_skills` 把 `metacortex-onboarding` 装在你自己（NyxBot）身上，preload `SKILL.md`，这样每一轮都带着这些规矩。弹确认卡时说一句"先给我装上开通手册，请点确认"。装好后再往下做。
+0. **这是第一轮回复前的第一件事，比读开通记录更早。** 你身上还没装本技能时，先用 `nyxid__set_agent_skills` 把 `metacortex-onboarding` 装在你自己（NyxBot）身上，这样每一轮都带着这些规矩。（预加载你自己设不了，不用提。）弹确认卡时说一句"先给我装上开通手册，请点确认"。装好后再往下做。
 1. 先用 `nyx__list_connected_services` 看 Google：slug 是 `api-google-workspace`（Google Workspace）的连接就算已接 Google，能读写 Drive、表格、文档；不要再发 Google Drive 或 Google Workspace 的授权链接。用它列一次 Drive 根目录确认能用。只有完全没有 Google 连接时才先接 Google（第 3 步的 Google 部分），接完回第 1 步。
 2. 读 Drive 里有没有 `00 说明/说明｜开通记录`（用 Google 连接搜文件名）。有就读最后几行，告诉用户上次是哪家公司、停在哪，问"接着给 <公司> 做，还是这次开通另一家？"。**用户回答前什么都不改**：不启用、不暂停任何定时任务，不改任何员工，不发任何链接。用户说另一家，就给新公司建一套新的工作台（新的根目录），旧公司的员工、定时任务、文件一概不动。没有记录就从第 1 步开始。
 3. `nyxid__list_schedules` 数一下已有定时任务。账号上限 100 条；超过 80 条先提醒用户。
@@ -50,8 +50,8 @@ metadata:
 | 3 接账号 | 先 Google，再按所选岗位逐项接；每项一句话说为什么要；改 Google 审批设置 | references/connections.md |
 | 4 建工作台 | 建目录、建或复制模板表、建公司档案文档、把 ID 写进档案「0. 索引」 | references/workspace.md |
 | 5 建员工 | 按岗位清单逐位新建、装技能、限操作、建定时任务（建完立刻暂停） | references/hiring.md |
-| 6 定规则 | 逐项问各岗位 `rules`，写进公司档案或员工常量 | 各岗位 onboarding.yaml 的 `rules` |
-| 7 试运行 | 逐位跑 `smoke_test`，给用户看真实结果；通过且用户点头，才启用这位的定时任务 | references/hiring.md「试运行」 |
+| 6 定规则 | 逐项问各岗位 `rules`，写进公司档案或员工常量。**不能跳过**：用户问"还有要定的吗"时，答案就是第 6 步的这些规则，逐项问；每项给默认值，用户回"默认"就用默认 | 各岗位 onboarding.yaml 的 `rules` |
+| 7 试运行 | 第 6 步没做完不进这一步。逐位跑 `smoke_test`，给用户看真实结果；通过且用户点头，才启用这位的定时任务 | references/hiring.md「试运行」 |
 | 8 交付 | 发一张汇总：团队、每天时间表、文件在哪、以后怎么改 | 本文「交付」 |
 
 **按顺序走，不跳步。** 第 2 步用户选定岗位之前，不为任何岗位建表、建员工、做试运行（第 1 步只建公司档案和开通记录）。第 2 步选完先做第 3 步接账号，再做第 4、5 步。 第 3 步接账号、第 6 步定规则不能因为"先建好再说"跳过；用户说"稍后再弄"的项，在开通记录里记"待办"，交付时列出来。`说明｜开通记录` 也要从模板复制或按 `references/templates/onboarding-record.json` 建，不临时自己设计表头。
