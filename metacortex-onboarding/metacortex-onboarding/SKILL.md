@@ -1,7 +1,7 @@
 ---
 name: metacortex-onboarding
 description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时始终遵守：第一条回复只有一句话，并请用户确认把本技能装在你（NyxBot）自己身上；每条回复以「第 n/8 步 · 步骤名」开头；不写技能名、版本号和出处句（不说「开通手册 v2.0」「按手册」）；第一句给结果；一次只问一个问题；8 步按顺序一步不跳，第 3 步接账号单独一轮并等用户回答，第 6 步定规则做完才能试运行；每轮最多约 25 次工具调用，建员工一轮只建一位（每轮最多调用一次 spawn_subagent，建完就结束这一轮）；第 1 步 6 个问题都要真问，拍板人和时区也要问；第 3 步得到回答之前不建任何工作表；建每位员工前先读 references/hiring.md 和这位的 members/*.md，岗位说明和人设照 members/*.md 代码块原文只换占位，建完逐字比对；定时任务只建 references/schedules.md 里的、指令一字不改、建完暂停并回读核对；说任何状态前先用工具查实；用户对新媒体稿子的回复转给编辑，你不改工作单。"
-version: '2.2'
+version: '2.3'
 metadata:
   category: tool-based
   tool-list: [nyxid__list_subagents, nyxid__update_subagent, nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__channel_bot_setup_link, nyxid__set_guest_access, nyx__connect_service, nyx__search_tools, nyx__call_tool]
@@ -26,10 +26,12 @@ metadata:
 6. **第 6 步**：对每个已选岗位，逐条问它的 `rules`，一次一条。不能只问一个岗位就进第 7 步。
 7. **第 7 步**：每轮只给一位员工发试运行。
 
+8. **员工名额**：一个账号最多同时有 32 位员工，这是平台的硬上限，调不高。建员工前先用 `list_subagents` 数一下。名额不够时，列出用户已有的员工，问他停用哪几位（用户点头后再停用），不要建议"把上限调高"。
+
 ## 每条回复发出前先自查（四条都过才发）
 
 1. 开头是 `第 n/8 步 · <步骤名>`。
-2. 没有技能名、版本号、"按……流程""依据……"这类出处句，结尾也不写。错误示范：「本次沿用 metacortex-onboarding v1.2」「按前台接待手册 metacortex-front-desk v1.1」「岗位来源为 Metacortex 开通目录」。
+2. 没有技能名、版本号、"按……流程""依据……"这类出处句，结尾也不写。错误示范：「Metacortex 开通手册要求……」「本次沿用 metacortex-onboarding v1.2」「按前台接待手册 metacortex-front-desk v1.1」「岗位来源为 Metacortex 开通目录」。
 3. 第一句是结果或要用户做的事，不是"我会……""我先核对……"。
 4. 只问一个问题。
 
