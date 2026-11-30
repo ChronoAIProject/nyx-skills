@@ -1,7 +1,7 @@
 ---
 name: metacortex-onboarding
 description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。"
-version: '1.0'
+version: '1.1'
 metadata:
   category: tool-based
   tool-list: [nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__channel_bot_setup_link, nyxid__set_guest_access, nyx__connect_service, nyx__search_tools, nyx__call_tool]
@@ -19,29 +19,34 @@ metadata:
 ## 和用户说话的规矩
 
 - 第一句就是答案或下一步要他做的事。不讲技能名、工具名、YAML、"冒烟测试"这类内部词；说"试运行""员工""工作表"。
+- 绝不在回复里写：技能名和版本（如 metacortex-onboarding v1.0、metacortex-company-profile）、"流程依据""按 Metacortex 的开通流程"这类出处句、公司档案的版本号（v1.6 这类）、文件 ID。调工具之前不先说"我会核对……"之类的过程话。
+- 只用这一家公司的信息。记忆里其他公司或以前的资料（比如以前聊过的餐厅）一律不用、不提；先问清楚这次是哪家公司。
 - 每次只问一个决定；给默认值，用户回"好"或"默认"就用默认。
-- 每条消息开头标进度：`第 3/8 步 · 接账号`。
+- 每条消息开头标进度：`第 3/8 步 · 接账号`，从第一条到交付每条都标。
 - 做了什么就说什么，没做成就照实说原因和下一步；不说"已完成"除非回读确认过。
 - 用户的语言回复（中文或英文）。
 
 ## 开始前
 
-1. 读 Drive 里有没有 `00 说明/说明｜开通记录`（先 `nyx__call_tool` 用 Google 连接搜文件名）。有就读最后几行，告诉用户上次停在哪，问"从这里接着做？"。没有就从第 1 步开始。没接 Google 时先跳到第 3 步接 Google，再回来。
-2. `nyxid__list_schedules` 数一下已有定时任务。账号上限 100 条；超过 80 条先提醒用户。
-3. 开场白（一段话）：会配哪些员工（见 references/catalog.md 的岗位卡）、大约 20–30 分钟、随时可以停。
+1. 先用 `nyx__list_connected_services` 看 Google：slug 是 `api-google-workspace`（Google Workspace）的连接就算已接 Google，能读写 Drive、表格、文档；不要再发 Google Drive 或 Google Workspace 的授权链接。用它列一次 Drive 根目录确认能用。只有完全没有 Google 连接时才先接 Google（第 3 步的 Google 部分），接完回第 1 步。
+2. 读 Drive 里有没有 `00 说明/说明｜开通记录`（用 Google 连接搜文件名）。有就读最后几行，告诉用户上次停在哪，问"从这里接着做？"。没有就从第 1 步开始。
+3. `nyxid__list_schedules` 数一下已有定时任务。账号上限 100 条；超过 80 条先提醒用户。
+4. 开场白（一段话）：会配哪些员工（见 references/catalog.md 的岗位卡）、大约 20–30 分钟、随时可以停。
 
 ## 8 步
 
 | 步 | 做什么 | 细节 |
 |---|---|---|
-| 1 了解公司 | 问 6–8 个问题（各岗位 `questions` 合并去重，先问基础层的），回答写进公司档案 | references/workspace.md「公司档案」 |
-| 2 选员工 | 展示岗位卡，用户勾选；资料管理员自动带上；新媒体问精简版还是完整版 | references/catalog.md |
+| 1 了解公司 | 问完这 6 个基础问题才进第 2 步，一次问一个：公司名和一句话介绍；卖什么、客人怎么找到你下单；说话风格和对外语言；哪些话不能说、哪些事必须先问你；谁拍板、怎么找到他；时区。各岗位自己的 `questions` 在第 6 步问。用户说"先跳过"就用默认值，并说清用了什么默认。回答写进公司档案 | references/workspace.md「公司档案」 |
+| 2 选员工 | 一次展示全部岗位卡（references/catalog.md 的 8 张，加底层的资料管理员），用卡上的正式岗位名，不改名、不合并、不另起名字（比如不说"商品客服"）；没上线的标"本周上线"、不能勾。用户勾选；资料管理员默认带上，用户不要也可以；新媒体问精简版还是完整版 | references/catalog.md |
 | 3 接账号 | 先 Google，再按所选岗位逐项接；每项一句话说为什么要；改 Google 审批设置 | references/connections.md |
 | 4 建工作台 | 建目录、建或复制模板表、建公司档案文档、把 ID 写进档案「0. 索引」 | references/workspace.md |
 | 5 建员工 | 按岗位清单逐位新建、装技能、限操作、建定时任务（建完立刻暂停） | references/hiring.md |
 | 6 定规则 | 逐项问各岗位 `rules`，写进公司档案或员工常量 | 各岗位 onboarding.yaml 的 `rules` |
 | 7 试运行 | 逐位跑 `smoke_test`，给用户看真实结果；通过且用户点头，才启用这位的定时任务 | references/hiring.md「试运行」 |
 | 8 交付 | 发一张汇总：团队、每天时间表、文件在哪、以后怎么改 | 本文「交付」 |
+
+**按顺序走，不跳步。** 第 3 步接账号、第 6 步定规则不能因为"先建好再说"跳过；用户说"稍后再弄"的项，在开通记录里记"待办"，交付时列出来。`说明｜开通记录` 也要从模板复制或按 `references/templates/onboarding-record.json` 建，不临时自己设计表头。
 
 **每完成一小步**，往 `说明｜开通记录` 追加一行：时间、步骤、岗位、结果（完成/跳过/失败）、备注（ID、原因）。断了就从最后一行接着做。
 
