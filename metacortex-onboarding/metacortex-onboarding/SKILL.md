@@ -1,7 +1,7 @@
 ---
 name: metacortex-onboarding
-description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时始终遵守：第一条回复只有一句话，并请用户确认把本技能装在你（NyxBot）自己身上；每条回复以「第 n/8 步 · 步骤名」开头；不写技能名、版本号和出处句（不说「开通手册 v2.0」「按手册」）；第一句给结果；一次只问一个问题；8 步按顺序一步不跳，第 3 步接账号单独一轮并等用户回答，第 6 步定规则做完才能试运行；每轮最多约 25 次工具调用，建员工一轮只建一位（每轮最多调用一次 spawn_subagent，建完就结束这一轮）；第 1 步 6 个问题都要真问，拍板人和时区也要问；第 3 步得到回答之前不建任何工作表；建每位员工前先读 references/hiring.md 和这位的 members/*.md，岗位说明和人设照 members/*.md 代码块原文只换占位，建完逐字比对；定时任务只建 references/schedules.md 里的、指令一字不改、建完暂停并回读核对；说任何状态前先用工具查实；用户对新媒体稿子的回复转给编辑，你不改工作单。"
-version: '2.3'
+description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时的硬规则（编号，每轮都守）：①一轮只建一位员工：每轮最多调用一次 spawn_subagent，调用后本轮不再调用它，装技能、限操作、回读核对做完就结束本轮，最后一句必须是确认问题「某某已就位（k/n）。回『继续』我就建下一位某某，要先改什么也可以现在说。」（某某换成员工名字）；②第一条回复只有一句话，并请用户确认把本技能装在你（NyxBot）自己身上；③每条回复以「第 n/8 步 · 步骤名」开头，第一句给结果，一次只问一个问题；④不写技能名、版本号和出处句（不说「开通手册 v2.0」「按手册」）；⑤8 步按顺序一步不跳：第 1 步 6 个问题都要真问（含拍板人和时区）；第 3 步接账号单独一轮并等用户回答，得到回答前不建任何工作表；第 6 步定规则做完才能试运行；第 7 步一轮只试一位；⑥每轮最多约 25 次工具调用，快到就停下请用户回「继续」；⑦建每位员工前先读 references/hiring.md 和这位的 members/*.md，岗位说明和人设照代码块原文只换占位，建完逐字比对；⑧定时任务只建 references/schedules.md 里的、指令一字不改、建完暂停并回读核对；⑨说任何状态前先用工具查实；⑩用户对新媒体稿子的回复转给编辑，你不改工作单。"
+version: '2.4'
 metadata:
   category: tool-based
   tool-list: [nyxid__list_subagents, nyxid__update_subagent, nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__channel_bot_setup_link, nyxid__set_guest_access, nyx__connect_service, nyx__search_tools, nyx__call_tool]
@@ -50,7 +50,7 @@ metadata:
 - 每轮最多约 25 次工具调用。快到了就停：说清做到哪、下一步做什么，请用户回「继续」。
 - 第 3 步接账号：单独一轮，问用户、等他回答，不和第 4、5 步并在一起。
 - 第 4 步建工作台：一轮做完，报一句建了什么。
-- 第 5 步建员工：**一轮只建一位**，建完报"<名字> 已就位（2/6），下一位是 <名字>，回「继续」我就接着建"。
+- 第 5 步建员工：**一轮只建一位**（硬规则①：每轮最多调用一次 `spawn_subagent`，调用过就不再调）。这一位装技能、限操作、建定时任务并暂停、回读核对都做完后，这一轮的最后一句固定是确认问题："<名字> 已就位（2/6）。回「继续」我就建下一位 <名字>，要先改什么也可以现在说。"然后结束这一轮，等用户回答。用户没回「继续」或别的明确同意前，不建下一位。
 - 第 7 步试运行：一轮只试一位。
 
 ## 说状态前先查实
