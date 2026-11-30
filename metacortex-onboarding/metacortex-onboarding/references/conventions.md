@@ -10,12 +10,12 @@
 | 1 | 前台接待 Receptionist | [front-desk/onboarding.yaml](front-desk/onboarding.yaml) | 1 | 0 | 基础层 |
 | 2 | 社群运营 Community Manager | [community-support/onboarding.yaml](community-support/onboarding.yaml) | 1 | 0–1（买了舆情分析师才有回复队列） | 基础层 |
 | 3 | 舆情分析师 Social Listening Analyst | [brand-watch/onboarding.yaml](brand-watch/onboarding.yaml) | 1 | 3 | 基础层；回复要社群运营 |
-| 4 | 新媒体运营 Social Media Manager | [social-media/onboarding.yaml](social-media/onboarding.yaml) | 精简版 2 / 完整版 8 | 精简版 4 / 完整版 16（含 6 个加急 webhook） | 基础层 |
+| 4 | 新媒体运营 Social Media Manager | [social-media/onboarding.yaml](social-media/onboarding.yaml) | 精简版 2 / 完整版 8 | 精简版 4 / 完整版 10（对话里建不了 webhook，不建加急） | 基础层 |
 | 5 | 数据分析师 Data Analyst | [ops-retro/onboarding.yaml](ops-retro/onboarding.yaml) | 1 | 3（+ 每场活动 1 条一次性） | 基础层；最后开，读其他岗位的表 |
 | — | 视频制作（不展示，沙箱修好后开放） | [video-maker/onboarding.yaml](video-maker/onboarding.yaml) | 1 | 2 | 基础层 |
 | — | 财务经理、人事经理、行政专员 | 待 #278 | | | |
 
-**定时任务上限**：每个账号最多 100 条。M1 全开（精简版新媒体）共 12 条；5 个岗位全开、新媒体完整版加视频共 26 条。用户账号里原有的定时任务也算在内，开通前开通官先 `list_schedules` 数一下，超过 80 条就提醒用户。
+**定时任务上限**：每个账号最多 100 条。M1 全开（精简版新媒体）共 12 条；5 个岗位全开、新媒体完整版加视频共 20 条（新媒体完整版 10 条）。用户账号里原有的定时任务也算在内，开通前开通官先 `list_schedules` 数一下，超过 80 条就提醒用户。
 
 ## 二、通用约定
 
@@ -59,8 +59,8 @@
 3. **来宾回合读不到技能**：前台订座规则、社群客服的口径、舆情群里同事能做的事，都要在部署时整段写进 Role 和 Persona；改档案后要重填。
 4. **主动消息的上下文**：员工主动发的简报，用户在私聊里接着回时，员工不记得刚发过什么（#258 QA17）。
 5. **X 授权冲突**：同一个 X 应用加同一个账号，只保留最新一份授权，新授权会让旧的失效（11-30 实测）。
-6. **待 #279 端到端验证**：`create_schedule` 能不能直接建成暂停状态（不能就建完马上 `update_schedule` 暂停）；能不能在对话里建 webhook 型自动化（新媒体完整版的加急、视频回叫要用）；个人专员的 `connect_channel_bot` 和来宾设置。
-7. **新媒体精简版**：一位成员身兼选题、写手、发布三职，审稿员身兼两份审稿。现在靠 Role 开头的说明和定时任务的指令实现，house-rules 里还没有"精简版"一节，由 #277 补上。
+6. **待 #279 端到端验证**：`create_schedule` 能不能直接建成暂停状态（不能就建完马上 `update_schedule` 暂停）；~~能不能在对话里建 webhook 型自动化~~ 已查源码（11-30）：`create_schedule` 只支持 cron、every、at，对话里建不了 webhook，也不能在创建时设暂停。新媒体加急改为「下一圈优先 + 主 NyxBot 用 run_schedule_now 立即跑下一环」（house-rules `references/lite.md` 第 5 节）；视频回叫同样受影响；个人专员的 `connect_channel_bot` 和来宾设置。
+7. **新媒体精简版**：一位成员身兼选题、写手、发布三职，审稿员身兼两份审稿。已由 #277 补上：规则在 metacortex-social-house-rules 1.5 的 `references/lite.md`（两位成员各担哪些环节、行归属、L1–L4 定时任务、加急、升级到完整版），planner、writer、publisher、两位审稿、ops 都有「精简版」一节指过去。
 
 ## 模板文件登记（#275，2026-11-30）
 
@@ -98,3 +98,13 @@
 - 已在首家部署跑着的表（FAQ 表、巡检记录、前台表、社群客服工作账本、舆情记录表）：从组织里的真表抽结构，去掉所有数据行，「说明」「Guide」「活动」页里 ChronoAI 专属的话改成通用说法。
 - 还没建过的表（社媒三张、视频任务表、复盘两张、开通记录）：按各岗位 `references/sheet-storage.md` 建。复盘 `周指标` F–I、`X对标` N–Q、`X对标汇总`、`社群对标` F–H 的公式是这次写的，已用样例数据实算核对（Wilson 区间、档位、lift、增长率）。
 - 文档：公司档案骨架取自 `metacortex-company-profile` 的 profile-template.md；目录规则取自 drive-layout.md 第一至三节；两份社媒附件按 ChronoAI 同名附件的节留空待填。
+
+## 开通官技能（#276，2026-11-30）
+
+| 项 | ID | 版本 | 可见性 |
+|---|---|---|---|
+| 技能 `metacortex-onboarding` | `6aedbd26-5ebb-4a6e-a3e9-65ba93d1602e` | 1.0 | **公开** |
+| 技能集 `metacortex` | `575966c2-e544-4044-8bd6-c38ecab90d7a` | 1.0 | 仅作者（这一版 Ornn 的技能集权限接口返回 404，设不了共享） |
+
+- 源文件在 `skills/metacortex-onboarding/`：SKILL.md（8 步流程和说话规矩）、references 下 catalog（岗位卡）、connections（接账号、自定义服务、改 Google 审批）、workspace（档案和建表）、hiring（建员工、试运行、规则），`roles/<岗位>/` 是本目录各岗位 onboarding.yaml、members、triggers.yaml 的**副本**，`templates/` 是 drive-templates 的副本。**改了本目录的岗位清单或模板，要同步副本并发开通官新版本。**
+- 岗位技能仍是私有。端到端测试账号（用户 68a047e8）已加进各岗位技能的 sharedWithUsers（`metacortex-profile-chronoai` 不共享）。**注意**：用旧的 pub.py 发新版本会把 sharedWithUsers 重置为空，发版后要重新共享（`~/ProductTest-private/metacortex/onboarding/D/tools/share.py`）。
