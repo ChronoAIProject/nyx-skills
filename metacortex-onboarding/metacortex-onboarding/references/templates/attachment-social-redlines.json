@@ -1,0 +1,9 @@
+{
+ "spec_version": 1,
+ "template": "公司档案附件｜social-redlines",
+ "kind": "doc",
+ "format": "markdown",
+ "file_name": "公司档案附件｜social-redlines",
+ "source": "格式照 metacortex-profile-chronoai references/social-redlines.md 的节，内容留空待填",
+ "body": "# 公司口径与红线（社媒）\n\n社媒成员每条帖子都按这份检查。开通时按用户回答填，没有的节写「无」。\n\n## 使命和产品线（只用于理解，帖子不展开）\n\n<一段话>\n\n## 已作废的说法\n\n| 作废 | 现在的说法 |\n|---|---|\n| <旧说法> | <新说法> |\n\n## 对外红线\n\n1. <不能说的事，例：不承诺上线日期>\n2. <……>\n\n## 敏感话题的诚实要求\n\n- <例：安全相关只说已发布的能力，不夸大>\n\n## AI 腔清单\n\n- <不想在帖子里出现的套话>\n\n## 可用的说法\n\n- <鼓励用的说法>\n\n## 配图禁区词（图上文字、画面和提示词都不能出现）\n\n- <词>\n"
+}

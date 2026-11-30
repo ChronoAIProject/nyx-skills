@@ -1,0 +1,78 @@
+# 开通清单：数据分析师（运营复盘）。通用约定见 ../ONBOARDING.md。建议最后开通：它读其他岗位的表。
+key: ops-retro
+card:
+  zh: 数据分析师
+  en: Data Analyst
+  ai_does:
+    - 每周一给每位 AI 员工做体检：干了多少、质量怎样、卡在哪、建议改什么
+    - 每条建议记下来，下一期量改了有没有用
+    - 开了新媒体的，每周和同行对比一次，告诉你别人的好帖好在哪
+    - 你随时问「上周答复率多少」，只用实际数据回答，没有就说没有
+  human_keeps:
+    - 建议批不批、谁去改
+    - 指标怎么算、多少算好
+requires: [foundation]
+reads_from: [foundation, community-support, front-desk, social-media, video-maker, brand-watch]
+open_last: true
+
+questions:
+  - {ask: "周报几点给你？", fills: [schedule], default: "每周一 09:30"}
+  - {ask: "想和哪几家同行比？（X 账号）", fills: ["9. 社媒.对标同行"], default: "无（不做对标）", only_if: "开了新媒体"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
+  - {type: X 搜索（twitterapi.io）, how: custom, required: false, when: "做 X 对标时；和舆情分析师共用"}
+  - {type: Discord Bot API（只读）, slug: api-discord-bot, how: hosted-token, required: false, when: "数社群人数时；共用"}
+channels:
+  default: nyxbot-chat       # 周报链接和 3 个关键数发到用户的 NyxBot 对话
+
+drive:
+  folders: ["04 经营管理", "04 经营管理/运营复盘", "04 经营管理/运营复盘/周报", "04 经营管理/运营复盘/活动复盘", "04 经营管理/运营复盘/月度分析"]
+  copy_templates:
+    - {template: "运营复盘｜指标表", file_id: "1oPrVj0QR_DldwdrrlmiHQe-eyEvB_wZ5u1KmlVH76xw", spec: "drive-templates/retro-metrics.json", to: "04 经营管理/运营复盘", kind: sheet, note: "「指标字典」按用户开通的岗位删掉没开的行"}
+    - {template: "运营复盘｜建议表", file_id: "1VCwioLWZmmyUczUMMntakumy_2wCG1PkJNYP_VItX6Y", spec: "drive-templates/retro-suggestions.json", to: "04 经营管理/运营复盘", kind: sheet}
+  index_keys: [folder.04 经营管理/运营复盘, folder.04 经营管理/运营复盘/周报, folder.04 经营管理/运营复盘/活动复盘, folder.04 经营管理/运营复盘/月度分析, file.运营复盘｜指标表, file.运营复盘｜建议表]
+
+members:
+  ops-retro:
+    spawn:
+      name: ops-retro
+      specialty: research
+      display_name: "{{公司档案.company}} 数据分析师"
+      description_from: members/ops-retro.md#Role
+      persona_from: members/ops-retro.md#Persona
+    fill_constants:
+      公司档案文档: "档案正文 ID"
+      指标表: "file.运营复盘｜指标表"
+      建议表: "file.运营复盘｜建议表"
+      周报文件夹: "folder.04 经营管理/运营复盘/周报"
+      活动复盘文件夹: "folder.04 经营管理/运营复盘/活动复盘"
+      月度分析文件夹: "folder.04 经营管理/运营复盘/月度分析"
+      各岗位的表: "从索引列出已开通岗位的 file.*（inputs.md 第一节），没开的岗位不写"
+      Google连接: "用户的 Google Workspace 连接"
+      X搜索连接: "接了填，否则「无」"
+      Discord连接: "接了填，否则「无」"
+      沙箱连接: "无（沙箱经 NyxID 仍 403，相关指标记数据缺口）"
+      负责人私聊: "负责人 NyxBot 对话"
+    skills:
+      - {name: metacortex-ops-retro, version: "1.3", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace]   # 加上实际接上的 X 搜索、Discord
+    operations:
+      api-google-workspace: [drive_list_files, drive_export_file, drive_get_file, drive_create_file, docs_batch_update_document, sheets_get_values, sheets_append_values, sheets_update_values]
+    schedules:
+      - {label: "复盘｜每日快照 23:50", cron: "50 23 * * *", start: paused, instruction_from: "triggers.yaml#ops-retro[0]"}
+      - {label: "复盘｜周一收数 09:00", cron: "0 9 * * 1", start: paused, instruction_from: "triggers.yaml#ops-retro[1]"}
+      - {label: "复盘｜周复盘 每周一 09:30", cron: "30 9 * * 1", start: paused, instruction_from: "triggers.yaml#ops-retro[2]"}
+    guest_access: off
+
+rules:
+  - {knob: "周报时间", default: "周一 09:30（收数 09:00）", where: "schedule cron，两条一起改"}
+  - {knob: "指标好坏线", where: "指标表「指标字典」，只有负责人改"}
+  - {knob: "对标同行", where: "档案「9. 社媒」"}
+
+smoke_test:
+  steps:
+  - step: "对数据分析师说「现在按上周做一次收数和周复盘（演练）」"
+    pass: "指标表「收数记录」有一行 RUN-…；周报文件夹出现「运营复盘｜周报｜YYYY-Www」文档（或数据不足时「数据缺口」文档）；回复里只有报告号、链接、3 个关键数，每个数能在指标表找到出处，没有编造的数"
+  cleanup: "演练报告文件名加「（演练）」移到 99 归档；收数记录行备注「开通演练」"

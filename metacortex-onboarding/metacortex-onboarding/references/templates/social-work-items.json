@@ -1,0 +1,128 @@
+{
+ "spec_version": 1,
+ "template": "社媒运营｜工作单表",
+ "kind": "sheet",
+ "file_name": "社媒运营｜工作单表",
+ "source": "按 metacortex-social-house-rules references/sheet-storage.md（存储层 v2.0）",
+ "time_zone": "{公司时区}",
+ "tabs": [
+  {
+   "title": "工作单",
+   "rows": [
+    [
+     "单号",
+     "标题",
+     "状态",
+     "标记",
+     "产品",
+     "来源",
+     "轮次",
+     "版本",
+     "更新时间",
+     "更新者",
+     "关闭时间",
+     "发帖链接",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "B": 320,
+    "M": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "工作单：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+   }
+  },
+  {
+   "title": "情报",
+   "rows": [
+    [
+     "情报号",
+     "类型",
+     "日期",
+     "标题",
+     "状态",
+     "版本",
+     "更新时间",
+     "更新者",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "D": 320,
+    "I": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "情报：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+   }
+  },
+  {
+   "title": "日志",
+   "rows": [
+    [
+     "时间",
+     "单号",
+     "轮次",
+     "环节",
+     "成员",
+     "从",
+     "到",
+     "结论",
+     "原因代码",
+     "说明"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "J": 420
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "日志：只追加，谁都不改、不删已有行"
+   }
+  },
+  {
+   "title": "日报",
+   "rows": [
+    [
+     "日期",
+     "生成时间",
+     "摘要",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "C": 360,
+    "D": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "日报：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+   }
+  },
+  {
+   "title": "设置",
+   "rows": [
+    [
+     "版本",
+     "更新时间",
+     "更新者",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "D": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "设置：只有第 2 行一行数据；发布员和主 NyxBot 按 sheet-storage.md 第 2.5 节改"
+   }
+  }
+ ]
+}

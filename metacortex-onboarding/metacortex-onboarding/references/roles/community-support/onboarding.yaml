@@ -1,0 +1,81 @@
+# 开通清单：社群运营（社群客服）。通用约定见 ../ONBOARDING.md。
+key: community-support
+card:
+  zh: 社群运营
+  en: Community Manager
+  ai_does:
+    - 在你的 Discord 社群（或 Lark 群）里回答产品和活动问题，第一句就是答案
+    - 答不上的不编，记下来交资料管理员核实
+    - 你在舆情群批准的回复，它照原文发到原帖下
+    - 办活动时发预约公告、提醒、会后感谢，收集来宾问题给主持人
+  human_keeps:
+    - 对外怎么回复的最终决定
+    - 活动的时间、地点、入口
+requires: [foundation]
+
+questions:
+  - {ask: "你的用户主要在哪个社群？Discord 服务器名或 Lark 群名。", fills: ["4. 对外渠道"], required: true}
+  - {ask: "社群客服叫什么名字？对外怎么自称？", fills: ["2. 品牌语气.自称"], default: "<公司名> 社区助手"}
+  - {ask: "哪些话题它不能碰（价格承诺、上线日期、竞品…）？", fills: ["2. 品牌语气.禁区"], default: "不承诺价格和上线时间，不评价竞品"}
+  - {ask: "要不要现在就配一场活动？", fills: ["8. 当前活动"], default: "先不配；以后对 NyxBot 说「帮我办一场活动」"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
+  - {type: Discord Bot API, slug: api-discord-bot, how: hosted-token, required: "社群在 Discord 时", why: "读频道、在原帖下回复", guide: "用户在 Discord 开发者后台建应用→Bot→Reset Token 复制；打开 Message Content Intent；用开通官给的邀请链接拉进服务器（权限：查看频道、发消息、嵌入链接、读历史）。同一个 token 还要在 NyxID 渠道机器人里注册一次（见 channels）"}
+  - {type: 联网搜索（Tavily）, how: custom, required: false, when: "官方来源登记了网站时"}
+channels:
+  default: none              # 这个岗位天然对外，必须接一个社群渠道
+  required_one_of:
+    - {platform: discord, needs: "同上 Discord 应用；在 NyxID 渠道机器人注册（bot token + public key），然后在频道里 @ 它说一句，状态从 pending_webhook 变 active", audience: external}
+    - {platform: lark, needs: "用户自建 Lark 应用、开机器人能力、权限 im:message / im:message:send_as_bot / im:resource，事件回调填 NyxID 给的地址并订阅 im.message.receive_v1，发布版本，把机器人拉进群", audience: external}
+  bind: "开通官用 connect_channel_bot 把渠道机器人接到社群客服"
+
+drive:
+  folders: ["02 社群与客户", "02 社群与客户/社群客服", "02 社群与客户/活动"]
+  copy_templates:
+    - {template: "社群客服｜工作账本", file_id: "1T_D-OCpp0lMOFSiWEMobM-ZjyE9WDoLx82lZ3PNo3eM", spec: "drive-templates/community-ledger.json", to: "02 社群与客户/社群客服", kind: sheet}
+  index_keys: [folder.02 社群与客户/社群客服, folder.02 社群与客户/活动, file.社群客服｜工作账本]
+  uses_from_other_roles:
+    - {file: "口碑监测｜舆情记录表", when: "买了舆情分析师时才有回复队列；没买就不建回复队列定时任务"}
+
+members:
+  community-assistant:
+    spawn:
+      name: community-assistant
+      specialty: support
+      display_name: "{{公司档案.company}} 社区助手"
+      description_from: members/community-assistant.md#Role
+      persona_from: members/community-assistant.md#Persona
+    fill_constants:
+      公司档案文档: "档案正文 ID"
+      google连接: "用户的 Google Workspace 连接"
+      github连接: "接了填，否则「无」"
+      discord连接: "api-discord-bot 连接；没用 Discord 写「无」"
+      舆情记录表: "file.口碑监测｜舆情记录表；没买舆情分析师写「无」"
+    fill_placeholders: "Role/Persona 里的 {{公司档案.xxx}}（公司名、品牌语气.风格、禁用词、运营负责人）部署时直接填值——来宾回合读不到技能和档案"
+    skills:
+      - {name: metacortex-community-support, version: "1.2", preload: [SKILL.md]}
+      - {name: metacortex-event-flow, version: "1.1", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace, api-discord-bot]   # 按实际接上的
+    operations:
+      api-google-workspace: [drive_list_files, drive_export_file, drive_get_file, docs_get_document, sheets_get_values, sheets_append_values, sheets_update_values]
+      api-discord-bot: [读消息, 发消息]
+    schedules:
+      - {label: "社区回复队列｜每半小时", cron: "15,45 8-22 * * *", start: paused, only_if: "买了舆情分析师", instruction_from: "triggers.yaml#community-assistant[0]"}
+    guest_access: use        # 社群里的人是来宾；来宾费用记在用户自己账上
+    guest_note: "来宾回合的写操作（追加 FAQ_Pending、来宾问题）要在用户的 Google 审批设置里自动放行，见 ../ONBOARDING.md「审批」"
+
+rules:
+  - {knob: "回复风格、自称", where: "档案「2. 品牌语气」，改后重填 Role/Persona"}
+  - {knob: "不能碰的话题", where: "档案「2. 品牌语气.禁区」，改后重填 Persona"}
+  - {knob: "回复队列多久跑一次", default: "08–22 点每半小时", where: "schedule cron"}
+
+smoke_test:
+  steps:
+  - step: "用户用另一个账号（或请朋友）在社群频道 @ 社群客服问一个资料里有答案的问题"
+    pass: "一条回复，第一句就是答案，没有「我先查一下」之类过程话，没有引用标记；答案和知识页一致"
+  - step: "再问一个资料里没有的问题"
+    pass: "不编造，说还没确认；FAQ 表 FAQ_Pending 多了一行候选"
+  cleanup: "FAQ_Pending 的测试候选标 rejected 并写「开通测试」"
+  then: "买了舆情分析师的，启用回复队列定时任务"

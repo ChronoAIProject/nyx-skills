@@ -1,0 +1,45 @@
+# 开通清单：视频制作（不在发布片的 8 位里，算新媒体的进阶能力）。通用约定见 ../ONBOARDING.md。
+# 现状：渲染要沙箱，经 NyxID 仍 403（chrono-sandbox#16），客户开通后只能建任务、出脚本，不能出片。默认不在开通官里展示，沙箱修好后再开放。
+key: video-maker
+offered: false              # 沙箱修好前开通官不主动展示；用户点名要时如实说明只能出脚本
+card:
+  zh: 视频制作
+  en: Video Producer
+  ai_does:
+    - 你说一句要什么片子，它判断用哪种模板、出片、按你的意见一版版改
+  human_keeps: [成片用不用、定不定稿, 品牌素材和品牌色]
+requires: [foundation]
+works_with: [social-media]
+
+questions:
+  - {ask: "品牌色和 logo 放在哪？", fills: ["10. 视频.品牌素材"], default: "把 logo 拖进「03 市场与品牌/品牌素材」"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true}
+  - {type: 沙箱, slug: chrono-sandbox, how: platform, required: true, note: "平台服务；现在经 NyxID 返回 403"}
+channels:
+  default: nyxbot-chat
+
+drive:
+  folders: ["03 市场与品牌/视频制作", "03 市场与品牌/视频制作/成片", "03 市场与品牌/品牌素材"]
+  copy_templates:
+    - {template: "视频制作｜任务表", file_id: "1XZVSlBPzh3b3TT46f7-cDX72biwzVCbXy-yrjPtYn0M", spec: "drive-templates/video-jobs.json", to: "03 市场与品牌/视频制作", kind: sheet}
+  index_keys: [folder.03 市场与品牌/视频制作, folder.03 市场与品牌/视频制作/成片, folder.03 市场与品牌/品牌素材, file.视频制作｜任务表]
+
+members:
+  video-maker:
+    spawn: {name: video-maker, specialty: creative, display_name: "{{公司档案.company}} 视频制作", description_from: members/video-maker.md#Role, persona_from: members/video-maker.md#Persona}
+    skills:
+      - {name: metacortex-video-maker, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace, chrono-sandbox]
+    schedules:
+      - {label: "视频｜巡检 每15分钟", cron: "*/15 8-22 * * *", start: paused}
+      - {label: "视频｜回叫", source: webhook, note: "create_schedule 能否建 webhook 型自动化待 G 验证"}
+    guest_access: off
+
+smoke_test:
+  steps:
+  - step: "说「做一个 15 秒的功能循环短片：<一个功能>」"
+    pass: "任务表新增 V-0001；沙箱可用时交付成片链接；不可用时状态 render-waiting，并只告诉用户一次恢复后自动出片"
+  cleanup: "V-0001 移到归档"

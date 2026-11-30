@@ -1,0 +1,12 @@
+# 时区一律 {{公司档案.时区}}。所有任务 overlap: skip，thread_policy: new。
+brand-watch:
+  - label: "口碑｜巡检 每小时 :05"
+    schedule: {kind: cron, expression: "5 8-22 * * *"}
+    instruction: 现在是舆情巡检，按 metacortex-brand-watch 第零节、第一节做一轮。
+  - label: "口碑｜日报 22:15"
+    schedule: {kind: cron, expression: "15 22 * * *"}
+    instruction: 现在是舆情日报，按 metacortex-brand-watch 第四节发小结（统计上一次小结以后的全部）到舆情群。
+  - label: "口碑｜产品反馈周报 周一 09:30"
+    schedule: {kind: cron, expression: "30 9 * * 1"}
+    instruction: 现在是产品反馈周报，按 metacortex-brand-watch 第七节（references/feedback.md 第二节）发上周的产品反馈周报到舆情群。
+# 22:05 以后到次日 08:05 没有巡检，夜里的 P1 下一轮早上才提醒。上正式来源前由负责人定夜间怎么覆盖（ops-team-playbook 审阅记录）。

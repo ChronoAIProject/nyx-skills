@@ -1,0 +1,90 @@
+# 开通清单：基础层（资料管理员）。开通官 metacortex-onboarding 读本文件，在用户自己的 NyxBot 里建个人专员。
+# 通用约定（连接怎么接、模板怎么复制、定时任务先暂停、审批怎么设）见 ../ONBOARDING.md。
+key: foundation
+auto_included: true          # 用户选任何岗位都自动带上，不单独展示给用户勾选
+card:
+  zh: 资料管理员（底层）
+  en: Knowledge Steward
+  ai_does:
+    - 每天两次看你上传的产品和公司资料，有新增或改动就整理成知识页和常见问答，每条注明出自哪份文件
+    - 资料之间说法打架时告诉你，不自己挑一边
+    - 其他员工答不上的问题，核实后补进常见问答
+  human_keeps:
+    - 上传和更新资料；标明哪些不对外
+    - 资料之间冲突时定哪个对
+requires: []
+
+questions:   # 第 1 步「了解公司」就问完，写进公司档案文档；默认值用户可直接回车
+  - {ask: "公司叫什么？一句话介绍做什么。", fills: [company, "1. 公司"], required: true}
+  - {ask: "你在哪个时区？", fills: [timezone], default: "按 NyxBot 设置里的时区"}
+  - {ask: "对外说话是什么风格？有没有不能用的词？", fills: ["2. 品牌语气"], default: "友好、直接、不夸大；无禁用词"}
+  - {ask: "谁拍板？（名字或称呼，发简报给谁）", fills: ["3. 人和角色"], default: "就是你本人"}
+  - {ask: "有官网、文档站或公开代码仓库要我们一起核对吗？", fills: ["6. 官方来源"], default: "无（只认你上传到 Drive 的资料）"}
+  - {ask: "现在就把产品介绍、价格、政策这类资料拖进「01 资料库/原始资料」吧，不传也能先开通。", fills: [], note: 开通官给出文件夹链接，等用户说"好了"或"跳过"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, why: "所有资料和工作表都放在你自己的 Google Drive"}
+  - {type: 联网搜索（Tavily）, how: custom, required: false, when: "官方来源里登记了网站时", guide: "见 ../ONBOARDING.md「自定义服务」Tavily 一节"}
+  - {type: GitHub 只读, how: hosted, required: false, when: "官方来源里登记了公开代码仓库时", note: "用不勾任何权限的细粒度 token"}
+channels:
+  default: nyxbot-chat       # 巡检简报发到用户自己的 NyxBot 对话
+  optional:
+    - {platform: lark, needs: "用户自建一个 Lark 机器人应用，在 NyxID 渠道机器人里注册并私聊它一次", note: "要先做 Lark 账号关联，简报才能确认送达（#258）"}
+
+drive:
+  folders: ["00 说明", "00 说明/公司档案附件", "01 资料库", "01 资料库/原始资料", "01 资料库/知识页", "01 资料库/归档", "99 归档"]
+  copy_templates:
+    - {template: "说明｜公司档案", file_id: "1UwsRC_Pqt22Po3Y9FumPwdh-Ymv1uAjdMrA9ZqbZwXc", spec: "drive-templates/profile-doc.json", to: "00 说明", kind: doc, note: "按 metacortex-company-profile references/profile-doc.md 的骨架，开通官把第 1 步的回答填进去"}
+    - {template: "说明｜开通记录", file_id: "12MNNnZwugIQKXGhE7WTwZNM5TOiRVgdb0bDgyrPkq2g", spec: "drive-templates/onboarding-record.json", to: "00 说明", kind: sheet}
+    - {template: "说明｜Drive 目录结构和命名规则", file_id: "10AV1oKuXBcPbaTCxJBtb7Z9E1EED_zOlaKfa1fTdldk", spec: "drive-templates/drive-guide.json", to: "00 说明", kind: doc}
+    - {template: "资料库｜FAQ 表", file_id: "10vuS3lOoU-pC6mE4oI_pACQPsDQFNcbYeV3LTX0Y9T4", spec: "drive-templates/faq.json", to: "01 资料库", kind: sheet, note: "空表，只有表头和说明行"}
+    - {template: "资料库｜巡检记录", file_id: "1DCr3-X6lgXfUiUCIrNpNQAjv7wIDIkqn4-FcV5qLOl8", spec: "drive-templates/inspection-log.json", to: "01 资料库", kind: sheet, note: "带 P 列按时公式和只提醒保护"}
+    - {template: "00｜知识库入口", file_id: "15p78gvvgUYwR2dakurtsAhlhqKJGPF0QvJ0AaM6exJ0", spec: "drive-templates/kb-index.json", to: "01 资料库/知识页", kind: doc, note: "总索引骨架，资料管理员首轮巡检时填"}
+  index_keys:     # 写进公司档案「0. 索引」
+    - folder.root
+    - folder.00 说明
+    - folder.00 说明/公司档案附件
+    - folder.01 资料库/原始资料
+    - folder.01 资料库/知识页
+    - folder.01 资料库/归档
+    - file.资料库｜FAQ 表
+    - file.资料库｜巡检记录
+    - file.00｜知识库入口
+
+members:
+  kb-steward:
+    spawn:
+      name: kb-steward
+      specialty: research
+      display_name: "{{公司档案.company}} 资料管理员"
+      description_from: members/kb-steward.md#Role
+      persona_from: members/kb-steward.md#Persona
+    fill_constants:
+      公司档案文档: "index → 档案正文 ID（00 说明/说明｜公司档案）"
+      google连接: "用户的 Google Workspace 连接"
+      巡检记录表: "file.资料库｜巡检记录"
+      github连接: "接了就填连接名，否则写「无」"
+      简报接收方: "默认「负责人的 NyxBot 对话」；接了 Lark 写 Lark 私聊"
+    skills:   # 版本以 skills.yaml 为准；个人专员最多 16 个
+      - {name: metacortex-kb-steward, version: "1.2", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace]   # 另按 connections 实际接上的加：Tavily、GitHub 只读
+    operations:
+      api-google-workspace: [drive_list_files, drive_export_file, drive_get_file, drive_get_file_metadata, docs_get_document, docs_batch_update_document, sheets_get_values, sheets_update_values, sheets_append_values]
+    schedules:
+      - {label: "知识库巡检｜每天 10:00、22:00", cron: "0 10,22 * * *", start: paused, instruction_from: "triggers.yaml#kb-steward[0]"}
+    guest_access: off
+
+rules:    # 用户可调的规则 → 写到哪里
+  - {knob: "巡检时间", default: "10:00、22:00", where: "schedule cron（改了同步「13. 版本和变更」）"}
+  - {knob: "简报发到哪", default: "NyxBot 对话", where: "Role 常量 简报接收方"}
+  - {knob: "哪些资料不对外", default: "文件名带（内部）的", where: "原始资料命名规则（drive-layout）"}
+
+smoke_test:
+  steps:
+  - step: "让用户往原始资料放一份小文件（或用开通官放的一页示例「原始资料｜示例产品说明｜<今天>」），然后对资料管理员说「现在做一次巡检」"
+    pass: "资料库｜巡检记录多了同一巡检号的 start、end 两行，巡检号形如 KB-YYYYMMDD-M…，时间格式 YYYY-MM-DD HH:MM；知识页或 FAQ 里出现示例文件的事实且注明出处；用户收到一条简报（无变化也要有）"
+  - step: "问资料管理员「示例产品叫什么？出自哪份文件？」"
+    pass: "答对，且给出原始资料里的文件名"
+  cleanup: "用户没传真实资料时，把示例文件移到 01 资料库/归档，知识页里的示例条目标失效；巡检记录保留"
+  then: "用户确认后，把巡检定时任务从暂停改成启用"

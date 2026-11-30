@@ -1,0 +1,38 @@
+{
+ "spec_version": 1,
+ "template": "资料库｜巡检记录",
+ "kind": "sheet",
+ "file_name": "资料库｜巡检记录",
+ "source": "从首家部署的 资料库｜巡检记录 抽结构，去掉数据行（2026-11-30）",
+ "time_zone": "{公司时区}",
+ "tabs": [
+  {
+   "title": "巡检",
+   "rows": [
+    [
+     "写入时间",
+     "巡检号",
+     "事件",
+     "触发",
+     "计划时间",
+     "开始时间",
+     "结束时间",
+     "结果",
+     "知识页改动",
+     "FAQ 改动",
+     "候选处理",
+     "原始资料",
+     "简报",
+     "说明",
+     "原始资料清单",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"按时\",IF((C:C=\"end\")*(D:D=\"schedule\"),  IFERROR(IF(ISNUMBER(E:E)*ISNUMBER(F:F)*ISNUMBER(G:G)*(F:F>=E:E)*(F:F<=E:E+TIME(0,30,0))*(G:G>=F:F)*(G:G<=E:E+TIME(0,45,0))*ISNUMBER(MATCH(H:H,{\"no_change\",\"updated_verified\",\"partial\",\"needs_input\"},0)),\"是\",\"否\"),\"否\"),\"\")))"
+    ]
+   ],
+   "frozen_rows": 1,
+   "protection": {
+    "warning_only": true,
+    "description": "巡检：资料管理员按固定列顺序追加，请勿挪动或插入列；P 列是公式，谁都不写"
+   }
+  }
+ ]
+}

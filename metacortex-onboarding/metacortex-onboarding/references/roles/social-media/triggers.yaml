@@ -1,0 +1,61 @@
+# 时区一律 {{公司档案.时区}}；圈的起点只以这些定时任务为准，改时间由负责人对主 NyxBot 说（metacortex-social-ops），并同步到工作单表「设置」分页的 rounds。
+# 默认 7 圈：08:00、10:00 … 20:00。所有任务 overlap: skip，thread_policy: new。
+scout:
+  - label: "社媒｜情报员 每天 07:30（12:30 仅补采 X）"
+    schedule: {kind: cron, expression: "30 7,12 * * *"}
+    instruction: 现在是情报员的定时运行，按 metacortex-social-scout 的「每次运行」一节做。
+planner:
+  - label: "社媒｜选题员 每圈+0"
+    schedule: {kind: cron, expression: "0 8-20/2 * * *"}
+    instruction: 现在是选题员的一圈运行，按 metacortex-social-planner 的「每次运行」一节做。
+  - label: "社媒｜加急 选题员"
+    source: webhook
+    instruction: 现在是选题员的加急运行（不等圈），按 metacortex-social-planner 的「每次运行」一节做，先处理下面 payload 里的 item（单号）。
+writer:
+  - label: "社媒｜写手 每圈+15"
+    schedule: {kind: cron, expression: "15 8-20/2 * * *"}
+    instruction: 现在是写手的一圈运行，按 metacortex-social-writer 的「每次运行」一节做。
+  - label: "社媒｜加急 写手"
+    source: webhook
+    instruction: 现在是写手的加急运行（不等圈），按 metacortex-social-writer 的「每次运行」一节做，先处理下面 payload 里的 item（单号）。
+studio:
+  # 存储层 v2.0：工作室恢复每圈 +30，在沙箱里出图和机械检查；沙箱不可用时按降级规则（sheet-storage.md 第 6 节）。
+  - label: "社媒｜工作室 每圈+30"
+    schedule: {kind: cron, expression: "30 8-20/2 * * *"}
+    instruction: 现在是工作室的一圈运行，按 metacortex-social-studio 的「每次运行」一节做。
+  - label: "社媒｜加急 工作室"
+    source: webhook
+    instruction: 现在是工作室的加急运行（不等圈），按 metacortex-social-studio 的「每次运行」一节做，先处理下面 payload 里的 item（单号）。
+review-fact:
+  - label: "社媒｜事实审稿 每圈+45"
+    schedule: {kind: cron, expression: "45 8-20/2 * * *"}
+    instruction: 现在是事实审稿的一圈运行，按 metacortex-social-review-fact 的「每次运行」一节做。
+  - label: "社媒｜加急 事实审稿"
+    source: webhook
+    instruction: 现在是事实审稿的加急运行（不等圈），按 metacortex-social-review-fact 的「每次运行」一节做，先处理下面 payload 里的 item（单号）。
+review-voice:
+  - label: "社媒｜语气审稿 每圈+60"
+    schedule: {kind: cron, expression: "0 9-21/2 * * *"}
+    instruction: 现在是语气审稿的一圈运行，按 metacortex-social-review-voice 的「每次运行」一节做。
+  - label: "社媒｜加急 语气审稿"
+    source: webhook
+    instruction: 现在是语气审稿的加急运行（不等圈），按 metacortex-social-review-voice 的「每次运行」一节做，先处理下面 payload 里的 item（单号）。
+publisher:
+  - label: "社媒｜发布员合并 每圈+75"
+    schedule: {kind: cron, expression: "15 9-21/2 * * *"}
+    instruction: 现在是发布员一圈里的运行 A（合并、选稿、分级），按 metacortex-social-publisher 第 1 节做。负责人的飞书私聊 chat_id：{{常量.负责人私聊chat_id}}。
+  - label: "社媒｜发布员确认处理 每 30 分钟（全天）"
+    schedule: {kind: cron, expression: "0,30 * * * *"}
+    instruction: 现在是发布员的运行 B（补漏、续建排期、确认超时），按 metacortex-social-publisher 第 3 节做。负责人的飞书私聊 chat_id：{{常量.负责人私聊chat_id}}。
+  - label: "社媒｜日报转发 每天 18:15"
+    schedule: {kind: cron, expression: "15 18 * * *"}
+    instruction: 现在是发布员的运行 C（转发今天的账房日报），按 metacortex-social-publisher 第 3a 节做。
+  - label: "社媒｜加急 发布员"
+    source: webhook
+    instruction: 现在是发布员的加急运行（不等圈），按 metacortex-social-publisher 第 1 节（运行 A）做，先处理下面 payload 里的 item（单号）。负责人的飞书私聊 chat_id：{{常量.负责人私聊chat_id}}。
+ledger:
+  - label: "社媒｜账房日报 每天 18:00"
+    schedule: {kind: cron, expression: "0 18 * * *"}
+    instruction: 现在是账房的日报运行，按 metacortex-social-ledger 的「每次运行」一节做。
+# 每天合计 7×6 + 48 + 4 = 94 次（含工作室）；建之前用 metacortex-social-ops 的算法核对组织每天的定时任务上限。
+# 加急 webhook 的地址部署后写进上一环成员 Role 的常量（sheet-storage.md 第 7 节），由成员经叫醒连接调用；不再有加急指挥 Action。

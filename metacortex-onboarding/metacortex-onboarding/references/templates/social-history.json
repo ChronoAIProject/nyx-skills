@@ -1,0 +1,39 @@
+{
+ "spec_version": 1,
+ "template": "社媒运营｜历史内容",
+ "kind": "sheet",
+ "file_name": "社媒运营｜历史内容",
+ "source": "按 metacortex-social-house-rules references/sheet-storage.md（存储层 v2.0）",
+ "time_zone": "{公司时区}",
+ "tabs": [
+  {
+   "title": "已发",
+   "rows": [
+    [
+     "发布时间",
+     "单号",
+     "产品",
+     "话题一句",
+     "写法",
+     "配图格式",
+     "hashtag",
+     "引出回复策略",
+     "正文",
+     "链接",
+     "24 小时曝光",
+     "24 小时互动",
+     "指标更新时间"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "D": 280,
+    "I": 480
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "已发：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+   }
+  }
+ ]
+}

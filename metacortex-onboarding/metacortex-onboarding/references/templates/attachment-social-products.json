@@ -1,0 +1,9 @@
+{
+ "spec_version": 1,
+ "template": "公司档案附件｜social-products",
+ "kind": "doc",
+ "format": "markdown",
+ "file_name": "公司档案附件｜social-products",
+ "source": "格式照 metacortex-profile-chronoai references/social-products.md 的字段，内容留空待填",
+ "body": "# 产品注册表（全字段）\n\n每个对外发帖的产品一节，标题写 `<产品名>（<slug>）`。开通时按用户回答填，没有的字段写「无」。\n\n## <产品名>（`<slug>`）\n\n- pitch：<一句英文或中文卖点>\n- one_liner：<一句话说明>\n- wedge：<和别家不一样的地方>\n- release_cta：<发版帖结尾的行动号召；`{tag}` 换成发版号>\n- 注册或落地链接：<URL；只用于发版帖或人工确认的帖子>\n- 品牌色：<色值>\n- pillar 配比：prove_capability 0.50、explain_clearly 0.25、liveness 0.15、ecosystem 0.10（默认，可改）\n- 目标用户：<……>\n- 不能点名（collision_brands）：<竞品名单>\n- 情报名单（可观察；帖子若提到按高风险）：<名单>\n"
+}

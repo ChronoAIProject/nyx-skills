@@ -1,0 +1,124 @@
+{
+ "spec_version": 1,
+ "template": "前台接待｜来宾登记表",
+ "kind": "sheet",
+ "file_name": "前台接待｜来宾登记表",
+ "source": "从首家部署的 前台接待｜来宾登记表（测试） 抽结构，去掉数据行（2026-11-30）",
+ "time_zone": "{公司时区}",
+ "tabs": [
+  {
+   "title": "登记",
+   "rows": [
+    [
+     "时间",
+     "动作",
+     "昵称",
+     "渠道",
+     "来宾标识",
+     "聊天",
+     "指定座位",
+     "备注",
+     "=LET(\n n, COUNTA(B:B)-1,\n hdr, {\"预约号\",\"座位\",\"结果\",\"状态快照\"},\n IF(n=0, hdr, LET(\n  R, UNICHAR(57344), G, UNICHAR(57345), U, UNICHAR(57346),\n  act, OFFSET(B1, 1, 0, n, 1),\n  src, OFFSET(E1, 1, 0, n, 1),\n  tm, OFFSET(A1, 1, 0, n, 1),\n  want, OFFSET(G1, 1, 0, n, 1),\n  lbl, LAMBDA(k, IF(k<=12, \"V1-\"&TEXT(k,\"00\"), \"V\"&(2+INT((k-13)/16))&\"-\"&TEXT(MOD(k-13,16)+1,\"00\"))),\n  kOf, LAMBDA(x, IFERROR(LET(t, UPPER(TRIM(x)), d, FIND(\"-\", t), r, VALUE(MID(t,2,d-2)), p, VALUE(MID(t,d+1,9)),\n        IF(LEFT(t,1)<>\"V\", -1, IF(r=1, IF(AND(p>=1,p<=12), p, -1), IF(AND(r>=2,p>=1,p<=16), 12+16*(r-2)+p, -1)))), -1)),\n  step, LAMBDA(acc, i, LET(\n    parts, SPLIT(acc, R, FALSE, FALSE),\n    seq, INDEX(parts,1,1),\n    ents, INDEX(parts,1,2)&\"\",\n    a, TRIM(INDEX(act,i,1)), s, TRIM(INDEX(src,i,1))&\"\", t, INDEX(tm,i,1), w, INDEX(want,i,1),\n    pos, IFERROR(FIND(G&s&U, ents), 0),\n    endp, IF(pos=0, 0, IFERROR(FIND(G, ents, pos+1), LEN(ents)+1)),\n    cur, IF(pos=0, \"\", MID(ents, pos+1, endp-pos-1)),\n    rest, IF(pos=0, ents, LEFT(ents, pos-1)&MID(ents, endp, LEN(ents)+1)),\n    ck, IF(pos=0, 0, VALUE(INDEX(SPLIT(cur, U, FALSE, FALSE),1,2))),\n    cno, IF(pos=0, \"\", INDEX(SPLIT(cur, U, FALSE, FALSE),1,3)&\"\"),\n    cst, IF(pos=0, \"\", INDEX(SPLIT(cur, U, FALSE, FALSE),1,4)&\"\"),\n    occ, IF(rest=\"\", {0}, MAP(SPLIT(rest, G), LAMBDA(e, VALUE(INDEX(SPLIT(e, U, FALSE, FALSE),1,2))))),\n    m, IF(rest=\"\", 0, COLUMNS(SPLIT(rest, G))),\n    cand, SEQUENCE(m+1),\n    free, MIN(FILTER(cand, MAP(cand, LAMBDA(c, ISNA(MATCH(c, occ, 0)))))),\n    dstr, IF(ISNUMBER(t), TEXT(t,\"yymmdd\"), SUBSTITUTE(MID(t&\"\",3,8),\"-\",\"\")),\n    nno, \"RSV-\"&dstr&\"-\"&TEXT(seq+1,\"000\"),\n    wk, kOf(w),\n    wtaken, IF(wk<1, TRUE, NOT(ISNA(MATCH(wk, occ, 0)))),\n    maxo, MAX(occ, ck),\n    openEnd, IF(maxo<=12, 12, 12+16*ROUNDUP((maxo-12)/16)),\n    ent, LAMBDA(k, no, st, G&s&U&k&U&no&U&st),\n    c, IF(s=\"\", 10, IF(a=\"订座\", IF(pos>0,1,2), IF(a=\"取消\", IF(pos>0,3,0), IF(a=\"入座\", IF(pos>0,4,0), IF(a=\"改昵称\", IF(pos>0,5,0),\n         IF(a=\"换座\", IF(pos=0,0, IF(wk<1,6, IF(wk>openEnd,11, IF(wk=ck,8, IF(wtaken,7,8))))), 9)))))),\n    nseq, IF(c=2, seq+1, seq),\n    nents, CHOOSE(c+1, ents, ents, ents&ent(free,nno,\"已确认\"), rest, rest&ent(ck,cno,\"已入座\"), ents, ents, ents, rest&ent(wk,cno,cst), ents, ents, ents),\n    ono, CHOOSE(c+1, \"\", cno, nno, cno, cno, cno, cno, cno, cno, \"\", \"\", cno),\n    oseat, CHOOSE(c+1, \"\", lbl(ck), lbl(free), lbl(ck), lbl(ck), lbl(ck), lbl(ck), lbl(ck), lbl(wk), \"\", \"\", lbl(ck)),\n    ores, CHOOSE(c+1, \"没有预约\",\"已有预约\",\"已确认\",\"已取消\",\"已入座\",\"已改昵称\",\"座位号不对\",\"座位已有人\",\"已换座\",\"未知动作\",\"缺来宾标识\",\"这一圈还没开\"),\n    nseq&R&nents&R&ono&U&oseat&U&ores)),\n  states, SCAN(\"0\"&R&\"\"&R&\"\", SEQUENCE(n), step),\n  outs, MAP(states, LAMBDA(x, INDEX(SPLIT(x, R, FALSE, FALSE),1,3)&\"\")),\n  col, LAMBDA(j, MAP(outs, LAMBDA(x, INDEX(SPLIT(x, U, FALSE, FALSE),1,j)&\"\"))),\n  VSTACK(hdr, HSTACK(col(1), col(2), col(3), states))\n ))\n)"
+    ]
+   ],
+   "frozen_rows": 1,
+   "hidden_cols": [
+    "L"
+   ]
+  },
+  {
+   "title": "当前",
+   "rows": [
+    [
+     "=LET(\n hdr, {\"预约号\",\"昵称\",\"座位\",\"状态\",\"来宾标识\",\"登记时间\"},\n n, COUNTA('登记'!B:B)-1,\n R, UNICHAR(57344), G, UNICHAR(57345), U, UNICHAR(57346),\n last, IF(n=0, \"\", INDEX('登记'!L:L, n+1)&\"\"),\n ents, IF(last=\"\", \"\", INDEX(SPLIT(last, R, FALSE, FALSE),1,2)&\"\"),\n IF(ents=\"\", hdr, LET(\n  es, TOCOL(SPLIT(ents, G)),\n  fld, LAMBDA(j, MAP(es, LAMBDA(e, INDEX(SPLIT(e, U, FALSE, FALSE),1,j)))),\n  srcs, fld(1), ks, fld(2), nos, fld(3), sts, fld(4),\n  lbls, MAP(ks, LAMBDA(k, IF(k<=12, \"V1-\"&TEXT(k,\"00\"), \"V\"&(2+INT((k-13)/16))&\"-\"&TEXT(MOD(k-13,16)+1,\"00\")))),\n  nicks, MAP(srcs, nos, LAMBDA(s, no, IFERROR(LET(f, FILTER('登记'!C:C, '登记'!E:E=s, '登记'!I:I=no, ('登记'!K:K=\"已确认\")+('登记'!K:K=\"已改昵称\")), INDEX(f, ROWS(f), 1)), \"\"))),\n  times, MAP(nos, LAMBDA(no, IFERROR(INDEX(FILTER('登记'!A:A, '登记'!I:I=no, '登记'!K:K=\"已确认\"), 1, 1), \"\"))),\n  VSTACK(hdr, SORT(HSTACK(nos, nicks, lbls, sts, srcs, times), ks, TRUE))\n ))\n)\n"
+    ]
+   ],
+   "frozen_rows": 1
+  },
+  {
+   "title": "座位",
+   "rows": [
+    [
+     "=LET(\n hdr, {\"座位号\",\"圈\",\"状态\",\"昵称\",\"预约号\"},\n lbl, LAMBDA(k, IF(k<=12, \"V1-\"&TEXT(k,\"00\"), \"V\"&(2+INT((k-13)/16))&\"-\"&TEXT(MOD(k-13,16)+1,\"00\"))),\n kOf, LAMBDA(x, IFERROR(LET(t, UPPER(TRIM(x)), d, FIND(\"-\", t), r, VALUE(MID(t,2,d-2)), p, VALUE(MID(t,d+1,9)), IF(r=1, p, 12+16*(r-2)+p)), 0)),\n taken, IFERROR(FILTER('当前'!C2:C, '当前'!C2:C<>\"\"), \"\"),\n maxk, IFERROR(MAX(MAP(taken, LAMBDA(l, kOf(l)))), 0),\n N, IF(maxk<=12, 12, 12+16*ROUNDUP((maxk-12)/16)),\n ks, SEQUENCE(N),\n lbls, MAP(ks, lbl),\n rings, MAP(ks, LAMBDA(k, IF(k<=12, 1, 2+INT((k-13)/16)))),\n st, MAP(lbls, LAMBDA(l, IFERROR(IF(INDEX(FILTER('当前'!D2:D, '当前'!C2:C=l),1,1)=\"已入座\", \"已入座\", \"已预约\"), \"空\"))),\n nk, MAP(lbls, LAMBDA(l, IFERROR(INDEX(FILTER('当前'!B2:B, '当前'!C2:C=l),1,1), \"\"))),\n no, MAP(lbls, LAMBDA(l, IFERROR(INDEX(FILTER('当前'!A2:A, '当前'!C2:C=l),1,1), \"\"))),\n VSTACK(hdr, HSTACK(lbls, rings, st, nk, no))\n)\n"
+    ]
+   ],
+   "frozen_rows": 1
+  },
+  {
+   "title": "活动",
+   "rows": [
+    [
+     "键",
+     "值",
+     "备注"
+    ],
+    [
+     "名称",
+     "",
+     "活动正式名称"
+    ],
+    [
+     "日期时间",
+     "",
+     "例：2026-12-17 16:00–17:00（公司时区）"
+    ],
+    [
+     "地点",
+     "",
+     "线上写「纯线上」；线下写地址"
+    ],
+    [
+     "线上观看方式",
+     "",
+     "直播或会场链接"
+    ],
+    [
+     "议程",
+     "",
+     "一行写完，分号隔开"
+    ],
+    [
+     "预约入口",
+     "",
+     "前台机器人的链接（开通时填）"
+    ],
+    [
+     "每人最多座位数",
+     1,
+     ""
+    ],
+    [
+     "开放圈",
+     "自动",
+     "第 1 圈 12 个座，之后每圈 16 个；按登记顺序自动排座，坐满自动排到下一圈，取消的座位给下一位来宾"
+    ],
+    [
+     "入座开始",
+     "",
+     "开场前 30 分钟，例：2026-12-17 15:30"
+    ],
+    [
+     "招一个入口",
+     "https://nyxid.ai",
+     "确认消息末尾的推荐链接，可删"
+    ]
+   ],
+   "frozen_rows": 1
+  },
+  {
+   "title": "签收",
+   "rows": [
+    [
+     "订单号",
+     "签收时间",
+     "花品",
+     "送花人",
+     "来源",
+     "事件状态",
+     "位置"
+    ]
+   ],
+   "frozen_rows": 1
+  }
+ ]
+}

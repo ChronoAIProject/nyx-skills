@@ -1,0 +1,72 @@
+# 开通清单：前台接待。通用约定见 ../ONBOARDING.md。
+key: front-desk
+card:
+  zh: 前台接待
+  en: Receptionist
+  ai_does:
+    - 来宾在 Telegram 上订座、换座、取消、查座、到场签到，座位自动排
+    - 你的前台同事可以让它代人办理、看当前名单、签收送来的花篮礼品
+    - 回答活动时间、议程、怎么参加
+  human_keeps:
+    - 场地、座位规则、什么时候开放入座
+    - 特殊要求（多要座位、退款、贵宾）——它只记下不承诺
+requires: [foundation]
+
+questions:
+  - {ask: "前台叫什么名字？", fills: [Role 常量 前台名字], default: "Donna"}
+  - {ask: "接待的是哪场活动？名称、日期时间、线上还是线下、怎么参加。", fills: [前台表「活动」页], required: true}
+  - {ask: "场地有多少座位？分区吗？", fills: [前台表「座位」页], default: "用模板默认布局（四面看台），线上活动可写「不排座」"}
+  - {ask: "有虚拟前厅（元宇宙页面）吗？", fills: [Role 常量 前厅空间], default: "无"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
+  - {type: 前厅页面服务, how: custom, required: false, when: "有虚拟前厅时", note: "ChronoAI 用 chrono-metaverse，需服务方提供接入；没有就写「无」"}
+channels:
+  default: none
+  required_one_of:
+    - {platform: telegram, needs: "用户在 Telegram 找 @BotFather 发 /newbot 取 token；在 NyxID 渠道机器人注册 Telegram（或用开通官给的托管连接页）；之后开通官用 connect_channel_bot 接到前台", settings: {private_chats: everyone, private_chat_posts: true, guest_policy_mode: grants}, audience: guests}
+
+drive:
+  folders: ["02 社群与客户", "02 社群与客户/前台接待"]
+  copy_templates:
+    - {template: "前台接待｜来宾登记表", file_id: "1CJiDo8zaOb2486fMmPn073x9TlfMr3Gh7Ju_yQjgttY", spec: "drive-templates/front-desk-register.json", to: "02 社群与客户/前台接待", kind: sheet, note: "带公式、隐藏列 L、默认座位布局；「活动」页按问题填，登记页清空"}
+  index_keys: [folder.02 社群与客户/前台接待]   # 前台表属于这个前台实例，ID 写 Role 常量，不进索引
+
+members:
+  concierge:
+    spawn:
+      name: concierge
+      specialty: support
+      display_name: "{{公司档案.company}} Concierge · {{前台名字}}"
+      description_from: members/concierge.md#Role
+      persona_from: members/concierge.md#Persona
+    fill_constants:
+      公司档案文档: "档案正文 ID"
+      前台表: "刚复制的 前台接待｜来宾登记表 ID"
+      前厅空间: "无（或服务方给的值）"
+      数据源: "无"
+      花篮位: "无"
+      送礼方空间: "无"
+    fill_placeholders: "订座规则全在 Role/Persona，来宾回合读不到技能；{{公司档案.时区}}、自称、活动名等部署时直接填值"
+    skills:
+      - {name: metacortex-front-desk, version: "1.1", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace]
+    operations:
+      api-google-workspace: [sheets_get_values, sheets_append_values, drive_export_file, drive_get_file]
+    schedules: []            # 开场前 30 分钟入座提醒按场次由活动流程建
+    guest_access: use
+    guest_note: "来宾订座 = 往前台表追加一行；用户的 Google 审批必须对这类追加自动放行，否则来宾会被拒（#2913 同类问题）。来宾费用记在用户自己账上"
+
+rules:
+  - {knob: "前台名字、语气", where: "Role 常量、Persona"}
+  - {knob: "开放订座范围（谁能订）", default: "所有人", where: "前台表「活动」页"}
+  - {knob: "入座开始时间", where: "前台表「活动」页"}
+
+smoke_test:
+  steps:
+  - step: "用户用另一个 Telegram 账号私聊前台，发 /book 测试小王"
+    pass: "回复订座成功，带订座编号 RSV-… 和座位号；前台表「登记」多一行，「当前」页能看到"
+  - step: "同一账号发 /cancel"
+    pass: "回复已取消；「当前」页座位释放"
+  cleanup: "删「登记」页的测试行（删除要用户在审批里点一次，或用户自己在表里删）"

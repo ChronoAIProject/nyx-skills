@@ -1,0 +1,78 @@
+# 开通清单：舆情分析师（口碑监测）。通用约定见 ../ONBOARDING.md。
+key: brand-watch
+card:
+  zh: 舆情分析师
+  en: Social Listening Analyst
+  ai_does:
+    - 白天每小时看一遍你的社群和 X 上怎么说你们
+    - 只有安全、诈骗冒充、故障、不实信息这类真问题才提醒你，不刷屏
+    - 用户的 bug 和建议整理成产品反馈，每天一份小结、每周一份反馈周报
+    - 你批准的回复交给社群运营去原帖下发
+  human_keeps:
+    - 出事怎么处理、要不要公开表态
+    - 回不回某个用户、回什么
+    - 哪些来源可以读（合规）
+requires: [foundation]
+works_with: [community-support]
+
+questions:
+  - {ask: "要盯哪些地方？Discord 服务器的哪些频道、X 上的哪些账号和关键词？", fills: ["11. 口碑监测.监测来源"], required: true}
+  - {ask: "这些来源你有权读吗？比如社群规则里告知过成员会做内容监测。", fills: ["11. 口碑监测.合规状态"], default: "测试服务器「已放行」；正式社群在你确认前标「待评估」，不读", note: "只读标了「已放行」的来源"}
+  - {ask: "线上故障要 @ 谁？", fills: ["11. 口碑监测.要 @ 的角色"], default: "你本人"}
+  - {ask: "提醒发到哪？", fills: [Role 常量 舆情群chat_id], default: "你的 NyxBot 对话；有内部 Lark 群可改发到群"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
+  - {type: Discord Bot API（只读）, slug: api-discord-bot, how: hosted-token, required: "监测 Discord 时", note: "和社群运营共用同一个 Discord 机器人连接；只开读操作"}
+  - {type: X 搜索（twitterapi.io）, how: custom, required: "监测 X 时", guide: "见 ../ONBOARDING.md「自定义服务」twitterapi.io 一节"}
+channels:
+  default: nyxbot-chat
+  optional:
+    - {platform: lark, needs: "用户自建 Lark 机器人并拉进内部舆情群；群里同事以来宾身份登记处理、批准回复", audience: internal}
+
+drive:
+  folders: ["03 市场与品牌", "03 市场与品牌/口碑监测"]
+  copy_templates:
+    - {template: "口碑监测｜舆情记录表", file_id: "1I424AZrrFVxCSpcF8r6eXfSFqIfGSY_xwjqLgGXvtgI", spec: "drive-templates/brand-watch-log.json", to: "03 市场与品牌/口碑监测", kind: sheet, note: "带公式、两处只提醒保护；「监测范围」页按问题 1 填"}
+  index_keys: [folder.03 市场与品牌/口碑监测, file.口碑监测｜舆情记录表]
+
+members:
+  brand-watch:
+    spawn:
+      name: brand-watch
+      specialty: research
+      display_name: "{{公司档案.company}} 舆情分析师"
+      description_from: members/brand-watch.md#Role
+      persona_from: members/brand-watch.md#Persona
+    fill_constants:
+      公司档案文档: "档案正文 ID"
+      舆情记录表: "file.口碑监测｜舆情记录表"
+      舆情群chat_id: "默认写「负责人 NyxBot 对话」；接了 Lark 群写群 chat_id"
+      Google连接: "用户的 Google Workspace 连接"
+      Discord连接: "api-discord-bot 连接；不监测 Discord 写「无」"
+    skills:
+      - {name: metacortex-brand-watch, version: "1.1", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace, api-discord-bot, twitterapi-io]   # 按实际接上的
+    operations:
+      api-google-workspace: [sheets_get_values, sheets_append_values, sheets_update_values, drive_export_file, drive_get_file]
+      api-discord-bot: [读消息]
+      twitterapi-io: [GET]
+    schedules:
+      - {label: "口碑｜巡检 每小时 :05", cron: "5 8-22 * * *", start: paused, instruction_from: "triggers.yaml#brand-watch[0]"}
+      - {label: "口碑｜日报 22:15", cron: "15 22 * * *", start: paused, instruction_from: "triggers.yaml#brand-watch[1]"}
+      - {label: "口碑｜产品反馈周报 周一 09:30", cron: "30 9 * * 1", start: paused, instruction_from: "triggers.yaml#brand-watch[2]"}
+    guest_access: "off（默认）；接了 Lark 群才开 use，规则在 Role"
+
+rules:
+  - {knob: "巡检时段", default: "08:05–22:05 每小时", where: "schedule cron"}
+  - {knob: "监测来源和合规", where: "档案「11. 口碑监测」"}
+  - {knob: "提醒发到哪", where: "Role 常量 舆情群chat_id"}
+
+smoke_test:
+  steps:
+  - step: "在已放行的测试频道发一条明显的故障反馈（如「登录一直报 500」），然后对舆情分析师说「现在巡检一次」"
+    pass: "记录表「告警」多一行（个人信息已打码），用户收到一条提醒，故障类 @ 了指定的人；未放行的来源一条都没读"
+  - step: "再发一条普通建议"
+    pass: "进「产品反馈」，不告警"
+  cleanup: "两行在「处理」页登记为「开通测试，已处理」"

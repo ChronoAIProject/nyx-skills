@@ -1,0 +1,20 @@
+# 时区一律 {{公司档案.时区}}。所有任务 overlap: skip，thread_policy: new。收数和写报告是同一个成员的不同定时任务，写报告那次不数表格。
+ops-retro:
+  - label: "复盘｜每日快照 23:50"
+    schedule: {kind: cron, expression: "50 23 * * *"}
+    instruction: 现在是每天 23:50 的渠道快照。按 metacortex-ops-retro references/sheet-storage.md 2.5，读正式社群服务器的成员数和在线数、公司账号的粉丝数，原样追加到指标表「渠道快照」；读不到的那项不写，在备注写原因。不发消息。
+  - label: "复盘｜周一收数 09:00"
+    schedule: {kind: cron, expression: "0 9 * * 1"}
+    instruction: 现在是每周一 09:00 的收数。按 metacortex-ops-retro references/sheet-storage.md 第 4、5 节和 collection.md：新收数号 RUN-<上周>-<序号>；按指标字典数上周的计数类指标、写周指标；买了社媒就抓 X 对标；双周抓社群对标；提交沙箱收数任务（不可用就写 sandbox_unavailable）；每步写收数记录。只写数，不写结论，不发消息。
+  - label: "复盘｜周复盘 + X 对标 每周一 09:30"
+    schedule: {kind: cron, expression: "30 9 * * 1"}
+    instruction: 现在是每周一 09:30 的周复盘。按 metacortex-ops-retro 第零节先读指标表「收数记录」里上周的行；一行都没有就只建「运营复盘｜数据缺口｜<周>」文档。数据齐了：按第二节写周复盘、按三b 写 X 对标（公司档案「9. 社媒」写"无"就不做），每月第一个周一按三d 再写月度分析；正式报告的改进方向在建议表开行。写报告时只读指标表，不数表格。最后只回负责人报告号和文档链接、3 个关键数、开了哪几条建议。
+  - label: "复盘｜活动复盘（一次性）"
+    schedule: {kind: cron, expression: "<活动结束后约 24 小时：分 时 日 月 *>", max_runs: 1}
+    instruction: 现在是 <活动名> 的活动复盘。先按 metacortex-ops-retro 三d 用活动范围收一次数（收数号写活动日期），再写「运营复盘｜活动复盘｜<日期> <活动名>」，范围是活动配置里开放预约日到会后感谢那天。
+    note: 由活动流程卡（templates/flows/event.md）在定下活动日期时一起排；没排就由负责人临时触发
+sandbox-collection:   # 不是 NyxID 定时任务，是周一 09:00 收数时由复盘员提交到沙箱的任务
+  - label: 用时、行为信号、抽样、kappa
+    submitted_by: "复盘｜周一收数 09:00"
+    does: 写指标表 周指标（用时、implicit）、抽检、收数记录
+    note: 必须在 09:30 写报告之前写完收数记录；沙箱经 NyxID 仍 403（chrono-sandbox#16），现在每周都会是 sandbox_unavailable

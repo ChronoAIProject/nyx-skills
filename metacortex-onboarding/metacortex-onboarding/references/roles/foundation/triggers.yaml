@@ -1,0 +1,9 @@
+kb-steward:
+  - label: "知识库巡检｜每天 10:00、22:00"
+    schedule: {kind: cron, expression: "0 10,22 * * *", timezone: "{{公司档案.时区}}"}
+    overlap: skip
+    delivery: {type: assistant, thread_policy: new}
+    instruction: >-
+      现在是定时知识库巡检。按 metacortex-kb-steward 完整执行一轮：先往资料库｜巡检记录追加 start 行，读公司档案白名单，
+      看原始资料文件夹的新增和改动，核对档案登记的扩展官方来源，必要时原位更新并回读验收，同步 FAQ 表（含 FAQ_Pending 候选），
+      给负责人发一条 Lark 简报（无变化或受阻也发），最后追加 end 行。12 分钟内结束。

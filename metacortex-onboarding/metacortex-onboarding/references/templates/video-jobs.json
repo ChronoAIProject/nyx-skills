@@ -1,0 +1,125 @@
+{
+ "spec_version": 1,
+ "template": "视频制作｜任务表",
+ "kind": "sheet",
+ "file_name": "视频制作｜任务表",
+ "source": "按 metacortex-video-maker references/sheet-storage.md（存储层 v2.0）",
+ "time_zone": "{公司时区}",
+ "tabs": [
+  {
+   "title": "任务",
+   "rows": [
+    [
+     "单号",
+     "标题",
+     "状态",
+     "标记",
+     "模板",
+     "请求方",
+     "片子版本",
+     "行版本",
+     "更新时间",
+     "更新者",
+     "关闭时间",
+     "成片链接",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "B": 320,
+    "M": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "任务：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+   }
+  },
+  {
+   "title": "版本",
+   "rows": [
+    [
+     "时间",
+     "单号",
+     "版本",
+     "类型",
+     "分片",
+     "作者",
+     "内容"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "G": 600
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "版本：只追加；composition 太长时分多行，每行不超过 45,000 字符"
+   }
+  },
+  {
+   "title": "日志",
+   "rows": [
+    [
+     "时间",
+     "单号",
+     "版本",
+     "环节",
+     "成员",
+     "从",
+     "到",
+     "结论",
+     "原因代码",
+     "说明"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "J": 420
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "日志：只追加，谁都不改、不删已有行"
+   }
+  },
+  {
+   "title": "偏好",
+   "rows": [
+    [
+     "行版本",
+     "更新时间",
+     "更新者",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "D": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "偏好：只有第 2 行一行数据"
+   }
+  },
+  {
+   "title": "配方",
+   "rows": [
+    [
+     "配方名",
+     "行版本",
+     "更新时间",
+     "来源",
+     "正文"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "E": 520
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "配方：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+   }
+  }
+ ]
+}

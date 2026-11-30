@@ -1,0 +1,218 @@
+{
+ "spec_version": 1,
+ "template": "运营复盘｜指标表",
+ "kind": "sheet",
+ "file_name": "运营复盘｜指标表",
+ "source": "按 metacortex-ops-retro references/sheet-storage.md（存储层 v2.0）",
+ "time_zone": "{公司时区}",
+ "tabs": [
+  {
+   "title": "指标字典",
+   "rows": [
+    [
+     "指标 id",
+     "岗位",
+     "名称",
+     "角色",
+     "谁算",
+     "来源",
+     "分子",
+     "分母",
+     "时间窗",
+     "护栏",
+     "好线",
+     "差线",
+     "线出处",
+     "引用",
+     "字典版本",
+     "备注"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "F": 280,
+    "G": 260,
+    "H": 260
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "指标字典：只有负责人改这一页；开通官按用户开通的岗位删掉没开的行"
+   }
+  },
+  {
+   "title": "周指标",
+   "rows": [
+    [
+     "周",
+     "岗位",
+     "指标 id",
+     "k",
+     "n",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"值\",IF(C:C=\"\",\"\",IF(ISNUMBER(E:E)*(E:E>0),D:D/E:E,IFERROR(VALUE(REGEXEXTRACT(M:M&\"\",\"value=([0-9.]+)\")),\"\")))))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"区间低\",IF(ISNUMBER(E:E)*(E:E>0),(D:D/E:E+1.96^2/(2*E:E)-1.96*SQRT(D:D/E:E*(1-D:D/E:E)/E:E+1.96^2/(4*E:E^2)))/(1+1.96^2/E:E),\"\")))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"区间高\",IF(ISNUMBER(E:E)*(E:E>0),(D:D/E:E+1.96^2/(2*E:E)+1.96*SQRT(D:D/E:E*(1-D:D/E:E)/E:E+1.96^2/(4*E:E^2)))/(1+1.96^2/E:E),\"\")))",
+     "=ARRAYFORMULA(LET(c,C:C,k,D:D,n,E:E,v,F:F,m,M:M&\"\",good,IFERROR(VLOOKUP(c,'指标字典'!A:L,11,0),\"\"),bad,IFERROR(VLOOKUP(c,'指标字典'!A:L,12,0),\"\"),guard,IFERROR(VALUE(REGEXEXTRACT(IFERROR(VLOOKUP(c,'指标字典'!A:J,10,0),\"\")&\"\",\"n<(\\d+)\")),5),IF(ROW(c)=1,\"档位\",IF(c=\"\",\"\",IF((k=\"\")*(n=\"\")*(v=\"\"),IF(REGEXMATCH(m,\"^gap:\"),\"缺数据\",\"\"),IF(ISNUMBER(n)*(n<guard),\"样本不足\",IF((good=\"\")+(bad=\"\"),\"未定线\",IF(good>=bad,IF(v>=good,\"好\",IF(v<=bad,\"差\",\"中\")),IF(v<=good,\"好\",IF(v>=bad,\"差\",\"中\"))))))))))",
+     "来源范围",
+     "算者",
+     "收数号",
+     "note",
+     "写入时间"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "J": 320,
+    "M": 280
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "周指标：只追加，不改已有行；F–I 列是公式"
+   }
+  },
+  {
+   "title": "收数记录",
+   "rows": [
+    [
+     "收数号",
+     "周",
+     "步骤",
+     "执行者",
+     "开始",
+     "结束",
+     "结果",
+     "行数",
+     "原因"
+    ]
+   ],
+   "frozen_rows": 1,
+   "protection": {
+    "warning_only": true,
+    "description": "收数记录：只追加"
+   }
+  },
+  {
+   "title": "变更时间线",
+   "rows": [
+    [
+     "日期",
+     "岗位",
+     "成员",
+     "类型",
+     "说明",
+     "依据",
+     "记录者"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "E": 420
+   }
+  },
+  {
+   "title": "渠道快照",
+   "rows": [
+    [
+     "日期",
+     "渠道",
+     "对象",
+     "成员或粉丝",
+     "在线",
+     "备注",
+     "写入者"
+    ]
+   ],
+   "frozen_rows": 1,
+   "protection": {
+    "warning_only": true,
+    "description": "渠道快照：只追加"
+   }
+  },
+  {
+   "title": "X对标",
+   "rows": [
+    [
+     "抓取日期",
+     "账号",
+     "分组",
+     "帖子 id",
+     "发帖时间",
+     "正文",
+     "曝光",
+     "点赞",
+     "回复",
+     "转发和引用",
+     "收藏",
+     "媒体类型",
+     "特征",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"互动率\",IF(ISNUMBER(G:G)*(G:G>0),(H:H+I:I+J:J+K:K)/G:G,\"\")))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"lift\",IFERROR(IF(ISNUMBER(G:G)*(G:G>0),G:G/MAP(A:A,B:B,LAMBDA(a,b,IFERROR(MEDIAN(FILTER(G:G,A:A=a,B:B=b,ISNUMBER(G:G))),\"\"))),\"\"),\"\")))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"回复率\",IF(ISNUMBER(G:G)*(G:G>0),I:I/G:G,\"\")))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"收藏率\",IF(ISNUMBER(G:G)*(G:G>0),K:K/G:G,\"\")))"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "F": 420,
+    "M": 260
+   },
+   "protection": {
+    "warning_only": true,
+    "description": "X对标：只追加；N–Q 列是公式"
+   }
+  },
+  {
+   "title": "X对标汇总",
+   "rows": [
+    [
+     "=IFERROR(LET(b,'X对标'!B2:B,acc,UNIQUE(FILTER(b,b<>\"\")),grp,MAP(acc,LAMBDA(a,INDEX(FILTER('X对标'!C2:C,b=a),1))),cnt,MAP(acc,LAMBDA(a,COUNTIF(b,a))),imp,MAP(acc,LAMBDA(a,IFERROR(MEDIAN(FILTER('X对标'!G2:G,b=a,ISNUMBER('X对标'!G2:G))),\"\"))),eng,MAP(acc,LAMBDA(a,IFERROR(MEDIAN(FILTER('X对标'!N2:N,b=a,ISNUMBER('X对标'!N2:N))),\"\"))),lift,MAP(acc,LAMBDA(a,IFERROR(MEDIAN(FILTER('X对标'!O2:O,b=a,ISNUMBER('X对标'!O2:O))),\"\"))),VSTACK({\"账号\",\"分组\",\"帖数\",\"中位曝光\",\"中位互动率\",\"中位 lift\"},HSTACK(acc,grp,cnt,imp,eng,lift))),{\"账号\",\"分组\",\"帖数\",\"中位曝光\",\"中位互动率\",\"中位 lift\"})"
+    ]
+   ],
+   "frozen_rows": 1,
+   "protection": {
+    "warning_only": true,
+    "description": "X对标汇总：整页是公式，不要手改"
+   }
+  },
+  {
+   "title": "社群对标",
+   "rows": [
+    [
+     "日期",
+     "服务器",
+     "邀请链接所在页面",
+     "成员数",
+     "在线数",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"在线占比\",IF(ISNUMBER(D:D)*(D:D>0),E:E/D:D,\"\")))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"距上次天数\",IF((A:A=\"\")+(B:B=\"\"),\"\",MAP(A:A,B:B,LAMBDA(a,b,IFERROR(LET(p,MAXIFS(A:A,B:B,b,A:A,\"<\"&a),IF(p=0,\"\",a-p)),\"\"))))))",
+     "=ARRAYFORMULA(IF(ROW(A:A)=1,\"成员增长 %\",IF((A:A=\"\")+(B:B=\"\"),\"\",MAP(A:A,B:B,D:D,LAMBDA(a,b,d,IFERROR(LET(p,MAXIFS(A:A,B:B,b,A:A,\"<\"&a),pd,INDEX(FILTER(D:D,B:B=b,A:A=p),1),IF(p=0,\"\",(d-pd)/pd)),\"\"))))))",
+     "备注"
+    ]
+   ],
+   "frozen_rows": 1,
+   "protection": {
+    "warning_only": true,
+    "description": "社群对标：只追加；F–H 列是公式"
+   }
+  },
+  {
+   "title": "抽检",
+   "rows": [
+    [
+     "周",
+     "岗位",
+     "记录",
+     "文本（已打码）",
+     "人工标注",
+     "标注者",
+     "holdout",
+     "评委结果",
+     "备注"
+    ]
+   ],
+   "frozen_rows": 1,
+   "col_widths": {
+    "D": 420
+   }
+  }
+ ]
+}

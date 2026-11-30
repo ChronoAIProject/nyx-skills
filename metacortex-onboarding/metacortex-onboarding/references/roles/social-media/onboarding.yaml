@@ -1,0 +1,134 @@
+# 开通清单：新媒体运营。两档：精简版（M1 默认）和完整版（进阶，#277 收尾）。通用约定见 ../ONBOARDING.md。
+key: social-media
+card:
+  zh: 新媒体运营
+  en: Social Media Manager
+  ai_does:
+    - 按你的方向和内容日历每天写帖子，每条先核事实、审语气
+    - 定稿后发给你确认「发 N / 改 N / 不发 N」，你点头才发
+    - 替你管内容日历：排期、改期、取消、加急
+  human_keeps:
+    - 每条发不发
+    - 方向、内容配比、红线、不能点名的对象（写在公司档案）
+requires: [foundation]
+works_with: [brand-watch, ops-retro]
+platform: x
+
+variants:
+  lite:        # M1 默认：2 位成员、每天 2 圈、每条都要你确认
+    label: 精简版
+    members: [content-writer, reviewer]
+    dropped:
+      - "情报员（每天找行业动态）：选题只来自你的方向、内容日历和公司档案登记的发版页"
+      - "工作室（出图、机械检查）：只发纯文字；机械检查由审稿员按 guardrails 硬性项代做（sheet-storage.md 第 6 节降级）"
+      - "账房日报：精简版不出日报，发布员每圈结束回你一行"
+      - "低风险自动发：全部等你确认"
+    daily_runs: 19
+  full:
+    label: 完整版（进阶）
+    members: [scout, planner, writer, studio, review-fact, review-voice, publisher, ledger]
+    daily_runs: 94
+    note: "8 位、每天 7 圈；成员、技能、定时任务照 skills.yaml / triggers.yaml。出图要沙箱（经 NyxID 仍 403）。开通流程和精简版升级路径由 #277 补齐"
+  ask: "要精简版（2 位，每天 2 圈，每条你确认）还是完整版（8 位，每天 7 圈）？"
+  default: lite
+
+questions:
+  - {ask: "在哪个平台、哪个账号发？", fills: ["9. 社媒.平台", "9. 社媒.发帖账号"], default: "X；没接发帖账号就只出稿，你自己贴"}
+  - {ask: "主要写什么方向？各占多少？", fills: ["9. 社媒.内容配比"], default: "产品更新 40% / 使用技巧 40% / 行业观点 20%"}
+  - {ask: "有没有绝对不能说的、不能点名的？", fills: [attachment.social-redlines], default: "不承诺价格和时间，不点名竞品"}
+  - {ask: "发版或更新从哪里看？（更新日志页、公告频道）", fills: ["9. 社媒.发版来源"], default: "无，只用原始资料"}
+  - {ask: "每天几点出稿？", fills: [schedule], default: "精简版 10:00、16:00"}
+
+connections:
+  - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
+  - {type: X 发帖, slug: api-twitter, how: hosted-oauth, required: false, why: "确认后自动发；不接就只出稿", guide: "X 要用户自己的开发者应用（developer.x.com 建 App：权限 Read and write，Web App，回调 https://api.nyxid.ai/api/v1/providers/callback），拿 Client ID/Secret 后在授权页填并用要发帖的账号授权。注意：同一个 X 应用加同一个账号只保留最新一份授权（11-30 实测）"}
+  - {type: 联网读取（Tavily extract）, how: custom, required: false, when: "登记了发版页时"}
+  - {type: X 搜索（twitterapi.io）, how: custom, required: false, when: "完整版情报员"}
+channels:
+  default: nyxbot-chat      # 确认「发 N/改 N/不发 N」在用户的 NyxBot 对话里进行
+  optional:
+    - {platform: lark, needs: "用户自建 Lark 机器人并私聊一次；确认改在 Lark 私聊"}
+
+drive:
+  folders: ["03 市场与品牌", "03 市场与品牌/社媒运营", "03 市场与品牌/社媒运营/素材"]
+  copy_templates:
+    - {template: "社媒运营｜工作单表", file_id: "1KBRKWQBdRRnlAfPDOa60c2tZYE1NhsZZLuwr4MZW2Xo", spec: "drive-templates/social-work-items.json", to: "03 市场与品牌/社媒运营", kind: sheet, note: "分页 工作单、情报、日志、日报、设置；「设置」rounds 按所选档位写"}
+    - {template: "社媒运营｜内容日历", file_id: "1ceCDV3OwlrHyigADsqj_zZZ32vyG6G-sAFN7iHkVAVI", spec: "drive-templates/social-calendar.json", to: "03 市场与品牌/社媒运营", kind: sheet}
+    - {template: "社媒运营｜历史内容", file_id: "1RkmLPqvqRxh-gAEObRfEUvI8dwXniTP9BGe9sSyghVQ", spec: "drive-templates/social-history.json", to: "03 市场与品牌/社媒运营", kind: sheet}
+    - {template: "公司档案附件｜social-redlines", file_id: "1mz7gMTPGF-wl3GgsVh7X38HtH1Pv2jTFF7TLvgUPJpE", spec: "drive-templates/attachment-social-redlines.json", to: "00 说明/公司档案附件", kind: doc}
+    - {template: "公司档案附件｜social-products", file_id: "1SSidX12Fco7ldoDM6MRGJgFAU4rBNatkpwQkYjyTkqw", spec: "drive-templates/attachment-social-products.json", to: "00 说明/公司档案附件", kind: doc}
+  index_keys: [folder.03 市场与品牌/社媒运营, folder.03 市场与品牌/社媒运营/素材, file.社媒运营｜工作单表, file.社媒运营｜内容日历, file.社媒运营｜历史内容, attachment.social-redlines, attachment.social-products]
+
+members:
+  content-writer:            # 精简版：选题员 + 写手 + 发布员合一，代行工作室的降级步骤
+    variant: lite
+    spawn:
+      name: content-writer
+      specialty: writer
+      display_name: "{{公司档案.company}} 新媒体编辑"
+      description_from: "members/writer.md#Role + members/publisher.md#Role 合并；开头加一句「精简版：你同时担任选题员、写手、发布员；drafted 行按 sheet-storage.md 第 6 节写 studio manual 后改 checked」"
+      persona_from: members/publisher.md#Persona
+    fill_constants:
+      公司档案文档: "档案正文 ID"
+      工作单表: "file.社媒运营｜工作单表"
+      内容日历: "file.社媒运营｜内容日历"
+      历史内容: "file.社媒运营｜历史内容"
+      Google连接: "用户的 Google Workspace 连接"
+      发帖连接: "接了 X 填 api-twitter 连接名、账号、user id；没接写「无（只出稿）」"
+      叫醒连接: "无（精简版不用加急 webhook）"
+    skills:
+      - {name: metacortex-social-house-rules, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-social-planner, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-social-writer, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-social-publisher, version: "1.3", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace]   # 接了发帖再加 api-twitter
+    operations:
+      api-google-workspace: [sheets_get_values, sheets_append_values, sheets_update_values, drive_export_file, drive_get_file]
+      api-twitter: [create_tweet]
+    schedules:
+      - {label: "新媒体｜出稿 每圈+0", cron: "0 10,16 * * *", start: paused, instruction: "现在是精简版的出稿运行：先按 metacortex-social-planner「每次运行」开 ≤2 个选题，再按 metacortex-social-writer「每次运行」写稿，把 drafted 行按 sheet-storage.md 第 6 节降级改 checked。"}
+      - {label: "新媒体｜选稿送确认 每圈+60", cron: "0 11,17 * * *", start: paused, instruction: "现在是精简版的发布员运行 A：按 metacortex-social-publisher 第 1 节选稿；精简版所有稿一律进 awaiting-approval，发到负责人的 NyxBot 对话等确认，不自动发。"}
+      - {label: "新媒体｜确认处理 每小时", cron: "15 9-21 * * *", start: paused, instruction: "现在是精简版的发布员运行 B：按 metacortex-social-publisher 第 3 节处理负责人的确认、超时和排期；没接发帖连接时，确认「发」就把定稿原文发给负责人自己贴，并在工作单记 done:published（备注 manual）。"}
+    guest_access: off
+  reviewer:                  # 精简版：事实审稿 + 语气审稿合一，代做机械检查硬性项
+    variant: lite
+    spawn:
+      name: reviewer
+      specialty: review
+      display_name: "{{公司档案.company}} 新媒体审稿"
+      description_from: "members/review-fact.md#Role + members/review-voice.md#Role 合并；加一句「精简版：两份审稿你都写，写完把 checked 改 reviewed；工作室不跑时按 guardrails 硬性项代做机械检查」"
+      persona_from: members/review-voice.md#Persona
+    fill_constants:
+      公司档案文档: "档案正文 ID"
+      工作单表: "file.社媒运营｜工作单表"
+      历史内容: "file.社媒运营｜历史内容"
+      Google连接: "用户的 Google Workspace 连接"
+      发布员加急地址: "无"
+      语气审稿加急地址: "无"
+      叫醒连接: "无"
+    skills:
+      - {name: metacortex-social-house-rules, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-social-review-fact, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-social-review-voice, version: "1.4", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+    services: [api-google-workspace]
+    operations:
+      api-google-workspace: [sheets_get_values, sheets_append_values, sheets_update_values, drive_export_file, drive_get_file]
+    schedules:
+      - {label: "新媒体｜审稿 每圈+30", cron: "30 10,16 * * *", start: paused, instruction: "现在是精简版的审稿运行：对 checked 行先按 metacortex-social-review-fact、再按 metacortex-social-review-voice 各写一份审稿，两份齐了改 reviewed；工作室降级（studio.verdict=manual）的行先按 guardrails 硬性项检查长度、链接、禁用词。"}
+    guest_access: off
+  # 完整版 8 位：成员、技能、定时任务按 skills.yaml / triggers.yaml / members/*.md 建（#277 补开通细节）
+
+rules:
+  - {knob: "每天几圈、几点", default: "精简版 10:00、16:00", where: "schedule cron + 工作单表「设置」rounds，两处一起改"}
+  - {knob: "确认超时怎么办", default: "超时作废，不自动发", where: "工作单表「设置」"}
+  - {knob: "红线、禁止点名", where: "公司档案附件 social-redlines"}
+
+smoke_test:
+  steps:
+  - step: "对新媒体编辑说「按内容日历现在出一稿（演练），主题：<公司档案里一个产品功能>」，等它写完；再对审稿说「现在审一轮」；再对编辑说「现在选稿送确认」"
+    pass: "工作单表出现 S-0001，状态走 brief → drafted → checked → reviewed → awaiting-approval，日志逐步有记录；用户在 NyxBot 对话收到「发 1 / 改 1 / 不发 1」的确认，稿子里的产品说法能在知识页或原始资料找到出处，没有红线词"
+  - step: "回复「不发 1」"
+    pass: "S-0001 变 done:skipped，日志写明是负责人决定"
+  cleanup: "S-0001 日志备注「开通演练」；不发任何真实帖子"
