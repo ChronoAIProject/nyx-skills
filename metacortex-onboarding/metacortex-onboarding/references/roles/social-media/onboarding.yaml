@@ -69,9 +69,15 @@ drive:
 
 # 所有成员通用的 Role 常量（两档都填）：公司档案文档、工作单表、内容日历、历史内容、Google连接、社媒档位（精简版/完整版）、
 # 确认渠道（默认「负责人的 NyxBot 对话」）、发帖连接（没接写「无（只出稿）」）、各加急地址和叫醒连接（对话开通一律写「无」，lite.md 第 5 节）。
+# 预加载（2026-12-01）：NyxID 每位员工预加载上限 64 KiB，这里每位控制在 48 KiB 以内。
+# 公共只预加载 house-rules 的 references/core.md 和 company-profile 的 references/profile-doc.md；
+# 完整版成员再加自己 skill 的 SKILL.md；精简版两位改加 lite.md 和各环节的 references/lite-core.md。
 common_skills: &common
-  - {name: metacortex-social-house-rules, version: "1.5", preload: [SKILL.md, references/lite.md]}
-  - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+  - {name: metacortex-social-house-rules, version: "1.6", preload: [references/core.md]}
+  - {name: metacortex-company-profile, version: "2.0", preload: [references/profile-doc.md]}
+common_lite_skills: &common_lite
+  - {name: metacortex-social-house-rules, version: "1.6", preload: [references/core.md, references/lite.md]}
+  - {name: metacortex-company-profile, version: "2.0", preload: [references/profile-doc.md]}
 google_ops:
   write: &gwrite [sheets_get_values, sheets_append_values, sheets_update_values, drive_export_file, drive_get_file]
 
@@ -85,7 +91,7 @@ members:
       display_name: "{{公司档案.company}} 新媒体编辑"
       description_from: "members/writer.md#Role + members/publisher.md#Role 合并，开头写：「精简版编辑（x-editor）：同时担选题、写稿、发布员，规则见 metacortex-social-house-rules 的 references/lite.md」。常量加「社媒档位 精简版」「确认渠道」。合并后不超过 2048 字符：只留身份、常量和底线，规则一律交给技能"
       persona_from: members/publisher.md#Persona
-    skills: [*common, {name: metacortex-social-planner, version: "1.5", preload: [SKILL.md]}, {name: metacortex-social-writer, version: "1.5", preload: [SKILL.md]}, {name: metacortex-social-publisher, version: "1.4", preload: [SKILL.md]}]   # 共 5 个；11-30 E2E 漏装了 publisher 和 company-profile，开通官要按这里装齐
+    skills: [*common_lite, {name: metacortex-social-planner, version: "1.6", preload: [references/lite-core.md]}, {name: metacortex-social-writer, version: "1.6", preload: [references/lite-core.md]}, {name: metacortex-social-publisher, version: "1.5", preload: [references/lite-core.md]}]   # 共 5 个；11-30 E2E 漏装了 publisher 和 company-profile，开通官要按这里装齐
     services: [api-google-workspace]   # 接了发帖再加 api-twitter
     operations:
       api-google-workspace: *gwrite
@@ -103,7 +109,7 @@ members:
       display_name: "{{公司档案.company}} 新媒体审稿"
       description_from: "members/review-fact.md#Role + members/review-voice.md#Role 合并，开头写：「精简版审稿（x-reviewer）：事实、语气两份都由你写，每次都做机械检查，规则见 metacortex-social-house-rules 的 references/lite.md」。常量加「社媒档位 精简版」"
       persona_from: members/review-voice.md#Persona
-    skills: [*common, {name: metacortex-social-review-fact, version: "1.5", preload: [SKILL.md]}, {name: metacortex-social-review-voice, version: "1.5", preload: [SKILL.md]}]
+    skills: [*common_lite, {name: metacortex-social-review-fact, version: "1.6", preload: [references/lite-core.md]}, {name: metacortex-social-review-voice, version: "1.6", preload: [references/lite-core.md]}]
     services: [api-google-workspace]
     operations:
       api-google-workspace: *gwrite
@@ -124,14 +130,14 @@ members:
   planner:
     variant: full
     spawn: {name: social-planner, specialty: planner, display_name: "{{公司档案.company}} 社媒·选题员", description_from: members/planner.md#Role}
-    skills: [*common, {name: metacortex-social-planner, version: "1.5", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-planner, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace, "<Tavily 自定义连接（登记了发版页时）>"]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜选题员 每圈+0", cron: "0 8-20/2 * * *", instruction: "现在是选题员的一圈运行，按 metacortex-social-planner 的「每次运行」一节做。"}]
   writer:
     variant: full
     spawn: {name: social-writer, specialty: writer, display_name: "{{公司档案.company}} 社媒·写手", description_from: members/writer.md#Role}
-    skills: [*common, {name: metacortex-social-writer, version: "1.5", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-writer, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜写手 每圈+15", cron: "15 8-20/2 * * *", instruction: "现在是写手的一圈运行，按 metacortex-social-writer 的「每次运行」一节做。"}]
@@ -146,21 +152,21 @@ members:
   review-fact:
     variant: full
     spawn: {name: social-review-fact, specialty: review, display_name: "{{公司档案.company}} 社媒·事实审稿", description_from: members/review-fact.md#Role}
-    skills: [*common, {name: metacortex-social-review-fact, version: "1.5", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-review-fact, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜事实审稿 每圈+45", cron: "45 8-20/2 * * *", instruction: "现在是事实审稿的一圈运行，按 metacortex-social-review-fact 的「每次运行」一节做。"}]
   review-voice:
     variant: full
     spawn: {name: social-review-voice, specialty: review, display_name: "{{公司档案.company}} 社媒·语气审稿", description_from: members/review-voice.md#Role}
-    skills: [*common, {name: metacortex-social-review-voice, version: "1.5", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-review-voice, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜语气审稿 每圈+60", cron: "0 9-21/2 * * *", instruction: "现在是语气审稿的一圈运行，按 metacortex-social-review-voice 的「每次运行」一节做。"}]
   publisher:
     variant: full
     spawn: {name: social-publisher, specialty: publisher, display_name: "{{公司档案.company}} 社媒·发布员", description_from: "members/publisher.md#Role；「飞书私聊」改成常量「确认渠道」（默认负责人的 NyxBot 对话）"}
-    skills: [*common, {name: metacortex-social-publisher, version: "1.4", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-publisher, version: "1.5", preload: [SKILL.md]}]
     services: [api-google-workspace, api-twitter]
     operations: {api-google-workspace: *gwrite, api-twitter: [create_tweet, get_me, get_user_tweets]}
     schedules:
