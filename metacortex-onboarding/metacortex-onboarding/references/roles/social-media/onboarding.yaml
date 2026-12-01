@@ -46,6 +46,12 @@ questions:
   - {ask: "发版或更新从哪里看？（更新日志页、公告频道）", fills: ["9. 社媒.发版来源"], default: "无，只用原始资料"}
   - {ask: "每天几点出稿？", fills: [schedule], default: "精简版 10:00、16:00；完整版 08:00 起每 2 小时"}
 
+setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
+  - {item: google, member: "新媒体编辑、审稿", required: true, why: "写工作单表、内容日历", without: "没法出稿"}
+  - {item: google-approval, member: "新媒体编辑、审稿", required: true, why: "写表不用等你批", without: "每写一次都要你批"}
+  - {item: x-post, member: "新媒体编辑（完整版是发布员）", required: false, why: "你回「发 N」后自动发到 X", without: "只出稿，你自己贴到 X"}
+  - {item: tavily, member: "新媒体编辑", required: false, why: "读你登记的发版页、找话题", without: "只用你给的资料"}
+  - {item: twitterapi, member: "情报员（完整版）", required: "full", why: "完整版找 X 上的热点和同行", without: "完整版情报员未上岗"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
   - {type: X 发帖, slug: api-twitter, how: hosted-oauth, required: false, why: "确认后自动发；不接就只出稿", guide: "现在 X 要用户自己的开发者应用（developer.x.com 建 App：权限 Read and write，Web App，回调 https://api.nyxid.ai/api/v1/providers/callback），拿 Client ID/Secret 后在授权页填并用要发帖的账号授权。同一个 X 应用加同一个账号只保留最新一份授权（11-30 实测）。平台需求：NyxID 提供统一的 X 应用，用户只点授权"}

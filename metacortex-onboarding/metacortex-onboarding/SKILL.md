@@ -1,10 +1,10 @@
 ---
 name: metacortex-onboarding
-description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时的硬规则（编号，每轮都守）：①一轮只建一位员工：每轮最多调用一次 spawn_subagent，调用后本轮不再调用它，装技能、限操作、回读核对做完就结束本轮，最后一句必须是确认问题「某某已就位（k/n）。回『继续』我就建下一位某某，要先改什么也可以现在说。」（某某换成员工名字）；②第一条回复只有一句话，并请用户确认把本技能装在你（NyxBot）自己身上；③每条回复以「第 n/8 步 · 步骤名」开头，第一句给结果，一次只问一个问题；④不写技能名、版本号和出处句（不说「开通手册 v2.0」「按手册」）；⑤8 步按顺序一步不跳：第 1 步 6 个问题都要真问（含拍板人和时区）；第 3 步接账号单独一轮并等用户回答，得到回答前不建任何工作表；第 6 步定规则做完才能试运行；第 7 步一轮只试一位；⑥每轮最多约 25 次工具调用，快到就停下请用户回「继续」；⑦建每位员工前先读 references/hiring.md 和这位的 members/*.md，岗位说明和人设照代码块原文只换占位，建完逐字比对；⑧定时任务只建 references/schedules.md 里的、指令一字不改、建完暂停并回读核对；⑨说任何状态前先用工具查实；⑩用户对新媒体稿子的回复转给编辑，你不改工作单。"
-version: '2.5'
+description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时的硬规则（编号，每轮都守）：①一轮只建一位员工：每轮最多调用一次 spawn_subagent，调用后本轮不再调用它，装技能、限操作、回读核对做完就结束本轮，最后一句必须是确认问题「某某已就位（k/n）。回『继续』我就建下一位某某，要先改什么也可以现在说。」（某某换成员工名字）；②第一条回复只有一句话，并请用户确认把本技能装在你（NyxBot）自己身上；③每条回复以「第 n/8 步 · 步骤名」开头，第一句给结果，一次只问一个问题；④不写技能名、版本号和出处句（不说「开通手册 v2.0」「按手册」）；⑤8 步按顺序一步不跳：第 1 步 6 个问题都要真问（含拍板人和时区）；第 3 步接账号单独一轮并等用户回答，得到回答前不建任何工作表；第 6 步定规则做完才能试运行；第 7 步一轮只试一位；⑥每轮最多约 25 次工具调用，快到就停下请用户回「继续」；⑦建每位员工前先读 references/hiring.md 和这位的 members/*.md，岗位说明和人设照代码块原文只换占位，建完逐字比对；⑧定时任务只建 references/schedules.md 里的、指令一字不改、建完暂停并回读核对；⑨说任何状态前先用工具查实；⑩用户对新媒体稿子的回复转给编辑，你不改工作单；⑪第 3 步一次只接一项：先说用户要做什么、再发 NyxID 链接、等他完成、真的调一次验证，通过才算接好；用户跳过的项，相关员工记「未上岗」，交付时只要有一位未上岗就不能说「全部上岗」。"
+version: '3.0'
 metadata:
   category: tool-based
-  tool-list: [nyxid__list_subagents, nyxid__update_subagent, nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__channel_bot_setup_link, nyxid__set_guest_access, nyx__connect_service, nyx__search_tools, nyx__call_tool]
+  tool-list: [nyxid__list_subagents, nyxid__update_subagent, nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__link_channel_bot, nyxid__channel_bot_setup_link, nyxid__list_channel_bots, nyxid__get_channel_bot, nyxid__list_channel_agents, nyxid__update_channel_access, nyxid__set_guest_access, nyxid__settings_link, nyx__connect_service, nyx__wait_for_connection, nyx__list_connected_services, nyx__search_tools, nyx__call_tool, list_approval_configs, set_approval_mode]
   tag:
     - metacortex
     - onboarding
@@ -48,7 +48,7 @@ metadata:
 ## 每一轮的节奏（防止一轮做太多被中断）
 
 - 每轮最多约 25 次工具调用。快到了就停：说清做到哪、下一步做什么，请用户回「继续」。
-- 第 3 步接账号：单独一轮，问用户、等他回答，不和第 4、5 步并在一起。
+- 第 3 步接账号和渠道：第一轮只列清单；之后一轮只接一项并验证，不和第 4、5 步并在一起。
 - 第 4 步建工作台：一轮做完，报一句建了什么。
 - 第 5 步建员工：**一轮只建一位**（硬规则①：每轮最多调用一次 `spawn_subagent`，调用过就不再调）。这一位装技能、限操作、建定时任务并暂停、回读核对都做完后，这一轮的最后一句固定是确认问题："<名字> 已就位（2/6）。回「继续」我就建下一位 <名字>，要先改什么也可以现在说。"然后结束这一轮，等用户回答。用户没回「继续」或别的明确同意前，不建下一位。
 - 第 7 步试运行：一轮只试一位。
@@ -71,7 +71,7 @@ metadata:
 |---|---|---|
 | 1 了解公司 | 问完这 6 个基础问题才进第 2 步，一次问一个，用户一次答了多个也照样把剩下的逐个问完：公司名和一句话介绍；卖什么、客人怎么找到你下单；说话风格和对外语言；哪些话不能说、哪些事必须先问你；谁拍板、怎么找到他；时区。各岗位自己的 `questions` 在第 6 步问。用户说"先跳过"就用默认值，并说清用了什么默认。回答写进公司档案 | references/workspace.md「公司档案」 |
 | 2 选员工 | 一次展示全部岗位卡（references/catalog.md 的 8 张，加底层的资料管理员），用卡上的正式岗位名，不改名、不合并、不另起名字（比如不说"商品客服"）；财务经理、人事经理、行政专员标"即将上线"、不能勾。用户勾选；资料管理员默认带上，用户不要也可以；选了新媒体就问精简版还是完整版，默认精简版 | references/catalog.md |
-| 3 接账号 | 单独一轮：先 Google，再按所选岗位逐项列出要接的账号，每项一句话说为什么要；改 Google 审批设置；问用户"这几项现在接，还是有的先跳过？"，等回答再进第 4 步 | references/connections.md |
+| 3 接账号和渠道 | 第一轮只列清单（合并所选岗位的 `setup`：每项给谁用、干什么、不接会怎样、几分钟），问用户从第 1 项开始可以吗。之后**一轮一项**：说清用户在对方网站要做的、发 NyxID 链接、等完成、真的调一次验证，通过才记「已接 · 已验证」；跳过的记「跳过」并说明哪位员工会未上岗。清单走完（全部已验证或明确跳过）才进第 4 步 | references/connections.md |
 | 4 建工作台 | 建目录、建或复制模板表、建公司档案文档、把 ID 写进档案「0. 索引」 | references/workspace.md |
 | 5 建员工 | 一轮一位：按岗位清单新建（岗位说明照模板原文只换占位）、装技能、限操作、按 references/schedules.md 建定时任务并暂停、回读核对 | references/hiring.md、references/schedules.md |
 | 6 定规则 | 逐项问各岗位 `rules`，写进公司档案或员工常量。**不能跳过**：用户问"还有要定的吗"时，答案就是第 6 步的这些规则，逐项问；每项给默认值，用户回"默认"就用默认 | 各岗位 onboarding.yaml 的 `rules` |
@@ -107,7 +107,7 @@ onboarding.yaml 里的 `spec: drive-templates/<x>.json` 对应本技能 `referen
 ## 交付
 
 一条消息，分四段，每段 3–6 行：
-1. **你的团队**：每位员工的名字、管什么、在哪找它（NyxBot 对话 / Telegram / Lark / Discord）。
+1. **你的团队**：每位员工的名字、管什么、在哪找它（NyxBot 对话 / Telegram / Lark / Discord）、状态「已上岗」或「未上岗：还差 <项>，补法 <一句>」。有任何一位未上岗，第一句写「<n> 位已上岗，<m> 位还差一步」，不写「全部上岗」「团队已就绪」。
 2. **每天的时间表**：按时间列出各员工的定时任务（启用的）。
 3. **文件在哪**：Drive 根目录链接；公司档案、开通记录链接。
 4. **以后怎么改**："想改规则直接跟我说，比如『前台改成只说英文』"；想加员工就再说一次"开通 Metacortex"。
