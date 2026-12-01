@@ -22,14 +22,19 @@ questions:   # 第 1 步「了解公司」就问完，写进公司档案文档�
   - {ask: "有官网、文档站或公开代码仓库要我们一起核对吗？", fills: ["6. 官方来源"], default: "无（只认你上传到 Drive 的资料）"}
   - {ask: "现在就把产品介绍、价格、政策这类资料拖进「01 资料库/原始资料」吧，不传也能先开通。", fills: [], note: 开通官给出文件夹链接，等用户说"好了"或"跳过"}
 
+setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
+  - {item: google, member: "资料管理员", required: true, why: "读写资料库、FAQ 表、巡检记录", without: "整个团队都没法开工"}
+  - {item: google-approval, member: "全体员工", required: true, why: "员工写表不用每次等你批", without: "每写一次表都要你点批准，来宾订座会被拒"}
+  - {item: tavily, member: "资料管理员", required: false, why: "核对你登记的官网、文档站", without: "只认你上传到 Drive 的资料"}
+  - {item: lark-bot, member: "资料管理员", required: false, why: "把巡检简报发到 Lark", without: "简报只在 NyxBot 对话里"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, why: "所有资料和工作表都放在你自己的 Google Drive"}
-  - {type: 联网搜索（Tavily）, how: custom, required: false, when: "官方来源里登记了网站时", guide: "见 ../ONBOARDING.md「自定义服务」Tavily 一节"}
+  - {type: 联网搜索（Tavily）, how: custom, required: false, when: "官方来源里登记了网站时", guide: "客户步骤照 metacortex-onboarding references/connections.md「发给客户的步骤」 tavily"}
   - {type: GitHub 只读, how: hosted, required: false, when: "官方来源里登记了公开代码仓库时", note: "用不勾任何权限的细粒度 token"}
 channels:
   default: nyxbot-chat       # 巡检简报发到用户自己的 NyxBot 对话
   optional:
-    - {platform: lark, needs: "用户自建一个 Lark 机器人应用，在 NyxID 渠道机器人里注册并私聊它一次", note: "要先做 Lark 账号关联，简报才能确认送达（#258）"}
+    - {platform: lark, needs: "客户步骤照 metacortex-onboarding references/connections.md「发给客户的步骤」 lark-bot"}
 
 drive:
   folders: ["00 说明", "00 说明/公司档案附件", "01 资料库", "01 资料库/原始资料", "01 资料库/知识页", "01 资料库/归档", "99 归档"]

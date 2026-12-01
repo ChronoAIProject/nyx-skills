@@ -21,14 +21,20 @@ questions:
   - {ask: "线上故障要 @ 谁？", fills: ["11. 口碑监测.要 @ 的角色"], default: "你本人"}
   - {ask: "提醒发到哪？", fills: [Role 常量 舆情群chat_id], default: "你的 NyxBot 对话；有内部 Lark 群可改发到群"}
 
+setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
+  - {item: google, member: "舆情分析师", required: true, why: "写舆情记录表", without: "没法记录"}
+  - {item: google-approval, member: "舆情分析师", required: true, why: "写表不用等你批", without: "每写一次都要你批"}
+  - {item: discord-bot, member: "舆情分析师", required: false, why: "只读你的 Discord 社群，看有没有投诉、故障", without: "不看 Discord"}
+  - {item: twitterapi, member: "舆情分析师", required: false, why: "搜 X 上提到你公司的帖子", without: "不看 X"}
+  - {item: lark-bot, member: "舆情分析师", required: false, why: "把告警发到内部 Lark 群", without: "告警只在 NyxBot 对话里"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
   - {type: Discord Bot API（只读）, slug: api-discord-bot, how: hosted-token, required: "监测 Discord 时", note: "和社群运营共用同一个 Discord 机器人连接；只开读操作"}
-  - {type: X 搜索（twitterapi.io）, how: custom, required: "监测 X 时", guide: "见 ../ONBOARDING.md「自定义服务」twitterapi.io 一节"}
+  - {type: X 搜索（twitterapi.io）, how: custom, required: "监测 X 时", guide: "客户步骤照 metacortex-onboarding references/connections.md「发给客户的步骤」 twitterapi"}
 channels:
   default: nyxbot-chat
   optional:
-    - {platform: lark, needs: "用户自建 Lark 机器人并拉进内部舆情群；群里同事以来宾身份登记处理、批准回复", audience: internal}
+    - {platform: lark, needs: "客户步骤照 metacortex-onboarding references/connections.md「发给客户的步骤」 lark-bot；接好后把机器人拉进内部舆情群", audience: internal}
 
 drive:
   folders: ["03 市场与品牌", "03 市场与品牌/口碑监测"]
