@@ -18,13 +18,17 @@ questions:
   - {ask: "场地有多少座位？分区吗？", fills: [前台表「座位」页], default: "用模板默认布局（四面看台），线上活动可写「不排座」"}
   - {ask: "有虚拟前厅（元宇宙页面）吗？", fills: [Role 常量 前厅空间], default: "无"}
 
+setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
+  - {item: google, member: "前台", required: true, why: "写来宾登记表", without: "没法登记"}
+  - {item: google-approval, member: "前台", required: true, why: "来宾订座时直接写表", without: "来宾订座会被平台拒绝"}
+  - {item: telegram-bot, member: "前台", required: true, why: "来宾在 Telegram 里订座、改座、签到", without: "来宾找不到前台，前台未上岗"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
   - {type: 前厅页面服务, how: custom, required: false, when: "有虚拟前厅时", note: "ChronoAI 用 chrono-metaverse，需服务方提供接入；没有就写「无」"}
 channels:
   default: none
   required_one_of:
-    - {platform: telegram, needs: "用户在 Telegram 找 @BotFather 发 /newbot 取 token；在 NyxID 渠道机器人注册 Telegram（或用开通官给的托管连接页）；之后开通官用 connect_channel_bot 接到前台", settings: {private_chats: everyone, private_chat_posts: true, guest_policy_mode: grants}, audience: guests}
+    - {platform: telegram, needs: "客户步骤照 metacortex-onboarding references/connections.md「发给客户的步骤」 telegram-bot；之后开通官用 connect_channel_bot 接到前台", settings: {private_chats: everyone, private_chat_posts: true, guest_policy_mode: grants}, audience: guests}
 
 drive:
   folders: ["02 社群与客户", "02 社群与客户/前台接待"]
@@ -65,7 +69,7 @@ rules:
 
 smoke_test:
   steps:
-  - step: "用户用另一个 Telegram 账号私聊前台，发 /book 测试小王"
+  - step: "请一位同事或朋友用他的 Telegram 私聊前台，发 /book 测试小王"
     pass: "回复订座成功，带订座编号 RSV-… 和座位号；前台表「登记」多一行，「当前」页能看到"
   - step: "同一账号发 /cancel"
     pass: "回复已取消；「当前」页座位释放"
