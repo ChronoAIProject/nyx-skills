@@ -18,10 +18,6 @@ questions:
   - {ask: "场地有多少座位？分区吗？", fills: [前台表「座位」页], default: "用模板默认布局（四面看台），线上活动可写「不排座」"}
   - {ask: "有虚拟前厅（元宇宙页面）吗？", fills: [Role 常量 前厅空间], default: "无"}
 
-setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
-  - {item: google, member: "前台", required: true, why: "写来宾登记表", without: "没法登记"}
-  - {item: google-approval, member: "前台", required: true, why: "来宾订座时直接写表", without: "来宾订座会被平台拒绝"}
-  - {item: telegram-bot, member: "前台", required: true, why: "来宾在 Telegram 里订座、改座、签到", without: "来宾找不到前台，前台未上岗"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
   - {type: 前厅页面服务, how: custom, required: false, when: "有虚拟前厅时", note: "ChronoAI 用 chrono-metaverse，需服务方提供接入；没有就写「无」"}

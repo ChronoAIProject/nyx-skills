@@ -19,12 +19,6 @@ questions:
   - {ask: "哪些话题它不能碰（价格承诺、上线日期、竞品…）？", fills: ["2. 品牌语气.禁区"], default: "不承诺价格和上线时间，不评价竞品"}
   - {ask: "要不要现在就配一场活动？", fills: ["8. 当前活动"], default: "先不配；以后对 NyxBot 说「帮我办一场活动」"}
 
-setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
-  - {item: google, member: "社群客服", required: true, why: "读资料库、写工作账本", without: "没法答题"}
-  - {item: google-approval, member: "社群客服", required: true, why: "来宾提问时直接记录", without: "来宾提问会被平台拒绝"}
-  - {item: discord-bot, member: "社群客服", required: "one_of:community-channel", why: "在你的 Discord 社群里答问题、发通知", without: "社群客服未上岗（Discord 和 Lark 至少接一个）"}
-  - {item: lark-bot, member: "社群客服", required: "one_of:community-channel", why: "在你的 Lark 群里答问题、发通知", without: "同上"}
-  - {item: tavily, member: "社群客服", required: false, why: "资料库里没有时查你登记的官网", without: "只按资料库答"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
   - {type: Discord Bot API, slug: api-discord-bot, how: hosted-token, required: "社群在 Discord 时", why: "读频道、在原帖下回复", guide: "用户在 Discord 开发者后台建应用→Bot→Reset Token 复制；打开 Message Content Intent；用开通官给的邀请链接拉进服务器（权限：查看频道、发消息、嵌入链接、读历史）。同一个 token 还要在 NyxID 渠道机器人里注册一次（见 channels）"}

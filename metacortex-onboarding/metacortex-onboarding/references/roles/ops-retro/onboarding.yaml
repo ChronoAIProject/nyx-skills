@@ -19,11 +19,6 @@ questions:
   - {ask: "周报几点给你？", fills: [schedule], default: "每周一 09:30"}
   - {ask: "想和哪几家同行比？（X 账号）", fills: ["9. 社媒.对标同行"], default: "无（不做对标）", only_if: "开了新媒体"}
 
-setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
-  - {item: google, member: "数据分析师", required: true, why: "读各岗位的表、写指标表和周报", without: "没法复盘"}
-  - {item: google-approval, member: "数据分析师", required: true, why: "写表不用等你批", without: "每写一次都要你批"}
-  - {item: twitterapi, member: "数据分析师", required: false, why: "和同行的 X 表现做对比", without: "不做 X 对比"}
-  - {item: discord-bot, member: "数据分析师", required: false, why: "数社群人数", without: "不统计社群人数"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, note: "基础层已接，共用"}
   - {type: X 搜索（twitterapi.io）, how: custom, required: false, when: "做 X 对标时；和舆情分析师共用"}

@@ -22,11 +22,6 @@ questions:   # 第 1 步「了解公司」就问完，写进公司档案文档�
   - {ask: "有官网、文档站或公开代码仓库要我们一起核对吗？", fills: ["6. 官方来源"], default: "无（只认你上传到 Drive 的资料）"}
   - {ask: "现在就把产品介绍、价格、政策这类资料拖进「01 资料库/原始资料」吧，不传也能先开通。", fills: [], note: 开通官给出文件夹链接，等用户说"好了"或"跳过"}
 
-setup:   # 第 3 步「接账号和渠道」用；item 的接法、验证见开通官 references/connections.md
-  - {item: google, member: "资料管理员", required: true, why: "读写资料库、FAQ 表、巡检记录", without: "整个团队都没法开工"}
-  - {item: google-approval, member: "全体员工", required: true, why: "员工写表不用每次等你批", without: "每写一次表都要你点批准，来宾订座会被拒"}
-  - {item: tavily, member: "资料管理员", required: false, why: "核对你登记的官网、文档站", without: "只认你上传到 Drive 的资料"}
-  - {item: lark-bot, member: "资料管理员", required: false, why: "把巡检简报发到 Lark", without: "简报只在 NyxBot 对话里"}
 connections:
   - {type: Google Workspace, slug: api-google-workspace, how: hosted, required: true, why: "所有资料和工作表都放在你自己的 Google Drive"}
   - {type: 联网搜索（Tavily）, how: custom, required: false, when: "官方来源里登记了网站时", guide: "见 ../ONBOARDING.md「自定义服务」Tavily 一节"}
