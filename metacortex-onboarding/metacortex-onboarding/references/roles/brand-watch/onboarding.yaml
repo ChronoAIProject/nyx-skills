@@ -57,8 +57,8 @@ members:
       Google连接: "用户的 Google Workspace 连接"
       Discord连接: "api-discord-bot 连接；不监测 Discord 写「无」"
     skills:
-      - {name: metacortex-brand-watch, version: "1.1", preload: [SKILL.md]}
-      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+      - {name: metacortex-brand-watch, version: "1.2", preload: [SKILL.md]}
+      - {name: metacortex-company-profile, version: "2.1", preload: [SKILL.md, references/profile-doc.md]}
     services: [api-google-workspace, api-discord-bot, twitterapi-io]   # 按实际接上的
     operations:
       api-google-workspace: [sheets_get_values, sheets_append_values, sheets_update_values, drive_export_file, drive_get_file]

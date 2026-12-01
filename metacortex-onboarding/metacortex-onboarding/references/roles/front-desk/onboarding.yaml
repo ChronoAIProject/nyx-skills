@@ -54,7 +54,7 @@ members:
     fill_placeholders: "订座规则全在 Role/Persona，来宾回合读不到技能；{{公司档案.时区}}、自称、活动名等部署时直接填值"
     skills:
       - {name: metacortex-front-desk, version: "1.1", preload: [SKILL.md]}
-      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+      - {name: metacortex-company-profile, version: "2.1", preload: [SKILL.md, references/profile-doc.md]}
     services: [api-google-workspace]
     operations:
       api-google-workspace: [sheets_get_values, sheets_append_values, drive_export_file, drive_get_file]

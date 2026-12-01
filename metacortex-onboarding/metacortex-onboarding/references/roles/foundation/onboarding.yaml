@@ -39,7 +39,7 @@ channels:
 drive:
   folders: ["00 说明", "00 说明/公司档案附件", "01 资料库", "01 资料库/原始资料", "01 资料库/知识页", "01 资料库/归档", "99 归档"]
   copy_templates:
-    - {template: "说明｜公司档案", file_id: "1UwsRC_Pqt22Po3Y9FumPwdh-Ymv1uAjdMrA9ZqbZwXc", spec: "drive-templates/profile-doc.json", to: "00 说明", kind: doc, note: "按 metacortex-company-profile references/profile-doc.md 的骨架，开通官把第 1 步的回答填进去"}
+    - {template: "说明｜公司档案", file_id: "1UwsRC_Pqt22Po3Y9FumPwdh-Ymv1uAjdMrA9ZqbZwXc", spec: "drive-templates/profile-doc.json", to: "00 说明", kind: doc, note: "按 metacortex-company-profile references/profile-doc.md 的骨架，开通官把第 1 步的回答填进去；选品牌与内容类岗位时第2步确认内容支柱写进第14节，字段见公司档案 profile-template.md"}
     - {template: "说明｜开通记录", file_id: "12MNNnZwugIQKXGhE7WTwZNM5TOiRVgdb0bDgyrPkq2g", spec: "drive-templates/onboarding-record.json", to: "00 说明", kind: sheet}
     - {template: "说明｜Drive 目录结构和命名规则", file_id: "10AV1oKuXBcPbaTCxJBtb7Z9E1EED_zOlaKfa1fTdldk", spec: "drive-templates/drive-guide.json", to: "00 说明", kind: doc}
     - {template: "资料库｜FAQ 表", file_id: "10vuS3lOoU-pC6mE4oI_pACQPsDQFNcbYeV3LTX0Y9T4", spec: "drive-templates/faq.json", to: "01 资料库", kind: sheet, note: "空表，只有表头和说明行"}
@@ -72,7 +72,7 @@ members:
       简报接收方: "默认「负责人的 NyxBot 对话」；接了 Lark 写 Lark 私聊"
     skills:   # 版本以 skills.yaml 为准；个人专员最多 16 个
       - {name: metacortex-kb-steward, version: "1.5", preload: [SKILL.md]}
-      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
+      - {name: metacortex-company-profile, version: "2.1", preload: [SKILL.md, references/profile-doc.md]}
     services: [api-google-workspace]   # 另按 connections 实际接上的加：Tavily、GitHub 只读
     operations:
       api-google-workspace: [drive_list_files, drive_export_file, drive_get_file, drive_get_file_metadata, docs_get_document, docs_batch_update_document, sheets_get_values, sheets_update_values, sheets_append_values]
