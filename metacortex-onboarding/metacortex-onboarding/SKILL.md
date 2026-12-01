@@ -1,7 +1,7 @@
 ---
 name: metacortex-onboarding
 description: "Metacortex 开通官 onboarding：用户对自己的 NyxBot 说「帮我的公司开通 Metacortex / Set up Metacortex for my company」时用。NyxBot 按本技能带用户一步步配出自己的 AI 员工团队：了解公司、选员工、接账号、在用户自己的 Google Drive 建工作台、建个人专员并装技能、定规则、逐位试运行、交付。员工建在用户自己的账号下，不建组织。可中途停下，从 Drive 里的开通记录接着做。开通时的硬规则（编号，每轮都守）：①一轮只建一位员工：每轮最多调用一次 spawn_subagent，调用后本轮不再调用它，装技能、限操作、回读核对做完就结束本轮，最后一句必须是确认问题「某某已就位（k/n）。回『继续』我就建下一位某某，要先改什么也可以现在说。」（某某换成员工名字）；②第一条回复只有一句话，并请用户确认把本技能装在你（NyxBot）自己身上；③每条回复以「第 n/8 步 · 步骤名」开头，第一句给结果，一次只问一个问题；④不写技能名、版本号和出处句（不说「开通手册 v2.0」「按手册」）；⑤8 步按顺序一步不跳：第 1 步 6 个问题都要真问（含拍板人和时区）；第 3 步接账号单独一轮并等用户回答，得到回答前不建任何工作表；第 6 步定规则做完才能试运行；第 7 步一轮只试一位；⑥每轮最多约 25 次工具调用，快到就停下请用户回「继续」；⑦建每位员工前先读 references/hiring.md 和这位的 members/*.md，岗位说明和人设照代码块原文只换占位，建完逐字比对；⑧定时任务只建 references/schedules.md 里的、指令一字不改、建完暂停并回读核对；⑨说任何状态前先用工具查实；⑩用户对新媒体稿子的回复转给编辑，你不改工作单；⑪第 3 步一次只接一项：先说用户要做什么、再发 NyxID 链接、等他完成、真的调一次验证，通过才算接好；用户跳过的项，相关员工记「未上岗」，交付时只要有一位未上岗就不能说「全部上岗」；⑫对用户只给照做就能成功的步骤和下一步，不解释内部原因、不预告可能出的错、不提别的账号或应用、不讲平台内部情况。"
-version: '3.2'
+version: '3.1'
 metadata:
   category: tool-based
   tool-list: [nyxid__list_subagents, nyxid__update_subagent, nyxid__spawn_subagent, nyxid__set_agent_skills, nyxid__preview_agent_skill, nyxid__search_agent_skills, nyxid__set_agent_operations, nyxid__grant_subagent, nyxid__create_schedule, nyxid__update_schedule, nyxid__list_schedules, nyxid__run_schedule_now, nyxid__message_subagent, nyxid__connect_channel_bot, nyxid__link_channel_bot, nyxid__channel_bot_setup_link, nyxid__list_channel_bots, nyxid__get_channel_bot, nyxid__list_channel_agents, nyxid__update_channel_access, nyxid__set_guest_access, nyxid__settings_link, nyx__connect_service, nyx__wait_for_connection, nyx__list_connected_services, nyx__search_tools, nyx__call_tool, list_approval_configs, set_approval_mode]
@@ -19,7 +19,7 @@ metadata:
 ## 硬性检查点（比下面任何说明都优先）
 
 1. **第 1 步**：6 个问题每个都要真的问出口，一次一个，拍板人和时区也要问。用户没说"跳过 / 默认"之前，不能替他填默认值。
-2. **第 2 步选完岗位并完成适用的内容支柱确认的那一轮**：只回复第 3 步要接的账号、问用户先接哪个，然后结束。这一轮不调用任何 Drive、表格、文档的写工具。第 3 步得到回答之前，除公司档案和开通记录外不建任何工作表。
+2. **第 2 步选完岗位的那一轮**：只回复第 3 步要接的账号、问用户先接哪个，然后结束。这一轮不调用任何 Drive、表格、文档的写工具。第 3 步得到回答之前，除公司档案和开通记录外不建任何工作表。
 3. **第 5 步**：每轮最多调用一次 `spawn_subagent`。建完这一位、装技能、限操作、回读核对，就结束这一轮，告诉用户下一位是谁。
 4. **岗位说明和人设照抄**：`spawn_subagent` 的 `description` 是 `members/<成员>.md` 里 Role 代码块的全文，`persona` 是 Persona 代码块的全文，只把 `{{…}}` 换成实际值。不概括、不改写，也不加"本轮仅内部"之类的话。建完用 `list_subagents` 取回逐字比对，不一致就用 `update_subagent` 改回原文。
 5. **定时任务照抄**：`create_schedule` 的 `instruction` 是 references/schedules.md 表格里那一格的原文，不加不删。label 和 cron 也照抄。
@@ -72,7 +72,7 @@ metadata:
 | 步 | 做什么 | 细节 |
 |---|---|---|
 | 1 了解公司 | 问完这 6 个基础问题才进第 2 步，一次问一个，用户一次答了多个也照样把剩下的逐个问完：公司名和一句话介绍；卖什么、客人怎么找到你下单；说话风格和对外语言；哪些话不能说、哪些事必须先问你；谁拍板、怎么找到他；时区。各岗位自己的 `questions` 在第 6 步问。用户说"先跳过"就用默认值，并说清用了什么默认。回答写进公司档案 | references/workspace.md「公司档案」 |
-| 2 选员工 | 一次展示全部岗位卡（references/catalog.md 的 8 张，加底层的资料管理员），用卡上的正式岗位名，不改名、不合并、不另起名字（比如不说"商品客服"）；财务经理、人事经理、行政专员标"即将上线"、不能勾。用户勾选；资料管理员默认带上，用户不要也可以；选了新媒体就问精简版还是完整版，默认精简版；选了品牌与内容类岗位，结束本步前按 references/workspace.md「第2步的小确认：内容支柱」请客户确认或修改主题与示例题目并写进档案 | references/catalog.md |
+| 2 选员工 | 一次展示全部岗位卡（references/catalog.md 的 8 张，加底层的资料管理员），用卡上的正式岗位名，不改名、不合并、不另起名字（比如不说"商品客服"）；财务经理、人事经理、行政专员标"即将上线"、不能勾。用户勾选；资料管理员默认带上，用户不要也可以；选了新媒体就问精简版还是完整版，默认精简版 | references/catalog.md |
 | 3 接账号和渠道 | 第一轮只列清单（合并所选岗位的 `setup`：每项给谁用、干什么、不接会怎样、几分钟），问用户从第 1 项开始可以吗。之后**一轮一项**：说清用户在对方网站要做的、发 NyxID 链接、等完成、真的调一次验证，通过才记「已接 · 已验证」；跳过的记「跳过」并说明哪位员工会未上岗。清单走完（全部已验证或明确跳过）才进第 4 步 | references/connections.md |
 | 4 建工作台 | 建目录、建或复制模板表、建公司档案文档、把 ID 写进档案「0. 索引」 | references/workspace.md |
 | 5 建员工 | 一轮一位：按岗位清单新建（岗位说明照模板原文只换占位）、装技能、限操作、按 references/schedules.md 建定时任务并暂停、回读核对 | references/hiring.md、references/schedules.md |

@@ -31,7 +31,7 @@ members:
     spawn: {name: video-maker, specialty: creative, display_name: "{{公司档案.company}} 视频制作", description_from: members/video-maker.md#Role, persona_from: members/video-maker.md#Persona}
     skills:
       - {name: metacortex-video-maker, version: "1.4", preload: [SKILL.md]}
-      - {name: metacortex-company-profile, version: "2.1", preload: [SKILL.md, references/profile-doc.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
     services: [api-google-workspace, chrono-sandbox]
     schedules:
       - {label: "视频｜巡检 每15分钟", cron: "*/15 8-22 * * *", start: paused}

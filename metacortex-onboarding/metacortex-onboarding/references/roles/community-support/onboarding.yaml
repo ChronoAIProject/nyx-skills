@@ -60,9 +60,9 @@ members:
       舆情记录表: "file.口碑监测｜舆情记录表；没买舆情分析师写「无」"
     fill_placeholders: "Role/Persona 里的 {{公司档案.xxx}}（公司名、品牌语气.风格、禁用词、运营负责人）部署时直接填值——来宾回合读不到技能和档案"
     skills:
-      - {name: metacortex-community-support, version: "1.3", preload: [SKILL.md]}
+      - {name: metacortex-community-support, version: "1.2", preload: [SKILL.md]}
       - {name: metacortex-event-flow, version: "1.1", preload: [SKILL.md]}
-      - {name: metacortex-company-profile, version: "2.1", preload: [SKILL.md, references/profile-doc.md]}
+      - {name: metacortex-company-profile, version: "2.0", preload: [SKILL.md, references/profile-doc.md]}
     services: [api-google-workspace, api-discord-bot]   # 按实际接上的
     operations:
       api-google-workspace: [drive_list_files, drive_export_file, drive_get_file, docs_get_document, sheets_get_values, sheets_append_values, sheets_update_values]

@@ -41,7 +41,7 @@ variants:
 
 questions:
   - {ask: "在哪个平台、哪个账号发？", fills: ["9. 社媒.平台", "9. 社媒.发帖账号"], default: "X；没接发帖账号就只出稿，你自己贴"}
-  - {ask: "已确认的几个内容主题，各占多少？", fills: ["14. 内容支柱.目标比例"], default: "沿用客户已确认比例；未定则请客户确认，带货类最多一个且占少数", note: "第2步先按开通官 workspace.md 完成3–5个支柱及示例题目确认；这里只定比例，原契约用途枚举不变"}
+  - {ask: "主要写什么方向？各占多少？", fills: ["9. 社媒.内容配比"], default: "产品更新 40% / 使用技巧 40% / 行业观点 20%"}
   - {ask: "有没有绝对不能说的、不能点名的？", fills: [attachment.social-redlines], default: "不承诺价格和时间，不点名竞品"}
   - {ask: "发版或更新从哪里看？（更新日志页、公告频道）", fills: ["9. 社媒.发版来源"], default: "无，只用原始资料"}
   - {ask: "每天几点出稿？", fills: [schedule], default: "精简版 10:00、16:00；完整版 08:00 起每 2 小时"}
@@ -80,10 +80,10 @@ drive:
 # 完整版成员再加自己 skill 的 SKILL.md；精简版两位改加 lite.md 和各环节的 references/lite-core.md。
 common_skills: &common
   - {name: metacortex-social-house-rules, version: "1.6", preload: [references/core.md]}
-  - {name: metacortex-company-profile, version: "2.1", preload: [references/profile-doc.md]}
+  - {name: metacortex-company-profile, version: "2.0", preload: [references/profile-doc.md]}
 common_lite_skills: &common_lite
   - {name: metacortex-social-house-rules, version: "1.6", preload: [references/core.md, references/lite.md]}
-  - {name: metacortex-company-profile, version: "2.1", preload: [references/profile-doc.md]}
+  - {name: metacortex-company-profile, version: "2.0", preload: [references/profile-doc.md]}
 google_ops:
   write: &gwrite [sheets_get_values, sheets_append_values, sheets_update_values, drive_export_file, drive_get_file]
 
@@ -97,7 +97,7 @@ members:
       display_name: "{{公司档案.company}} 新媒体编辑"
       description_from: "members/writer.md#Role + members/publisher.md#Role 合并，开头写：「精简版编辑（x-editor）：同时担选题、写稿、发布员，规则见 metacortex-social-house-rules 的 references/lite.md」。常量加「社媒档位 精简版」「确认渠道」。合并后不超过 2048 字符：只留身份、常量和底线，规则一律交给技能"
       persona_from: members/publisher.md#Persona
-    skills: [*common_lite, {name: metacortex-social-planner, version: "1.7", preload: [references/lite-core.md]}, {name: metacortex-social-writer, version: "1.7", preload: [references/lite-core.md]}, {name: metacortex-social-publisher, version: "1.5", preload: [references/lite-core.md]}]   # 共 5 个；11-30 E2E 漏装了 publisher 和 company-profile，开通官要按这里装齐
+    skills: [*common_lite, {name: metacortex-social-planner, version: "1.6", preload: [references/lite-core.md]}, {name: metacortex-social-writer, version: "1.6", preload: [references/lite-core.md]}, {name: metacortex-social-publisher, version: "1.5", preload: [references/lite-core.md]}]   # 共 5 个；11-30 E2E 漏装了 publisher 和 company-profile，开通官要按这里装齐
     services: [api-google-workspace]   # 接了发帖再加 api-twitter
     operations:
       api-google-workspace: *gwrite
@@ -115,7 +115,7 @@ members:
       display_name: "{{公司档案.company}} 新媒体审稿"
       description_from: "members/review-fact.md#Role + members/review-voice.md#Role 合并，开头写：「精简版审稿（x-reviewer）：事实、语气两份都由你写，每次都做机械检查，规则见 metacortex-social-house-rules 的 references/lite.md」。常量加「社媒档位 精简版」"
       persona_from: members/review-voice.md#Persona
-    skills: [*common_lite, {name: metacortex-social-review-fact, version: "1.7", preload: [references/lite-core.md]}, {name: metacortex-social-review-voice, version: "1.7", preload: [references/lite-core.md]}]
+    skills: [*common_lite, {name: metacortex-social-review-fact, version: "1.6", preload: [references/lite-core.md]}, {name: metacortex-social-review-voice, version: "1.6", preload: [references/lite-core.md]}]
     services: [api-google-workspace]
     operations:
       api-google-workspace: *gwrite
@@ -129,21 +129,21 @@ members:
   scout:
     variant: full
     spawn: {name: social-scout, specialty: research, display_name: "{{公司档案.company}} 社媒·情报员", description_from: members/scout.md#Role}
-    skills: [*common, {name: metacortex-social-scout, version: "1.4", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-scout, version: "1.3", preload: [SKILL.md]}]
     services: [api-google-workspace, "<twitterapi.io 自定义连接>", "<Tavily 自定义连接>"]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜情报员 每天 07:30（12:30 仅补采 X）", cron: "30 7,12 * * *", instruction: "现在是情报员的定时运行，按 metacortex-social-scout 的「每次运行」一节做。"}]
   planner:
     variant: full
     spawn: {name: social-planner, specialty: planner, display_name: "{{公司档案.company}} 社媒·选题员", description_from: members/planner.md#Role}
-    skills: [*common, {name: metacortex-social-planner, version: "1.7", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-planner, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace, "<Tavily 自定义连接（登记了发版页时）>"]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜选题员 每圈+0", cron: "0 8-20/2 * * *", instruction: "现在是选题员的一圈运行，按 metacortex-social-planner 的「每次运行」一节做。"}]
   writer:
     variant: full
     spawn: {name: social-writer, specialty: writer, display_name: "{{公司档案.company}} 社媒·写手", description_from: members/writer.md#Role}
-    skills: [*common, {name: metacortex-social-writer, version: "1.7", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-writer, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜写手 每圈+15", cron: "15 8-20/2 * * *", instruction: "现在是写手的一圈运行，按 metacortex-social-writer 的「每次运行」一节做。"}]
@@ -158,14 +158,14 @@ members:
   review-fact:
     variant: full
     spawn: {name: social-review-fact, specialty: review, display_name: "{{公司档案.company}} 社媒·事实审稿", description_from: members/review-fact.md#Role}
-    skills: [*common, {name: metacortex-social-review-fact, version: "1.7", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-review-fact, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜事实审稿 每圈+45", cron: "45 8-20/2 * * *", instruction: "现在是事实审稿的一圈运行，按 metacortex-social-review-fact 的「每次运行」一节做。"}]
   review-voice:
     variant: full
     spawn: {name: social-review-voice, specialty: review, display_name: "{{公司档案.company}} 社媒·语气审稿", description_from: members/review-voice.md#Role}
-    skills: [*common, {name: metacortex-social-review-voice, version: "1.7", preload: [SKILL.md]}]
+    skills: [*common, {name: metacortex-social-review-voice, version: "1.6", preload: [SKILL.md]}]
     services: [api-google-workspace]
     operations: {api-google-workspace: *gwrite}
     schedules: [{label: "社媒｜语气审稿 每圈+60", cron: "0 9-21/2 * * *", instruction: "现在是语气审稿的一圈运行，按 metacortex-social-review-voice 的「每次运行」一节做。"}]
