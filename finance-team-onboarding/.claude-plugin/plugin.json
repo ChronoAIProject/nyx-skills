@@ -1,5 +1,5 @@
 {
   "name": "finance-team-onboarding",
-  "version": "0.12",
+  "version": "0.13",
   "description": "财务 记账 台账 入账 收据 发票 应付 付款提醒 报税提醒 财务助手 财务员 财务主管 财务团队 小商户 小店 接入 修台账公式 下一个编号坏了 升级专员 更新岗位说明 新加坡 Google 表格 飞书多维表格 finance team bookkeeping receipts invoices payables deadline reminders onboarding Google Sheets Lark Base Singapore. Use on owner turns when a small-business owner wants NyxBot to keep the books. Bind this skill to NyxBot with set_agent_skills before running it. 老板说一句话、只答店名，就有一支只听他的财务团队：一位财务主管管三样活，记账（收据和发票入账、记付款、月底资料包）、盯付款（待付和到期提醒、付款草稿）、每天提醒（每日待办、周一简报、报税截止提醒），都在同一个对话里。账记在老板自己的 Google 表格（NyxBot 代建）或飞书多维表格里。不付款。已经装了三位专员的店照旧维护。"
 }
