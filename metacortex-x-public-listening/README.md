@@ -1,6 +1,6 @@
 # metacortex-x-public-listening
 
-> 通过 NyxID 中客户自己的 twitterapi.io 服务读取获准 X 公开讨论；不发帖、不私信。
+> 通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:09.995Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:48:04.472Z`
 
 ## Install
 

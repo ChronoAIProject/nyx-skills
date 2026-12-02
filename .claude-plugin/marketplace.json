@@ -1591,8 +1591,8 @@
     {
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
-      "description": "经 NyxID 的 X 连接发布负责人明确批准的精确稿件，并读回帖子核对，避免重发。",
-      "version": "1.0",
+      "description": "经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1601,8 +1601,8 @@
     {
       "name": "metacortex-x-public-listening",
       "source": "./metacortex-x-public-listening",
-      "description": "通过 NyxID 中客户自己的 twitterapi.io 服务读取获准 X 公开讨论；不发帖、不私信。",
-      "version": "1.0",
+      "description": "通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"
