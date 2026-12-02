@@ -1,5 +1,5 @@
 {
   "name": "metacortex-telegram-community-channel",
-  "version": "1.0",
-  "description": "通过 NyxID 现有托管页把社群员工接到指定 Telegram 群，核对范围并验证真实成员答复。"
+  "version": "1.1",
+  "description": "经 NyxID 自动配置 Telegram 社群答疑，店主问答通过后一次选择开放，规则内回复自动完成。"
 }
