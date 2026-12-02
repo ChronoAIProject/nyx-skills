@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-public-copy-review-workflow",
+  "version": "1.0",
+  "description": "在公开回复或内容发布前核对事实、语气、隐私和负责人批准的精确版本，不依赖指定服务。"
+}
