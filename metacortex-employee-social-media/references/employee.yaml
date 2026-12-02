@@ -2,7 +2,7 @@ role: social-media
 title:
   zh: 新媒体运营
   en: Social media manager
-status: draft-1.3-not-published
+status: draft-1.4-not-published
 employee_count: 1
 spawn:
   name: social-media
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-social-media
-  version: '1.3'
+  version: '1.4'
 service_slugs:
 - api-google-workspace
 optional_services:
@@ -25,7 +25,7 @@ acceptance: 真实来源的首稿当场展示给老板看一眼；自动发帖�
 schedule:
   default: auto-from-established-rules
   cron_suggestion: 0 10 * * *
-  instruction: 先完整读取已装的 metacortex-employee-social-media@1.3（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
+  instruction: 先完整读取已装的 metacortex-employee-social-media@1.4（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
     NyxBot汇报，不逐次发消息。运行设定可写本公司必要ID与参数，对客绝不展示。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
