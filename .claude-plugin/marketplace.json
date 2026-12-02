@@ -1389,6 +1389,16 @@
       ]
     },
     {
+      "name": "metacortex-telegram-reception-channel",
+      "source": "./metacortex-telegram-reception-channel",
+      "description": "经 NyxID 现有 Telegram 机器人托管页配置接待渠道，核对员工映射与来宾访问。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "capability"
+      ]
+    },
+    {
       "name": "monthly-access-certification",
       "source": "./monthly-access-certification",
       "description": "执行月末访问认证、提醒预览或明确发送提醒。用户提到“月度访问认证”、对应英文名称或要求运行该验收 workflow 时使用。",
