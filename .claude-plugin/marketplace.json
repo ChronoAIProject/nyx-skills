@@ -1377,6 +1377,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-routine-workflow",
+      "source": "./metacortex-employee-routine-workflow",
+      "description": "把已验收的员工工作安排成日常任务；用于首份成果通过且负责人确认时间后。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
       "description": "通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。",

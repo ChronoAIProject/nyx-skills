@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-employee-routine-workflow",
+  "version": "1.0",
+  "description": "把已验收的员工工作安排成日常任务；用于首份成果通过且负责人确认时间后。"
+}
