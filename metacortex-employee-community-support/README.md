@@ -1,6 +1,6 @@
 # metacortex-employee-community-support
 
-> 建立一位在 Telegram 群里根据公司资料答疑的社群员工，验证真实回复和待办记录。
+> 建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:03.700Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:36.310Z`
 
 ## Install
 

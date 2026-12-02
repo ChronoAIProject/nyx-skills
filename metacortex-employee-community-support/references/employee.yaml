@@ -2,7 +2,7 @@ role: community-support
 title:
   zh: 社群运营
   en: Community manager
-status: review-before-publication
+status: draft-1.1-not-published
 employee_count: 1
 spawn:
   name: community-support
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-community-support
-  version: '1.0'
+  version: '1.1'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -19,12 +19,14 @@ specs:
 - faq
 - community-ledger
 facts: customer-drive-only
-acceptance: 真实第二账号在指定 Telegram 群提问，员工在原群答复，核对送达证据并读回问题记录
+acceptance: 已知直接答、未知记待办并说会跟进、私有请求不泄露，核对原群送达和问题记录；若选择汇报，第6步还须日程真实触发、送达指定位置且与业务记录一致，保存长期安排并回读；不用汇报则跳过汇报验收，不影响员工工作
 schedule:
-  default: manual
+  default: on-message
   cron_suggestion: null
-  create_only_after_acceptance: true
-  instruction: 先用 nyxid__skill_read 从根文件清单读到 complete=true 并携带 source_fingerprint，读取已安装的 metacortex-employee-community-support@1.0，按员工执行入口，用本公司的事实包和已授权资料完成负责人确认的日常任务，回读成果。缺资料、权限或负责人批准时停止，不能自动公开发布。
+  instruction: 先完整读取已装的 metacortex-employee-community-support@1.1（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner NyxBot汇报，不逐次发消息。不得在Role写Drive文件ID或来源版本。
+  ask_only_for_missing_parameters: true
+  create_after: business-result-ready
+  independent_of_reporting: true
 review_gates:
 - source
 - exact-package-preview
@@ -36,6 +38,7 @@ operation_intent:
   - drive_export_file
   - sheets_get_values
   - sheets_append_values
+  - sheets_update_values
 operation_resolution: 这里只是职责白名单意图。nyx__search_tools 解析供 call_tool 使用的真实 operation_id；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
@@ -44,6 +47,62 @@ setup:
 - item: telegram-group-channel
   required: true
   verify: 机器人绑定该员工、真实群路由和第二账号已知/未知/私有问题答复
-workspace_creation: 管理者按已声明记录能力创建事实包与该岗位specs，再授予专员业务所需操作；开通写权限不自动留给专员。
-guest_access: owner-confirmed minimal projection and exact service operations
+workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
+guest_access: business-rules-only; exact allowed read/write operations; no platform identity prerequisite
 channel_binding_stage: after employee creation and skill attachment; before real guest acceptance
+autonomy:
+  default: auto-with-chosen-reporting
+  owner_gates:
+  - money
+  - irreversible-delete
+  - outside-rules-commitment
+  - sensitive-public-statement
+  - platform-personal-action
+  ask_only_for_missing_information: true
+  owner_controls:
+  - withdraw
+  - pause
+  - ask-each
+runtime_resources: locate by company and document name; IDs and operation schemas only in existing private configuration/onboarding record
+opening:
+  after: owner-business-question-check
+  question: 要现在对客人开放吗？
+  on_yes: open and verify selected channel
+  test: 用一个和刚才不同的 Telegram 账号，以客人身份提问试试
+  private_test_group: false
+reporting:
+  selection: ask-once-reuse-answer
+  question: 你想什么时候、多久收到一次汇报？
+  suggestion: 每天打烊后一次
+  allow_none: true
+  executor: owner-nyxbot
+  tools:
+  - nyxid__create_schedule
+  - nyxid__list_schedules
+  - nyxid__update_schedule
+  deliver_to_options:
+  - type: thread
+  - type: chat
+    chat_id: <owner-chosen-authorized-chat>
+  destination: owner-selected-authorized
+  guest_dispatch: false
+  content:
+  - 规则内答复
+  - 未解决的例外
+  - 答不了的问题
+  - 需要老板决定的事项
+  none:
+    create_schedule: false
+    trigger_test: false
+    blocks_work: false
+  acceptance:
+    create_after: business-result-ready
+    read_back: true
+    trigger: actual-near-term-run
+    delivery: owner-selected-destination
+    reconcile: business-records
+    restore_chosen_frequency: true
+    failure_blocks_work: false
+  agent: nyxbot
+  thread_policy: home
+  wait_for_owner_choice: true
