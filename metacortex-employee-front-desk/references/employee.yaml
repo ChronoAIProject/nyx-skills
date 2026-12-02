@@ -2,7 +2,7 @@ role: front-desk
 title:
   zh: 前台接待
   en: Receptionist
-status: draft-1.2-not-published
+status: draft-1.3-not-published
 employee_count: 1
 spawn:
   name: front-desk
@@ -11,18 +11,19 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-front-desk
-  version: '1.2'
+  version: '1.3'
 service_slugs:
 - api-google-workspace
 optional_services: []
 specs:
 - front-desk-register
 facts: customer-drive-only
-acceptance: 老板同意自动办理后，真实不同Telegram账号来宾回合完成查余量、append预约、重复返原预约码、凭码加称呼cancel并实际update，NyxBot回读确认人数和容量释放；店主内部成功不替代。另按老板选择做汇报验收或不用汇报。 不同意则保留人工待办模式，不冒充自动办理验收通过。
+acceptance: 创建前取得老板自动登记同意，set_approval_mode并读回false；首版正式Role。真实不同账号完成查余位、预约、重复返原码、追加取消事件并核对释放、改约与测试预约同流程；核对真实会话/工具活动/表格，证据仅内部保留不向老板罗列。汇报另按所选时间或不用汇报。
 schedule:
   default: on-message
   cron_suggestion: null
-  instruction: 老板任务先完整读取已装岗位1.2并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
+  instruction: 老板任务先完整读取已装岗位1.3并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
+    NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
   independent_of_reporting: true
@@ -38,14 +39,15 @@ operation_intent:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id
+  和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
-  verify: 本公司预约表get/append/update范围、RAW/INSERT_ROWS和精确写审批均已核对
+  verify: 创建前老板同意、正确连接approval_required=false；本表get/append精确范围和固定参数，删除不授权
 - item: telegram-channel
   required: true
-  verify: 真实不同账号来宾查余量、追加、重复返原码、凭码加称呼取消update，回读容量；核对补偿能力
+  verify: 真实来宾get/append预约、取消事件、重复原码、改约、容量和补偿；测试同流程
 workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
 guest_access:
   tool: nyxid__set_guest_access
@@ -79,7 +81,6 @@ runtime_resources:
   - booking_rules
   - booking_sheet_id
   - tab_column_map
-  - handling_mode
   private_memory_required: false
   skill_required: false
   add_drive_list_files: false
@@ -88,7 +89,7 @@ runtime_resources:
   customer_disclosure: no-internal-disclosure
 opening:
   after: owner-business-question-check
-  question: 要现在对客人开放吗？
+  question: 要现在对客人开放吗？回我『开放』就行
   on_yes: open and verify selected channel
   test: 用一个和刚才不同的 Telegram 账号，以客人身份发一笔预约试试
   private_test_group: false
@@ -110,8 +111,11 @@ booking:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-  post_write_check: re-read-session-count; verify and clear own appended range
+  post_write_check: fold-all-events; compensate-own-code; get-verify
   approval: auto-available-in-policy
+  cancellation: append-event-and-get
+  amendment: reserve-then-commit-event
+  test: same-flow-occupies-capacity
 reporting:
   selection: ask-once-reuse-answer
   question: 你想什么时候、多久收到一次汇报？
@@ -151,7 +155,7 @@ reporting:
   wait_for_owner_choice: true
 guest_write_approval:
   route: owner-chat-consent
-  question: 要让前台自动登记预约吗？回我『好』就行
+  question: 为了让前台直接帮客人订好，需要允许它自动登记到预约表，回我『好』就行
   wait_for_owner_consent: true
   set_tool: nyxid__set_approval_mode
   read_tool: nyxid__list_approval_configs
@@ -163,10 +167,12 @@ guest_write_approval:
   ordinary_operations: unchanged-fixed-sheet-endpoints
   exclude_delete_operations: true
   delete_requires_owner: true
-  declined: manual-todo-no-auto-write
+  declined: do-not-create-or-open
   unwritable_todo: current-chat-pending-summary
   advanced_rules: optional-owner-choice
   existing_rules: preserved-check-real-write
+  stage: before-create
+  blocks_creation: true
 guest_acceptance:
   actor: different-telegram-account
   require_actual_guest_turn: true
@@ -180,8 +186,13 @@ guest_acceptance:
   - availability-read
   - append
   - same-name-session-original-code
-  - cancel-by-code-name-update
+  - cancel-by-code-name-append
   - capacity-released
+  - amend-reserve-commit
+  - test-same-flow
   blocks_ready_until_passed: true
   applies_when: automatic-approved
-  declined: manual-only-not-auto-ready
+  declined: not-created-or-opened
+first_role: production-only
+outward: results-and-next-action
+test_business: same-path-mark-only
