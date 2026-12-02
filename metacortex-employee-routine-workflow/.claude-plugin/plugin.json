@@ -1,5 +1,5 @@
 {
   "name": "metacortex-employee-routine-workflow",
-  "version": "1.4",
+  "version": "1.6",
   "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。"
 }
