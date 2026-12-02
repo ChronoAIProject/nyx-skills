@@ -1339,8 +1339,8 @@
     {
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
-      "description": "按已确认容量和时段办理预约、改约与取消，避免把不明库存当成可订。",
-      "version": "1.0",
+      "description": "自动办理有空位的预约并发预约码；写后重读人数，超额精准补偿自己新行，取消改约凭预约码加称呼。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1379,8 +1379,8 @@
     {
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
-      "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。",
-      "version": "1.0",
+      "description": "自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
