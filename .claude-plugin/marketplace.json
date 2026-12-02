@@ -1397,6 +1397,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-brand-watch",
+      "source": "./metacortex-employee-brand-watch",
+      "description": "建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
       "description": "确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。",
