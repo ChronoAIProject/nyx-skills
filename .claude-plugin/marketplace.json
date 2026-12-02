@@ -1339,8 +1339,8 @@
     {
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
-      "description": "自动办理有空位的预约并发预约码；写后重读人数，超额精准补偿自己新行，取消改约凭预约码加称呼。",
-      "version": "1.2",
+      "description": "自动办理有空位的预约并发预约码；写后重读人数，超额追加补偿事件，取消改约凭预约码加称呼。",
+      "version": "1.3",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1602,7 +1602,7 @@
       "name": "metacortex-x-public-listening",
       "source": "./metacortex-x-public-listening",
       "description": "通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。",
-      "version": "1.2",
+      "version": "1.3",
       "keywords": [
         "ai-employee",
         "capability"
