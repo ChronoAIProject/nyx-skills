@@ -1459,6 +1459,16 @@
       ]
     },
     {
+      "name": "metacortex-reception-workflow",
+      "source": "./metacortex-reception-workflow",
+      "description": "按已确认的接待规则登记预约请求，验证负责人确认、来宾回复和取消。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-tavily-source-search",
       "source": "./metacortex-tavily-source-search",
       "description": "通过 NyxID 中客户自己的 Tavily 服务搜索和提取获准公开来源，返回链接、时间与原文依据。",

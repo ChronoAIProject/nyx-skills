@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-reception-workflow",
+  "version": "1.0",
+  "description": "按已确认的接待规则登记预约请求，验证负责人确认、来宾回复和取消。"
+}
