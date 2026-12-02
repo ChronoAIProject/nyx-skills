@@ -1457,6 +1457,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-social-media",
+      "source": "./metacortex-employee-social-media",
+      "description": "建立一位完成选题、写稿和核对的新媒体员工，先交真实稿件，每次发布等你确认。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
       "description": "通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。",
