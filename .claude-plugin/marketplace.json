@@ -1532,7 +1532,7 @@
       "name": "metacortex-tavily-source-search",
       "source": "./metacortex-tavily-source-search",
       "description": "通过 NyxID 自动检索既定主题的公开来源并留证；新增付费购买或本人配置才停下。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1572,7 +1572,7 @@
       "name": "metacortex-telegram-community-channel",
       "source": "./metacortex-telegram-community-channel",
       "description": "经 NyxID 自动配置 Telegram 社群答疑，店主问答通过后一次选择开放，规则内回复自动完成。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "capability"

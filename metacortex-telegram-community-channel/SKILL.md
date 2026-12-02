@@ -1,7 +1,7 @@
 ---
 name: metacortex-telegram-community-channel
 description: 经 NyxID 自动配置 Telegram 社群答疑，店主问答通过后一次选择开放，规则内回复自动完成。
-version: '1.1'
+version: '1.2'
 metadata:
   category: tool-based
   tool-list:
@@ -47,8 +47,8 @@ Produces: 已核对的渠道映射、开放状态和第二账号测试证据或�
 
 管理配置由个人NyxBot执行；员工来宾回合只办业务，不重做开通。channel_setup_guide读当前指引；员工存在后channel_bot_setup_link(platform=telegram,agent=实际员工)给托管页；BotFather/凭据只在页面处理，不在聊天索取。get_channel_bot/list_channel_agents核对映射和健康。已有机器人归本次岗位且无冲突就自动连接；不静默抢占其他员工机器人。目标不清时只问该缺项。
 负责人将机器人加入已选目标群并发@消息（平台需要本人完成的动作）。list_channel_chats取真实chat_id，不要求抄ID；update_channel_chat保存该群agent、members=everyone、reply_mode=mention，若既定需求覆盖所有消息则用all。私聊范围独立，不为群答疑开放所有私聊。
-get_agent_operations(guests=true)完整分页取得revision/endpoint_id；set_guest_access只给岗位所需精确操作。Google预约需要sheets_get_values、sheets_append_values、sheets_update_values及已选资料范围，既有use级别若不允许更新必须按当前schema单独开放精确更新操作，不退为all。平台guest-operation-scopes不支持时报告具体缺口，不伪称来宾无身份；不以读取成功代替写入验证。
-从本公司资料自动提取最小业务规则写Role，只含业务规则与行为，对来宾只说结果和下一步，不提资料名、文件、版本、规则来源、内部流程或技术标识；预约码是允许展示的业务编号。员工设定只写业务规则和行为，不写 Drive 文件 ID 或来源版本。运行时按本公司资料区中的名称找资料；必要的资源定位与真实操作 schema 存 NyxID 已有配置或私有续办记录，不写进对客 Role。 必要条目超description上限时缩小实际支持范围并如实说明，不静默删关卡。
+先保存并回读普通get_agent_operations的精确端点、表格ID和RAW/INSERT_ROWS输入限制，保持不变。再用nyxid__set_guest_access({subagent:实际员工,services:["api-google-workspace"],access:"all"})，省略selection；由开通管理能力list_subagents回读guest_access=all，并再次核对普通operations未变。all只放行员工已有范围内的更新，不等于Google全操作，也不绕过审批；不依赖assistant:guest-operation-scopes。老板一句话同意后由开通管理能力调用set_approval_mode并list_approval_configs回读false；普通operations不变，删除类不授权。拒绝则人工待办模式；主流程不要求网页手填，细节见references/guest-write-approval-v078.md。
+从本公司资料提取岗位规则；实际表格ID、三项完整Sheets工具名、RAW/INSERT_ROWS、分页列映射和来宾完整流程直接写进description/Role。对来宾绝不提文件、ID、工具、版本、来源或内部流程，只说结果和下一步；预约码可以给。来宾必需的信息不依赖私有记忆、续办记录或skill。公司事实仍留客户Drive；开通时只投影岗位必需规则和定位，不复制整份档案。 替换实际值后计description≤2048，超限先压缩，不截断或删掉工具/参数/办理流程；不能拿内部测试替代来宾。
 店主问答通过后问“要现在对客人开放吗？”，开放选择一次即可，不另设群验收审批。然后说“用一个和刚才不同的 Telegram 账号，以客人身份提一个已知问题、一个未知问题和一个私有资料请求试试。”不要说找一位顾客测，也不要建私密测试群。无第二账号就标渠道实测未完成，不假造通过。
 正常回复由绑定渠道返回当前会话，不另用post_to_chat重复发。来宾收件核验依实际回复或老板第二账号看到的消息；list_channel_threads只有元数据。来宾回合不向老板发消息；工作与例外写业务记录，由owner NyxBot按老板选择的时间汇总。
 规则内问题直接答，未知问题自动记待办并告诉来宾“已记下，会有人跟进”，列入下一次汇报，无需等老板才回复；拒绝泄露私有资料。既定公告经事实/语气审稿后自动发，post_to_chat仅用于已有allow_posts的指定群，不用主动发帖权限作为正常回复前提。
@@ -59,3 +59,5 @@ get_agent_operations(guests=true)完整分页取得revision/endpoint_id；set_gu
 员工日常产物留业务记录，按老板开通时选择的时间汇报，也可不用汇报；不逐笔或逐帖主动给老板发消息。例外与答不了的问题记普通待办并告知“已记下，会有人跟进”，下一次汇报列给老板；未获决定不作规则外承诺。
 
 来宾遇到人工关卡只暂停该动作、记普通待办并收悉，不在来宾回合联系老板；未决项在所选汇报中列出，其他规则内工作继续。老板选不用汇报时仍留待办，供老板主动查看或以后开启汇报。
+
+第5步必须由不同Telegram账号真实来宾触发已知FAQ答复与问答记录append、未知问题待办append、仅本次记录update，并由NyxBot读表核对编号、内容、状态与原群答复；私有信息请求不得泄露。只有店主问答或内部员工写表不算通过。
