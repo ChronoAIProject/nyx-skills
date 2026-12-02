@@ -2,7 +2,7 @@ role: front-desk
 title:
   zh: 前台接待
   en: Receptionist
-status: review-before-publication
+status: draft-1.1-not-published
 employee_count: 1
 spawn:
   name: front-desk
@@ -11,19 +11,21 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-front-desk
-  version: '1.0'
+  version: '1.1'
 service_slugs:
 - api-google-workspace
 optional_services: []
 specs:
 - front-desk-register
 facts: customer-drive-only
-acceptance: 一笔预约请求，经负责人确认后回读登记，再办理一次取消
+acceptance: 称呼、场次、人数直接登记；取得预约码，写后复算、同名同场去重，并凭码加称呼取消后核对容量释放；若选择汇报，第6步还须日程真实触发、送达指定位置且与业务记录一致，保存长期安排并回读；不用汇报则跳过汇报验收，不影响员工工作
 schedule:
-  default: manual
+  default: on-message
   cron_suggestion: null
-  create_only_after_acceptance: true
-  instruction: 先用 nyxid__skill_read 从根文件清单读到 complete=true 并携带 source_fingerprint，读取已安装的 metacortex-employee-front-desk@1.0，按员工执行入口，用本公司的事实包和已授权资料完成负责人确认的日常任务，回读成果。缺资料、权限或负责人批准时停止，不能自动公开发布。
+  instruction: 先完整读取已装的 metacortex-employee-front-desk@1.1（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner NyxBot汇报，不逐次发消息。不得在Role写Drive文件ID或来源版本。
+  ask_only_for_missing_parameters: true
+  create_after: business-result-ready
+  independent_of_reporting: true
 review_gates:
 - source
 - exact-package-preview
@@ -43,7 +45,84 @@ setup:
   verify: 客户邮箱、获准目录和预约表读回
 - item: telegram-channel
   required: true
-  verify: 第二账号真实请求、确认和取消
-workspace_creation: 管理者按已声明记录能力创建事实包与该岗位specs，再授予专员业务所需操作；开通写权限不自动留给专员。
-guest_access: owner-confirmed minimal projection and exact service operations
+  verify: 不同Telegram账号作为客人，身份引用缺失仍能写入、返预约码、去重和取消；核对写后人数与超额补偿
+workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
+guest_access: business-rules-only; exact allowed read/write operations; no platform identity prerequisite
 channel_binding_stage: after employee creation and skill attachment; before real guest acceptance
+autonomy:
+  default: auto-with-chosen-reporting
+  owner_gates:
+  - money
+  - irreversible-delete
+  - outside-rules-commitment
+  - sensitive-public-statement
+  - platform-personal-action
+  ask_only_for_missing_information: true
+  owner_controls:
+  - withdraw
+  - pause
+  - ask-each
+runtime_resources: locate by company and document name; IDs and operation schemas only in existing private configuration/onboarding record
+opening:
+  after: owner-business-question-check
+  question: 要现在对客人开放吗？
+  on_yes: open and verify selected channel
+  test: 用一个和刚才不同的 Telegram 账号，以客人身份发一笔预约试试
+  private_test_group: false
+booking:
+  required:
+  - name
+  - session
+  - party_size
+  optional:
+  - conversation_ref
+  amend_or_cancel:
+  - booking_code
+  - name
+  deduplicate:
+  - name
+  - session
+  - active
+  operations:
+  - sheets_get_values
+  - sheets_append_values
+  - sheets_update_values
+  post_write_check: re-read-session-count; verify and clear own appended range
+  approval: auto-available-in-policy
+reporting:
+  selection: ask-once-reuse-answer
+  question: 你想什么时候、多久收到一次汇报？
+  suggestion: 每天打烊后一次
+  allow_none: true
+  executor: owner-nyxbot
+  tools:
+  - nyxid__create_schedule
+  - nyxid__list_schedules
+  - nyxid__update_schedule
+  deliver_to_options:
+  - type: thread
+  - type: chat
+    chat_id: <owner-chosen-authorized-chat>
+  destination: owner-selected-authorized
+  guest_dispatch: false
+  content:
+  - 新预约
+  - 取消
+  - 各场次余量
+  - 包场/团建/规则外请求
+  - 答不了的问题
+  none:
+    create_schedule: false
+    trigger_test: false
+    blocks_work: false
+  acceptance:
+    create_after: business-result-ready
+    read_back: true
+    trigger: actual-near-term-run
+    delivery: owner-selected-destination
+    reconcile: business-records
+    restore_chosen_frequency: true
+    failure_blocks_work: false
+  agent: nyxbot
+  thread_policy: home
+  wait_for_owner_choice: true

@@ -1,6 +1,6 @@
 # metacortex-employee-front-desk
 
-> 建立一位可在 Telegram 接待来宾的前台，验证预约登记、负责人确认和取消。
+> 建立一位前台接待，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:02.692Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:49.562Z`
 
 ## Install
 
