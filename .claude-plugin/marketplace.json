@@ -1357,6 +1357,16 @@
       ]
     },
     {
+      "name": "metacortex-business-analysis-workflow",
+      "source": "./metacortex-business-analysis-workflow",
+      "description": "建立一位能读取现有经营表的数据分析师，先交带出处的指标和改进建议。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
       "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。",
