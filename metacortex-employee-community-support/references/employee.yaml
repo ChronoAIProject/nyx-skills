@@ -2,7 +2,7 @@ role: community-support
 title:
   zh: 社群运营
   en: Community manager
-status: draft-1.3-not-published
+status: draft-1.4-not-published
 employee_count: 1
 spawn:
   name: community-support
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-community-support
-  version: '1.3'
+  version: '1.4'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -23,7 +23,7 @@ acceptance: 创建前取得老板自动记录同意并读回false；第一版正
 schedule:
   default: on-message
   cron_suggestion: null
-  instruction: 老板任务先完整读取已装岗位1.3并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
+  instruction: 老板任务先完整读取已装岗位1.4并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
     NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
