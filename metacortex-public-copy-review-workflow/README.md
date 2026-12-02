@@ -1,6 +1,6 @@
 # metacortex-public-copy-review-workflow
 
-> 在公开回复或内容发布前核对事实、语气、隐私和负责人批准的精确版本，不依赖指定服务。
+> 自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:06.971Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:48:46.435Z`
 
 ## Install
 

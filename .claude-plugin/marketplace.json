@@ -1449,8 +1449,8 @@
     {
       "name": "metacortex-employee-routine-workflow",
       "source": "./metacortex-employee-routine-workflow",
-      "description": "把已验收的员工工作安排成日常任务；用于首份成果通过且负责人确认时间后。",
-      "version": "1.0",
+      "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1501,8 +1501,8 @@
     {
       "name": "metacortex-public-copy-review-workflow",
       "source": "./metacortex-public-copy-review-workflow",
-      "description": "在公开回复或内容发布前核对事实、语气、隐私和负责人批准的精确版本，不依赖指定服务。",
-      "version": "1.0",
+      "description": "自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
