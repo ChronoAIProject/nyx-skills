@@ -1,5 +1,5 @@
 {
   "name": "metacortex-team-business-checkup",
-  "version": "1.0",
-  "description": "用一位数据分析师分析你已有的经营表，不要求先开其他岗位。"
+  "version": "1.1",
+  "description": "按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。"
 }

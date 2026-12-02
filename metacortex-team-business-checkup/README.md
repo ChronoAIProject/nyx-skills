@@ -1,6 +1,6 @@
 # metacortex-team-business-checkup
 
-> 用一位数据分析师分析你已有的经营表，不要求先开其他岗位。
+> 按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:01.683Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:50:03.612Z`
 
 ## Install
 
