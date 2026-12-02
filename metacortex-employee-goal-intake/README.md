@@ -1,6 +1,6 @@
 # metacortex-employee-goal-intake
 
-> 确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。
+> 复用模板与已有信息明确岗位目标，仅追问必要缺项；选择模板即授权建立该员工。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:08.100Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T07:00:07.548Z`
 
 ## Install
 

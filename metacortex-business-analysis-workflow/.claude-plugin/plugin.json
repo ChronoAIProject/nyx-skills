@@ -1,5 +1,5 @@
 {
   "name": "metacortex-business-analysis-workflow",
-  "version": "1.0",
-  "description": "建立一位能读取现有经营表的数据分析师，先交带出处的指标和改进建议。"
+  "version": "1.1",
+  "description": "自动读取已有经营表、计算同口径指标并交付报告；规则内整理与报告自动做，资金和规则外执行另问。"
 }

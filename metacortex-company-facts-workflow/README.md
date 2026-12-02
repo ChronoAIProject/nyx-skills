@@ -1,6 +1,6 @@
 # metacortex-company-facts-workflow
 
-> 读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。
+> 自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:09.061Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T07:00:08.432Z`
 
 ## Install
 

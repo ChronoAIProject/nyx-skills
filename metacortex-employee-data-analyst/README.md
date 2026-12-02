@@ -1,6 +1,6 @@
 # metacortex-employee-data-analyst
 
-> 建立一位能读取现有经营表的数据分析师，先交带出处的指标和改进建议。
+> 建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:03.184Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T07:00:03.007Z`
 
 ## Install
 

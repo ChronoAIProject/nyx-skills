@@ -1,6 +1,6 @@
 # metacortex-telegram-reception-channel
 
-> 经 NyxID 现有 Telegram 机器人托管页配置接待渠道，核对员工映射与来宾访问。
+> 经 NyxID 自动配置 Telegram 前台私聊接待，店主问答通过后一次选择开放，规则内回复自动完成。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:10.944Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T07:00:10.209Z`
 
 ## Install
 

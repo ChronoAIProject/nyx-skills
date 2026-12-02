@@ -1,6 +1,6 @@
 # metacortex-google-workspace-records
 
-> 通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。
+> 通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:12.798Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T07:00:12.228Z`
 
 ## Install
 

@@ -1,5 +1,5 @@
 {
   "name": "metacortex-google-workspace-records",
-  "version": "1.0",
-  "description": "通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。"
+  "version": "1.1",
+  "description": "通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。"
 }

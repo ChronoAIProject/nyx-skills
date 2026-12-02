@@ -1,6 +1,6 @@
 # metacortex-reception-workflow
 
-> 按已确认的接待规则登记预约请求，验证负责人确认、来宾回复和取消。
+> 自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:05.087Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T07:00:04.817Z`
 
 ## Install
 

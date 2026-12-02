@@ -2,7 +2,7 @@ role: ops-retro
 title:
   zh: 数据分析师
   en: Data analyst
-status: review-before-publication
+status: draft-1.1-not-published
 employee_count: 1
 spawn:
   name: data-analyst
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-data-analyst
-  version: '1.0'
+  version: '1.1'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -19,12 +19,14 @@ specs:
 - retro-metrics
 - retro-suggestions
 facts: customer-drive-only
-acceptance: 读取客户选定的已有经营表，对同一时间窗口给三项带单元格/数据来源的指标与缺口
+acceptance: 同一期间三项可复核指标、计算口径、单元格来源与缺口；若选择汇报，第6步还须日程真实触发、送达指定位置且与业务记录一致，保存长期安排并回读；不用汇报则跳过汇报验收，不影响员工工作
 schedule:
-  default: ask-owner
+  default: auto-from-established-rules
   cron_suggestion: 30 9 * * 1
-  create_only_after_acceptance: true
-  instruction: 先用 nyxid__skill_read 从根文件清单读到 complete=true 并携带 source_fingerprint，读取已安装的 metacortex-employee-data-analyst@1.0，按员工执行入口，用本公司的事实包和已授权资料完成负责人确认的日常任务，回读成果。缺资料、权限或负责人批准时停止，不能自动公开发布。
+  instruction: 先完整读取已装的 metacortex-employee-data-analyst@1.1（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner NyxBot汇报，不逐次发消息。不得在Role写Drive文件ID或来源版本。
+  ask_only_for_missing_parameters: true
+  create_after: business-result-ready
+  independent_of_reporting: true
 review_gates:
 - source
 - exact-package-preview
@@ -44,5 +46,55 @@ setup:
 - item: api-google-workspace
   required: true
   verify: 客户选定已有表与报告结果读回
-workspace_creation: 管理者按已声明记录能力创建事实包与该岗位specs，再授予专员业务所需操作；开通写权限不自动留给专员。
+workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
 guest_access: 'off'
+autonomy:
+  default: auto-with-chosen-reporting
+  owner_gates:
+  - money
+  - irreversible-delete
+  - outside-rules-commitment
+  - sensitive-public-statement
+  - platform-personal-action
+  ask_only_for_missing_information: true
+  owner_controls:
+  - withdraw
+  - pause
+  - ask-each
+runtime_resources: locate by company and document name; IDs and operation schemas only in existing private configuration/onboarding record
+reporting:
+  selection: ask-once-reuse-answer
+  question: 你想什么时候、多久收到一次汇报？
+  suggestion: 每天打烊后一次
+  allow_none: true
+  executor: owner-nyxbot
+  tools:
+  - nyxid__create_schedule
+  - nyxid__list_schedules
+  - nyxid__update_schedule
+  deliver_to_options:
+  - type: thread
+  - type: chat
+    chat_id: <owner-chosen-authorized-chat>
+  destination: owner-selected-authorized
+  guest_dispatch: false
+  content:
+  - 指标与差异
+  - 分析期间和口径
+  - 报告与数据缺口
+  - 需要老板决定的例外
+  none:
+    create_schedule: false
+    trigger_test: false
+    blocks_work: false
+  acceptance:
+    create_after: business-result-ready
+    read_back: true
+    trigger: actual-near-term-run
+    delivery: owner-selected-destination
+    reconcile: business-records
+    restore_chosen_frequency: true
+    failure_blocks_work: false
+  agent: nyxbot
+  thread_policy: home
+  wait_for_owner_choice: true
