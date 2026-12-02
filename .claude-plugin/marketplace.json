@@ -1559,6 +1559,16 @@
       ]
     },
     {
+      "name": "metacortex-team-store-reception",
+      "source": "./metacortex-team-store-reception",
+      "description": "依次建立前台与社群两位员工，共用公司资料，分别验证预约与真实社群答复。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "combination"
+      ]
+    },
+    {
       "name": "metacortex-telegram-community-channel",
       "source": "./metacortex-telegram-community-channel",
       "description": "通过 NyxID 现有托管页把社群员工接到指定 Telegram 群，核对范围并验证真实成员答复。",
