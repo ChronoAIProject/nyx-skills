@@ -1480,7 +1480,7 @@
       "name": "metacortex-nyxid-employee-setup",
       "source": "./metacortex-nyxid-employee-setup",
       "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。",
-      "version": "1.3",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1532,7 +1532,7 @@
       "name": "metacortex-tavily-source-search",
       "source": "./metacortex-tavily-source-search",
       "description": "通过 NyxID 自动检索既定主题的公开来源并留证；新增付费购买或本人配置才停下。",
-      "version": "1.3",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "capability"
