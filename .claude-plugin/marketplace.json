@@ -1427,6 +1427,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-front-desk",
+      "source": "./metacortex-employee-front-desk",
+      "description": "建立一位可在 Telegram 接待来宾的前台，验证预约登记、负责人确认和取消。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
       "description": "确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。",
