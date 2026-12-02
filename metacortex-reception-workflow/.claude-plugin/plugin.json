@@ -1,5 +1,5 @@
 {
   "name": "metacortex-reception-workflow",
-  "version": "1.3",
+  "version": "1.4",
   "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。"
 }

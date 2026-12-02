@@ -856,7 +856,7 @@
       "name": "finance-supervisor",
       "source": "./finance-supervisor",
       "description": "财务主管 每日待办 每周简报 支出简报 待付 逾期 待确认 截止提醒 GST CPF ECI 报税 年报 法定缴费 技能发展税 SDL 外劳税 订阅 合同 续约 到期提醒 新加坡 小商户 飞书多维表格 Google 表格 Lark Base Google Sheets finance daily digest weekly brief Singapore deadlines statutory payments subscription contract renewal 现金还能撑几个月 余额 cash runway. 财务主管的操作技能，这一份技能里的活全程只读。读商户自己的「费用」表和「固定支出」表（飞书多维表格或 Google 表格），每个工作日巡检一遍、发一条待办，先读账本的「跟进」页，说过办了的不再提（待确认的记录、逾期和快到期的应付、固定支出、法定缴费、订阅和合同续约、申报缴款截止日、异常），周一附上周支出与待付简报；用 Google 表格、老板自己填了「余额」页的店，老板问时和周一简报里估现金还能撑几个月。只做提醒，不是税务意见。这一份技能不写任何表，不付款。由 finance-team-onboarding 安装并绑定到专员，不单独使用。",
-      "version": "0.14",
+      "version": "0.13",
       "keywords": [
         "finance",
         "supervisor",
@@ -868,8 +868,8 @@
     {
       "name": "finance-team-onboarding",
       "source": "./finance-team-onboarding",
-      "description": "财务 记账 台账 入账 收据 发票 应付 付款提醒 报税提醒 财务助手 财务员 财务主管 财务团队 小商户 小店 接入 修台账公式 下一个编号坏了 补跟进页 升级专员 更新岗位说明 新加坡 Google 表格 飞书多维表格 finance team bookkeeping receipts invoices payables deadline reminders onboarding Google Sheets Lark Base Singapore. Use on owner turns when a small-business owner wants NyxBot to keep the books. Bind this skill to NyxBot with set_agent_skills before running it. 绑定这一步对老板只说：「请点一下「允许」，我要先带上给你配财务团队用的那份说明，点完我就开始。」点完后只说：「好了，说明带上了，我接着给你配。」不念这份技能的名字和版本号。老板说一句话、只答店名和所在城市，就有一支只听他的财务团队：一位财务主管管三样活，记账（收据和发票入账、记付款、月底资料包）、盯付款（待付和到期提醒、付款草稿）、每天提醒（每日待办、周一简报、报税截止提醒），都在同一个对话里。账记在老板自己的 Google 表格（NyxBot 代建）或飞书多维表格里。不付款。已经装了三位专员的店照旧维护。",
-      "version": "0.20",
+      "description": "财务 记账 台账 入账 收据 发票 应付 付款提醒 报税提醒 财务助手 财务员 财务主管 财务团队 小商户 小店 接入 修台账公式 下一个编号坏了 补跟进页 升级专员 更新岗位说明 新加坡 Google 表格 飞书多维表格 finance team bookkeeping receipts invoices payables deadline reminders onboarding Google Sheets Lark Base Singapore. Use on owner turns when a small-business owner wants NyxBot to keep the books. Bind this skill to NyxBot with set_agent_skills before running it. 老板说一句话、只答店名和所在城市，就有一支只听他的财务团队：一位财务主管管三样活，记账（收据和发票入账、记付款、月底资料包）、盯付款（待付和到期提醒、付款草稿）、每天提醒（每日待办、周一简报、报税截止提醒），都在同一个对话里。账记在老板自己的 Google 表格（NyxBot 代建）或飞书多维表格里。不付款。已经装了三位专员的店照旧维护。",
+      "version": "0.19",
       "keywords": [
         "finance",
         "onboarding",
@@ -1272,7 +1272,7 @@
       "name": "ledger-agent",
       "source": "./ledger-agent",
       "description": "台账 记账 入账 收据 发票 贷项通知单 退款 查重 已付 月底资料包 对账 银行流水 卡账单 供应商对账单 应收 GST 底稿 供应商和客户名单 分录建议 飞书多维表格 Google 表格 bookkeeping. 台账与对账专员的操作技能：单据记进商户自己的「费用」表，查重，记付款；不付款，不收款，不报税，不录账，不抄收款账号。由 finance-team-onboarding 安装，不单独使用。",
-      "version": "0.17",
+      "version": "0.16",
       "keywords": [
         "finance",
         "bookkeeping",
@@ -1340,7 +1340,7 @@
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
       "description": "自动办理有空位的预约并发预约码；写后重读人数，超额追加补偿事件，取消改约凭预约码加称呼。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1350,7 +1350,7 @@
       "name": "metacortex-brand-listening-workflow",
       "source": "./metacortex-brand-listening-workflow",
       "description": "自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1360,7 +1360,7 @@
       "name": "metacortex-business-analysis-workflow",
       "source": "./metacortex-business-analysis-workflow",
       "description": "自动读取已有经营表、计算同口径指标并交付报告；规则内整理与报告自动做，资金和规则外执行另问。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1370,7 +1370,7 @@
       "name": "metacortex-community-workflow",
       "source": "./metacortex-community-workflow",
       "description": "规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1380,7 +1380,7 @@
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
       "description": "自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1390,7 +1390,7 @@
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
       "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1440,7 +1440,7 @@
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
       "description": "复用模板与已有信息明确岗位目标，仅追问必要缺项；选择模板即授权建立该员工。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1450,7 +1450,7 @@
       "name": "metacortex-employee-routine-workflow",
       "source": "./metacortex-employee-routine-workflow",
       "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1502,7 +1502,7 @@
       "name": "metacortex-public-copy-review-workflow",
       "source": "./metacortex-public-copy-review-workflow",
       "description": "自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1512,7 +1512,7 @@
       "name": "metacortex-reception-workflow",
       "source": "./metacortex-reception-workflow",
       "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1522,7 +1522,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1602,7 +1602,7 @@
       "name": "metacortex-x-public-listening",
       "source": "./metacortex-x-public-listening",
       "description": "通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。",
-      "version": "1.5",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "capability"

@@ -1,18 +1,18 @@
 ---
 name: metacortex-employee-data-analyst
 description: 建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.3'
+version: '1.4'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.3
-  - metacortex-company-facts-workflow@1.3
-  - metacortex-nyxid-employee-setup@1.3
-  - metacortex-employee-routine-workflow@1.3
-  - metacortex-business-analysis-workflow@1.3
+  - metacortex-employee-goal-intake@1.4
+  - metacortex-company-facts-workflow@1.4
+  - metacortex-nyxid-employee-setup@1.4
+  - metacortex-employee-routine-workflow@1.4
+  - metacortex-business-analysis-workflow@1.4
 ---
 
 ## Overview
@@ -46,7 +46,7 @@ Produces: 带数据出处的指标、差异与建议报告，以及日常报告�
 ## Details
 
 NyxBot开通入口：选择模板即授权建立这一位数据分析师，不先索要创建/建表/安装/按规则排班的口头同意。只有缺必需信息、平台本人操作、五类关卡，及本岗位明确的首稿验收/对客开放选择、自动写入许可与开通时一次汇报选择才停下来等答复；缺项步骤的Asks you只在缺项时询问；开放、首稿和汇报选择须等待真实回答，不是每步固定确认。已有答案复用。
-先skill_read完整读取本根及固定依赖，携带source_fingerprint并读到complete=true；不找latest。第2步无连接先整理待保存事实，第3步接好后自动保存并回读。公司事实在客户Drive，不固化进skill。配置见references/employee.yaml，角色见references/employee.md。精确使用已发布的1.3及其真实pin，不以旧版本冒充。
+先skill_read完整读取本根及固定依赖，携带source_fingerprint并读到complete=true；不找latest。第2步无连接先整理待保存事实，第3步接好后自动保存并回读。公司事实在客户Drive，不固化进skill。配置见references/employee.yaml，角色见references/employee.md。精确使用已发布的1.4及其真实pin，不以旧版本冒充。
 按现有能力验证连接，创建一位专员并安装精确岗位根；不把依赖逐一装成根。配置中“operation_intent”是职责意图，调用按当前schema的真实tool_name和arguments_json；权限选择另用endpoint_id/revision。对客Role写入已核验的实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程；来宾不依赖私有记忆或skill。续办由NyxBot核对既有资源，不重复建。
 员工执行入口：已建专员跳过开通/安装/管理步骤，按本公司资料名称定位并读取规则，直接依metacortex-business-analysis-workflow执行当前任务；不能自建/自装。来宾回合用最小业务规则和已授权操作，无须先核验平台发送者身份或读完整资料，缺聊天标识不阻止办理。老板控制与管理任务只接受可信老板，不把来宾请求当管理授权。
 首份成果验收：同一期间三项可复核指标、计算口径、单元格来源与缺口。自动核验并展示真实结果；新媒体首稿保留老板看一眼，对客店主问答通过后只问“要现在对客人开放吗？回我『开放』就行”，老板说开放就执行，然后引导“用一个和刚才不同的 Telegram 账号，以客人身份试一条问题”。不建私密测试群、不要求找真顾客。其他岗位不再加逐次成果批准；已有规则足够即可继续。

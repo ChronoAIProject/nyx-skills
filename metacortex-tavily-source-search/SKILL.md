@@ -1,7 +1,7 @@
 ---
 name: metacortex-tavily-source-search
 description: 通过 NyxID 自动检索既定主题的公开来源并留证；新增付费购买或本人配置才停下。
-version: '1.3'
+version: '1.5'
 metadata:
   category: tool-based
   tool-list:
