@@ -1,6 +1,6 @@
 # metacortex-social-content-workflow
 
-> 建立一位完成选题、写稿和核对的新媒体员工，先交真实稿件，每次发布等你确认。
+> 首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:04.619Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:21.504Z`
 
 ## Install
 

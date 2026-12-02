@@ -1,5 +1,5 @@
 {
   "name": "metacortex-social-content-workflow",
-  "version": "1.0",
-  "description": "建立一位完成选题、写稿和核对的新媒体员工，先交真实稿件，每次发布等你确认。"
+  "version": "1.1",
+  "description": "首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。"
 }
