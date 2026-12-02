@@ -1,16 +1,16 @@
 ---
 name: metacortex-community-workflow
 description: 规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。
-version: '1.4'
+version: '1.6'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.4
-  - metacortex-telegram-community-channel@1.4
-  - metacortex-public-copy-review-workflow@1.4
+  - metacortex-google-workspace-records@1.6
+  - metacortex-telegram-community-channel@1.6
+  - metacortex-public-copy-review-workflow@1.6
 ---
 
 ## Overview
@@ -78,3 +78,5 @@ English examples:
 
 
 社群记录以工作键和事件ID去重：收到问题先查FAQ有效范围，已知直接答，未知写待办；问答/待办追加接收、补充、纠正、解决事件，按实际行序折叠最终状态，同事件只生效一次；相同问题重试返回原编号。来宾不能宣布解决或改变FAQ可信状态；只可信老板/已获规则内结果能关单。并发同键首条为主，后条附注不重复计数；超时先读，部分失败保留未完成事件供续办，不把写失败当已解决。
+
+开放边界（硬规则）：机器人绑定仅是连接，不是开放授权。遵守平台事件：老板主动要求开放，或业务配置与真实来宾试用已有证据支持就绪，才可提议向所有人开放。只有店主问答通过不满足条件；不能把合并问句、选模板、绑定或“好了”解释成开放请求。无明确请求且无来宾就绪证据，保持owner范围，只问“店主这边试好了。还有想调整的答复吗？没有的话，回我『好了』，我接着安排汇报，可以吗？”。老板已明确请求开放时，前台可问“店主这边试好了。接下来用另一个 Telegram 号当客人试一下：回我『开放』，我就让客人也能找到前台，可以吗？”；社群用对应群内提问说法。收到真实“开放”后才按已定渠道范围执行并回读；平台确认卡照办。不能宣称模型ready等于业务ready；已有开放选择续办时直接复用，不重复问。
