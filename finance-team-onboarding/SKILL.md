@@ -1,7 +1,7 @@
 ---
 name: finance-team-onboarding
-version: "0.17"
-description: "财务 记账 台账 入账 收据 发票 应付 付款提醒 报税提醒 财务助手 财务员 财务主管 财务团队 小商户 小店 接入 修台账公式 下一个编号坏了 升级专员 更新岗位说明 新加坡 Google 表格 飞书多维表格 finance team bookkeeping receipts invoices payables deadline reminders onboarding Google Sheets Lark Base Singapore. Use on owner turns when a small-business owner wants NyxBot to keep the books. Bind this skill to NyxBot with set_agent_skills before running it. 老板说一句话、只答店名和所在城市，就有一支只听他的财务团队：一位财务主管管三样活，记账（收据和发票入账、记付款、月底资料包）、盯付款（待付和到期提醒、付款草稿）、每天提醒（每日待办、周一简报、报税截止提醒），都在同一个对话里。账记在老板自己的 Google 表格（NyxBot 代建）或飞书多维表格里。不付款。已经装了三位专员的店照旧维护。"
+version: "0.18"
+description: "财务 记账 台账 入账 收据 发票 应付 付款提醒 报税提醒 财务助手 财务员 财务主管 财务团队 小商户 小店 接入 修台账公式 下一个编号坏了 补跟进页 升级专员 更新岗位说明 新加坡 Google 表格 飞书多维表格 finance team bookkeeping receipts invoices payables deadline reminders onboarding Google Sheets Lark Base Singapore. Use on owner turns when a small-business owner wants NyxBot to keep the books. Bind this skill to NyxBot with set_agent_skills before running it. 老板说一句话、只答店名和所在城市，就有一支只听他的财务团队：一位财务主管管三样活，记账（收据和发票入账、记付款、月底资料包）、盯付款（待付和到期提醒、付款草稿）、每天提醒（每日待办、周一简报、报税截止提醒），都在同一个对话里。账记在老板自己的 Google 表格（NyxBot 代建）或飞书多维表格里。不付款。已经装了三位专员的店照旧维护。"
 metadata:
   category: plain
   tag:
@@ -30,6 +30,7 @@ metadata:
 - 老板说想要记账、收据入账、发票管理、付款提醒、报税提醒、财务助手、财务员、财务团队。
 - 已有财务主管或专员的老板要改设置、补报税资料、接聊天软件，或问有没有更新：见「改设置和升级」「用得上的时候」。
 - 老板说「修一下台账公式」「下一个编号坏了」「台账记不了第二笔」，或专员让他来找你修：照 `references/repair-gsheet.md` 修，先读、先问，老板回「是」之后才写。
+- 老板说「给账本补上跟进页」，或财务主管让他来找你补：照 `references/build-gsheet.md` 第 13 节补，先读、先预告，加页要他点卡、批审批。
 - 账记在哪里：默认 **Google 表格**，老板授权 Google 账号后由你来建。老板说账要记在飞书多维表格里，或说已经在用飞书多维表格记账，才走**飞书多维表格**：表由老板自己建，你核对。只是提到飞书不算（例如想在飞书里发单据、说自己不用飞书），仍走 Google 表格。别的工具（Excel、记账软件、Notion 等）不支持：直说，问他愿不愿意用 Google 表格另记一份；不硬接，不承诺以后会支持。
 
 参考文件（建表、修台账公式、飞书表的说明）是两种装法共用的，新装法的店这样读：写「台账与对账专员」的地方指财务主管这一位，要写进表格（例如「使用说明」页）或发给老板的句子里，把「台账与对账专员」换成「财务主管」再写，表结构和公式一个字不动；「三个专员」「三个 Role」指这一位和它的 Role；「交付」指到岗消息；「验收时」怎么核对的那几段是我们自己测试用的，你不做；「第一步老板说的」指老板在接入里主动给的，没给就用下面表里的默认值。
