@@ -1367,6 +1367,16 @@
       ]
     },
     {
+      "name": "metacortex-community-workflow",
+      "source": "./metacortex-community-workflow",
+      "description": "建立一位根据公司资料回复的社群员工，在真实频道验证答复和待办记录。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
       "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。",
