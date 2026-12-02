@@ -1,14 +1,14 @@
 ---
 name: metacortex-company-facts-workflow
 description: 自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。
-version: '1.3'
+version: '1.5'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.3
+  - metacortex-google-workspace-records@1.5
 ---
 
 ## Overview
