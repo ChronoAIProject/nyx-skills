@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-x-approved-publishing",
+  "version": "1.0",
+  "description": "经 NyxID 的 X 连接发布负责人明确批准的精确稿件，并读回帖子核对，避免重发。"
+}
