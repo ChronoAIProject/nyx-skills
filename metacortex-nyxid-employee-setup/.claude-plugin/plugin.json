@@ -1,5 +1,5 @@
 {
   "name": "metacortex-nyxid-employee-setup",
-  "version": "1.4",
+  "version": "1.5",
   "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。"
 }
