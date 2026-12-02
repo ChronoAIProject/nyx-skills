@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-telegram-reception-channel",
+  "version": "1.0",
+  "description": "经 NyxID 现有 Telegram 机器人托管页配置接待渠道，核对员工映射与来宾访问。"
+}
