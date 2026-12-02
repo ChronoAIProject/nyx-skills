@@ -1539,6 +1539,16 @@
       ]
     },
     {
+      "name": "metacortex-team-business-checkup",
+      "source": "./metacortex-team-business-checkup",
+      "description": "用一位数据分析师分析你已有的经营表，不要求先开其他岗位。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "combination"
+      ]
+    },
+    {
       "name": "metacortex-telegram-community-channel",
       "source": "./metacortex-telegram-community-channel",
       "description": "通过 NyxID 现有托管页把社群员工接到指定 Telegram 群，核对范围并验证真实成员答复。",
