@@ -1,6 +1,6 @@
 # metacortex-telegram-community-channel
 
-> 经 NyxID 自动配置 Telegram 社群答疑，店主问答通过后一次选择开放，规则内回复自动完成。
+> 经 NyxID 自动配置 Telegram 社群答疑，按老板明确选择配置开放，规则内回复自动完成。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.4`
-- Last synced: `2026-12-02T11:18:21.708Z`
+- Latest version: `1.5`
+- Last synced: `2026-12-02T11:59:44.568Z`
 
 ## Install
 
