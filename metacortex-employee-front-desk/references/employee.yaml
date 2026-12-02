@@ -2,7 +2,7 @@ role: front-desk
 title:
   zh: 前台接待
   en: Receptionist
-status: draft-1.4-not-published
+status: draft-1.5-not-published
 employee_count: 1
 spawn:
   name: front-desk
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-front-desk
-  version: '1.4'
+  version: '1.5'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -22,7 +22,7 @@ acceptance: 创建前取得老板自动登记同意，set_approval_mode并读回
 schedule:
   default: on-message
   cron_suggestion: null
-  instruction: 老板任务先完整读取已装岗位1.4并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
+  instruction: 老板任务先完整读取已装岗位1.5并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
     NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
@@ -89,10 +89,14 @@ runtime_resources:
   customer_disclosure: no-internal-disclosure
 opening:
   after: owner-business-question-check
-  question: 要现在对客人开放吗？回我『开放』就行
+  question: 店主这边试好了。接下来用另一个 Telegram 号当客人试一下：回我『开放』，我就让客人也能找到前台，可以吗？
   on_yes: open and verify selected channel
   test: 用一个和刚才不同的 Telegram 账号，以客人身份发一笔预约试试
   private_test_group: false
+  proposal_requires: owner-request-or-guest-ready
+  neutral_question: 店主这边试好了。还有想调整的答复吗？没有的话，回我『好了』，我接着安排汇报，可以吗？
+  done_is_consent: false
+  preserve_pending_questions: true
 booking:
   required:
   - name
@@ -196,3 +200,29 @@ guest_acceptance:
 first_role: production-only
 outward: results-and-next-action
 test_business: same-path-mark-only
+upgrade:
+  mode: rerender-complete-template
+  fields:
+  - description
+  - persona
+  role_in: description
+  preserve_company_facts: true
+  write_tool: nyxid__update_subagent
+  read_tool: nyxid__list_subagents
+  verify_exact_fields: true
+  verify_pin_separately: true
+  preserve_identity_and_safety: true
+  owner_success: 已更新到最新版
+continuation:
+  record: existing-owner-onboarding-task
+  resume_on:
+  - channel-binding-event
+  - owner-message
+  - async-result
+  reporting_after:
+  - verified-first-result
+  - owner-says-done
+  guest_evidence_not_inferred: true
+  repeat_existing_choice: false
+  combination_member: defer-to-combination-final-step
+  role_trigger: real-guest-check-passed
