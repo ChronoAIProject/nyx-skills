@@ -1337,6 +1337,16 @@
       ]
     },
     {
+      "name": "metacortex-booking-availability-workflow",
+      "source": "./metacortex-booking-availability-workflow",
+      "description": "按已确认容量和时段办理预约、改约与取消，避免把不明库存当成可订。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
       "description": "通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。",
