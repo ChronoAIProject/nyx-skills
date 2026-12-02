@@ -1,6 +1,6 @@
 # metacortex-employee-social-media
 
-> 建立一位完成选题、写稿和核对的新媒体员工，先交真实稿件，每次发布等你确认。
+> 建立一位新媒体运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:02.212Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:56.889Z`
 
 ## Install
 
