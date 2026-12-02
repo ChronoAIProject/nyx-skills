@@ -1469,6 +1469,16 @@
       ]
     },
     {
+      "name": "metacortex-social-content-workflow",
+      "source": "./metacortex-social-content-workflow",
+      "description": "建立一位完成选题、写稿和核对的新媒体员工，先交真实稿件，每次发布等你确认。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-tavily-source-search",
       "source": "./metacortex-tavily-source-search",
       "description": "通过 NyxID 中客户自己的 Tavily 服务搜索和提取获准公开来源，返回链接、时间与原文依据。",
