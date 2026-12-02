@@ -1417,6 +1417,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-data-analyst",
+      "source": "./metacortex-employee-data-analyst",
+      "description": "建立一位能读取现有经营表的数据分析师，先交带出处的指标和改进建议。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
       "description": "确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。",
