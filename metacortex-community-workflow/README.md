@@ -1,6 +1,6 @@
 # metacortex-community-workflow
 
-> 建立一位根据公司资料回复的社群员工，在真实频道验证答复和待办记录。
+> 规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:05.541Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:07.713Z`
 
 ## Install
 
