@@ -2,7 +2,7 @@ role: brand-watch
 title:
   zh: 舆情分析师
   en: Brand listening analyst
-status: draft-1.4-not-published
+status: draft-1.6-not-published
 employee_count: 1
 spawn:
   name: brand-watch
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-brand-watch
-  version: '1.4'
+  version: '1.6'
 service_slugs:
 - api-google-workspace
 optional_services:
@@ -23,7 +23,7 @@ acceptance: 按关键词和窗口交真实原文链接、分级与缺口；无�
 schedule:
   default: auto-from-established-rules
   cron_suggestion: 0 9 * * *
-  instruction: 先完整读取已装的 metacortex-employee-brand-watch@1.4（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
+  instruction: 先完整读取已装的 metacortex-employee-brand-watch@1.6（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
     NyxBot汇报，不逐次发消息。运行设定可写本公司必要ID与参数，对客绝不展示。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
@@ -78,8 +78,7 @@ autonomy:
   - withdraw
   - pause
   - ask-each
-runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters
-  must be in description/Role
+runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters must be in description/Role
 reporting:
   selection: ask-once-reuse-answer
   question: 你想什么时候、多久收到一次汇报？
@@ -119,3 +118,37 @@ reporting:
 first_role: production-only
 outward: results-and-next-action
 test_business: same-path-mark-only
+upgrade:
+  mode: rerender-complete-template
+  fields:
+  - description
+  - persona
+  role_in: description
+  preserve_company_facts: true
+  write_tool: nyxid__update_subagent
+  read_tool: nyxid__list_subagents
+  readback_policy: exact-id-complete-profile-only
+  single_profile_rest: /api/v1/assistant/nyxagent/agents/{id}
+  native_single_profile_tool: unavailable-v078
+  native_list_filter: unavailable-v078
+  native_list_parts: unavailable-v078
+  max_read_retries: 2
+  partial_readback_is_success: false
+  owner_retry: 回我『继续』，我接着帮你完成更新，可以吗？
+  verify_exact_fields: true
+  verify_pin_separately: true
+  preserve_identity_and_safety: true
+  owner_success: 已更新到最新版
+continuation:
+  record: existing-owner-onboarding-task
+  resume_on:
+  - channel-binding-event
+  - owner-message
+  - async-result
+  reporting_after:
+  - verified-first-result
+  - owner-says-done
+  guest_evidence_not_inferred: true
+  repeat_existing_choice: false
+  combination_member: defer-to-combination-final-step
+  role_trigger: first-result-verified
