@@ -1,7 +1,7 @@
 ---
 name: metacortex-telegram-community-channel
 description: 经 NyxID 自动配置 Telegram 社群答疑，店主问答通过后一次选择开放，规则内回复自动完成。
-version: '1.3'
+version: '1.4'
 metadata:
   category: tool-based
   tool-list:
