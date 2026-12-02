@@ -1,6 +1,6 @@
 # metacortex-brand-listening-workflow
 
-> 建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。
+> 自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:06.490Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:48:53.567Z`
 
 ## Install
 

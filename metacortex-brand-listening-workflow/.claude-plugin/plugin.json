@@ -1,5 +1,5 @@
 {
   "name": "metacortex-brand-listening-workflow",
-  "version": "1.0",
-  "description": "建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。"
+  "version": "1.1",
+  "description": "自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。"
 }

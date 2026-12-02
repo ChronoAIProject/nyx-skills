@@ -1349,8 +1349,8 @@
     {
       "name": "metacortex-brand-listening-workflow",
       "source": "./metacortex-brand-listening-workflow",
-      "description": "建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。",
-      "version": "1.0",
+      "description": "自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1501,8 +1501,8 @@
     {
       "name": "metacortex-public-copy-review-workflow",
       "source": "./metacortex-public-copy-review-workflow",
-      "description": "在公开回复或内容发布前核对事实、语气、隐私和负责人批准的精确版本，不依赖指定服务。",
-      "version": "1.0",
+      "description": "自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
