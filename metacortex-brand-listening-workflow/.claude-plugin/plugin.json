@@ -1,5 +1,5 @@
 {
   "name": "metacortex-brand-listening-workflow",
-  "version": "1.3",
+  "version": "1.4",
   "description": "自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。"
 }
