@@ -1399,8 +1399,8 @@
     {
       "name": "metacortex-employee-brand-watch",
       "source": "./metacortex-employee-brand-watch",
-      "description": "建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。",
-      "version": "1.0",
+      "description": "建立一位舆情分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1409,8 +1409,8 @@
     {
       "name": "metacortex-employee-community-support",
       "source": "./metacortex-employee-community-support",
-      "description": "建立一位在 Telegram 群里根据公司资料答疑的社群员工，验证真实回复和待办记录。",
-      "version": "1.0",
+      "description": "建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "employee"

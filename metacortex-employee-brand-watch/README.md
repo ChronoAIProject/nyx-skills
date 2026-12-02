@@ -1,6 +1,6 @@
 # metacortex-employee-brand-watch
 
-> 建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。
+> 建立一位舆情分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:04.165Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:29.729Z`
 
 ## Install
 
