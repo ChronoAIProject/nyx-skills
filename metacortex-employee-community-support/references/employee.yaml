@@ -2,7 +2,7 @@ role: community-support
 title:
   zh: 社群运营
   en: Community manager
-status: draft-1.1-not-published
+status: draft-1.2-not-published
 employee_count: 1
 spawn:
   name: community-support
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-community-support
-  version: '1.1'
+  version: '1.2'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -19,11 +19,11 @@ specs:
 - faq
 - community-ledger
 facts: customer-drive-only
-acceptance: 已知直接答、未知记待办并说会跟进、私有请求不泄露，核对原群送达和问题记录；若选择汇报，第6步还须日程真实触发、送达指定位置且与业务记录一致，保存长期安排并回读；不用汇报则跳过汇报验收，不影响员工工作
+acceptance: 老板同意自动办理后，真实不同Telegram账号来宾完成已知答复、问答表追加、未知问题写待办和本次记录update，回读表格并核对原群答复、私有请求不泄露；店主内部成功不替代。另按老板选择做汇报验收或不用汇报。 不同意则保留人工待办模式，不冒充自动办理验收通过。
 schedule:
   default: on-message
   cron_suggestion: null
-  instruction: 先完整读取已装的 metacortex-employee-community-support@1.1（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner NyxBot汇报，不逐次发消息。不得在Role写Drive文件ID或来源版本。
+  instruction: 老板任务先完整读取已装岗位1.2并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
   independent_of_reporting: true
@@ -39,16 +39,25 @@ operation_intent:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。nyx__search_tools 解析供 call_tool 使用的真实 operation_id；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
-  verify: 事实包和FAQ可读
+  verify: 本公司问答表与待办表get/append/update范围、RAW/INSERT_ROWS和精确写审批均已核对
 - item: telegram-group-channel
   required: true
-  verify: 机器人绑定该员工、真实群路由和第二账号已知/未知/私有问题答复
+  verify: 真实不同账号来宾触发已知/未知/私有问题，问答与待办append/update后回读
 workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
-guest_access: business-rules-only; exact allowed read/write operations; no platform identity prerequisite
+guest_access:
+  tool: nyxid__set_guest_access
+  arguments:
+    subagent: <actual-specialist>
+    services:
+    - api-google-workspace
+    access: all
+  omit_selection: true
+  read_back: nyxid__list_subagents
+  preserve_ordinary_operations: true
 channel_binding_stage: after employee creation and skill attachment; before real guest acceptance
 autonomy:
   default: auto-with-chosen-reporting
@@ -63,7 +72,22 @@ autonomy:
   - withdraw
   - pause
   - ask-each
-runtime_resources: locate by company and document name; IDs and operation schemas only in existing private configuration/onboarding record
+runtime_resources:
+  audience: guest-visible-description
+  source: runtime-values-in-Role
+  required_fields:
+  - store_name
+  - community_rules
+  - faq_sheet_id
+  - todo_sheet_id
+  - tab_column_map
+  - handling_mode
+  private_memory_required: false
+  skill_required: false
+  add_drive_list_files: false
+  description_max_chars: 2048
+  count_after_substitution: true
+  customer_disclosure: no-internal-disclosure
 opening:
   after: owner-business-question-check
   question: 要现在对客人开放吗？
@@ -106,3 +130,39 @@ reporting:
   agent: nyxbot
   thread_policy: home
   wait_for_owner_choice: true
+guest_write_approval:
+  route: owner-chat-consent
+  question: 要让社群员工自动记录问题和跟进事项吗？回我『好』就行
+  wait_for_owner_consent: true
+  set_tool: nyxid__set_approval_mode
+  read_tool: nyxid__list_approval_configs
+  service: verified-owner-google-connection
+  approval_required: false
+  approval_mode: reuse-existing-or-per_request
+  read_back_required: true
+  expected_approval_required: false
+  ordinary_operations: unchanged-fixed-sheet-endpoints
+  exclude_delete_operations: true
+  delete_requires_owner: true
+  declined: manual-todo-no-auto-write
+  unwritable_todo: current-chat-pending-summary
+  advanced_rules: optional-owner-choice
+  existing_rules: preserved-check-real-write
+guest_acceptance:
+  actor: different-telegram-account
+  require_actual_guest_turn: true
+  read_back_sheet: true
+  owner_test_is_insufficient: true
+  evidence:
+  - guest-conversation
+  - tool-activities
+  - sheet-values
+  checks:
+  - public-faq-answer
+  - question-log-append
+  - unknown-todo-append
+  - own-record-update
+  - private-data-refusal
+  blocks_ready_until_passed: true
+  applies_when: automatic-approved
+  declined: manual-only-not-auto-ready

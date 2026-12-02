@@ -1400,7 +1400,7 @@
       "name": "metacortex-employee-brand-watch",
       "source": "./metacortex-employee-brand-watch",
       "description": "建立一位舆情分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1410,7 +1410,7 @@
       "name": "metacortex-employee-community-support",
       "source": "./metacortex-employee-community-support",
       "description": "建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "employee"
