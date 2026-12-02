@@ -1369,6 +1369,16 @@
       ]
     },
     {
+      "name": "metacortex-tavily-source-search",
+      "source": "./metacortex-tavily-source-search",
+      "description": "通过 NyxID 中客户自己的 Tavily 服务搜索和提取获准公开来源，返回链接、时间与原文依据。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "capability"
+      ]
+    },
+    {
       "name": "monthly-access-certification",
       "source": "./monthly-access-certification",
       "description": "执行月末访问认证、提醒预览或明确发送提醒。用户提到“月度访问认证”、对应英文名称或要求运行该验收 workflow 时使用。",
