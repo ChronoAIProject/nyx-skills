@@ -1470,7 +1470,7 @@
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
       "description": "通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。",
-      "version": "1.2",
+      "version": "1.3",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1480,7 +1480,7 @@
       "name": "metacortex-nyxid-employee-setup",
       "source": "./metacortex-nyxid-employee-setup",
       "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。",
-      "version": "1.2",
+      "version": "1.3",
       "keywords": [
         "ai-employee",
         "capability"
