@@ -1370,7 +1370,7 @@
       "name": "metacortex-community-workflow",
       "source": "./metacortex-community-workflow",
       "description": "规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1512,7 +1512,7 @@
       "name": "metacortex-reception-workflow",
       "source": "./metacortex-reception-workflow",
       "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "workflow"
