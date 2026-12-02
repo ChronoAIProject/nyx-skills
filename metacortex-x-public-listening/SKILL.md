@@ -1,7 +1,7 @@
 ---
 name: metacortex-x-public-listening
 description: 通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。
-version: '1.3'
+version: '1.5'
 metadata:
   category: tool-based
   tool-list:
