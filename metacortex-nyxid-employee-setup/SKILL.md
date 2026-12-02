@@ -1,7 +1,7 @@
 ---
 name: metacortex-nyxid-employee-setup
 description: 通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。
-version: '1.3'
+version: '1.4'
 metadata:
   category: tool-based
   tool-list:
@@ -56,7 +56,7 @@ Produces: 核验过的一位员工、服务与技能配置、日常工作安排�
 由用户个人 NyxBot 执行管理动作，不建组织、不借维护者身份。选择模板即授权创建该岗位、建业务表、接已有连接与安装，不先问“是否建员工”；只缺信息才问。一次最多 spawn_subagent 一位；组合依次做，复用已回答信息。先 skill_read(path=/) 带 source_fingerprint 读完当前根与依赖直到 complete=true，source_changed 则重读。
 连接用 connect_service 返回当前托管链接，wait_for_connection 后以只读操作核对账号；已连接直接验证。凭据只填托管页，机器人创建/OAuth点击由本人做。不变更账号安全或放宽 NyxID 访问模式；平台强制确认卡必须如实转给老板，不能假装已完成或绕过。已有配置足够时自动执行，不添加业务审批。
 创建前 list_subagents 核对本次公司/岗位实例，按私有续办记录确认资源，不只看同名；响应丢失先查，名额不足报告，不停别人的员工。spawn_subagent 不传 task；description≤2048、persona≤2000。对客Role包含本公司实际表格ID、具体tool_name、固定参数、分页列映射和完整办理流程；不用私有记忆或skill承载来宾必需信息。替换占位后计description≤2048、persona≤2000，超限压缩不截断；公司事实原件仍在客户Drive。
-preview_agent_skill 精确名称/GUID和1.3，取得skill_id、sha256、完整dependencies并核对公开闭包≤16。仅在精确1.3及其依赖已发布并核验后安装，不能用旧版本冒充。get_agent_skills取revision，set_agent_skills(selection={expected_revision,skills=合并后的完整清单})保留其他pin，根≤16；冲突先回读。不传不存在的preload字段。安装到专员的是岗位根skill，专员只执行根的“员工执行入口”，不再建自己。
+preview_agent_skill 精确名称/GUID和1.4，取得skill_id、sha256、完整dependencies并核对公开闭包≤16。仅在精确1.4及其依赖已发布并核验后安装，不能用旧版本冒充。get_agent_skills取revision，set_agent_skills(selection={expected_revision,skills=合并后的完整清单})保留其他pin，根≤16；冲突先回读。不传不存在的preload字段。安装到专员的是岗位根skill，专员只执行根的“员工执行入口”，不再建自己。
 grant_subagent按岗位给服务，get_agent_operations不按effect_class过滤且完整分页，set_agent_operations用service_id、endpoint_id、revision保存最小范围；调用的tool_name与权限endpoint_id不可混用。Google直接写入所需schema在开通时解析并填入Role，不能只测内部读取。前台/社群的来宾级别由现有渠道能力执行set_guest_access，不新增tool-list或独立guest selection；写审批按references/guest-write-approval-v078.md先问老板一次、等真实同意后设置并读回；普通operations继续精确固定本表端点和ID，不加入删除。
 前台先通过创建前写入同意关卡，才建员工并装skill，再给实际员工的机器人托管链接并绑定。来宾所需表格ID、完整工具名、RAW/INSERT_ROWS、分页列映射、预约/问答/待办全流程必须直接在Role；保存后list_subagents回读设定和guest_access，get_agent_operations回读普通精确范围，确认没扩大。来宾不读私有记忆或skill，不新增drive_list_files。对客绝不提文件、ID、工具、版本、来源。
 message_subagent只表示started/busy/pool_full；wait_for_subagents等本次assignment真实结果并核验，不重复派同一笔。首份成果展示给老板验收，普通岗位收到真实可核对结果即可，不另设“同意上岗”审批；新媒体首稿看一眼作为验收，对客岗位通过店主问答后保留“要现在对客人开放吗？回我『开放』就行”这一次选择。
