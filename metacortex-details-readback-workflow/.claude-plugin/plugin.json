@@ -1,5 +1,5 @@
 {
   "name": "metacortex-details-readback-workflow",
-  "version": "1.0",
-  "description": "在承诺或登记前，用短句回读来宾提供的关键细节，避免姓名、时间和数量录错。"
+  "version": "1.1",
+  "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。"
 }

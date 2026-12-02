@@ -1,6 +1,6 @@
 # metacortex-details-readback-workflow
 
-> 在承诺或登记前，用短句回读来宾提供的关键细节，避免姓名、时间和数量录错。
+> 自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:08.599Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:48:25.387Z`
 
 ## Install
 

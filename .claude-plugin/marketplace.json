@@ -1379,8 +1379,8 @@
     {
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
-      "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。",
-      "version": "1.0",
+      "description": "自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1389,8 +1389,8 @@
     {
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
-      "description": "在承诺或登记前，用短句回读来宾提供的关键细节，避免姓名、时间和数量录错。",
-      "version": "1.0",
+      "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
