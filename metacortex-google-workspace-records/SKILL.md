@@ -1,7 +1,7 @@
 ---
 name: metacortex-google-workspace-records
 description: 通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。
-version: '1.5'
+version: '1.6'
 metadata:
   category: tool-based
   tool-list:
