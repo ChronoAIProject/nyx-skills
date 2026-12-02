@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-details-readback-workflow",
+  "version": "1.0",
+  "description": "在承诺或登记前，用短句回读来宾提供的关键细节，避免姓名、时间和数量录错。"
+}

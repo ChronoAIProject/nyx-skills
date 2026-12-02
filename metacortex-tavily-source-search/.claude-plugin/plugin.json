@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-tavily-source-search",
+  "version": "1.0",
+  "description": "通过 NyxID 中客户自己的 Tavily 服务搜索和提取获准公开来源，返回链接、时间与原文依据。"
+}
