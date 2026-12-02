@@ -1,16 +1,16 @@
 ---
 name: metacortex-social-content-workflow
 description: 首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。
-version: '1.4'
+version: '1.5'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.4
-  - metacortex-x-approved-publishing@1.4
-  - metacortex-public-copy-review-workflow@1.4
+  - metacortex-google-workspace-records@1.5
+  - metacortex-x-approved-publishing@1.5
+  - metacortex-public-copy-review-workflow@1.5
 ---
 
 ## Overview

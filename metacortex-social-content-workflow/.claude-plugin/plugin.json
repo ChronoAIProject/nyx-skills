@@ -1,5 +1,5 @@
 {
   "name": "metacortex-social-content-workflow",
-  "version": "1.4",
+  "version": "1.5",
   "description": "首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。"
 }
