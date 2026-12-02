@@ -1592,7 +1592,7 @@
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
       "description": "经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。",
-      "version": "1.5",
+      "version": "1.6",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1602,7 +1602,7 @@
       "name": "metacortex-x-public-listening",
       "source": "./metacortex-x-public-listening",
       "description": "通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。",
-      "version": "1.5",
+      "version": "1.6",
       "keywords": [
         "ai-employee",
         "capability"
