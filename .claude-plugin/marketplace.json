@@ -1347,6 +1347,16 @@
       ]
     },
     {
+      "name": "metacortex-brand-listening-workflow",
+      "source": "./metacortex-brand-listening-workflow",
+      "description": "建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
       "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。",
@@ -1416,6 +1426,16 @@
         "onboarding",
         "ai-team",
         "nyxbot"
+      ]
+    },
+    {
+      "name": "metacortex-public-copy-review-workflow",
+      "source": "./metacortex-public-copy-review-workflow",
+      "description": "在公开回复或内容发布前核对事实、语气、隐私和负责人批准的精确版本，不依赖指定服务。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
       ]
     },
     {
