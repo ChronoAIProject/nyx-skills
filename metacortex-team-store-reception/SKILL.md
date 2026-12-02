@@ -1,18 +1,18 @@
 ---
 name: metacortex-team-store-reception
 description: 按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
-version: '1.3'
+version: '1.4'
 metadata:
   category: plain
   tag:
   - ai-employee
   - combination
   depends-on:
-  - metacortex-employee-goal-intake@1.3
-  - metacortex-company-facts-workflow@1.3
-  - metacortex-employee-front-desk@1.3
-  - metacortex-employee-community-support@1.3
-  - metacortex-employee-routine-workflow@1.3
+  - metacortex-employee-goal-intake@1.4
+  - metacortex-company-facts-workflow@1.4
+  - metacortex-employee-front-desk@1.4
+  - metacortex-employee-community-support@1.4
+  - metacortex-employee-routine-workflow@1.4
 ---
 
 ## Overview
@@ -44,7 +44,7 @@ Produces: 自动预约码与取消结果、社群答复与待办、两位员工�
 ## Details
 
 组合由同一NyxBot依次执行固定成员；选择组合即授权其列明岗位，不逐位问是否创建。共享本公司资料与已验证连接，不能借用他人数据。每次spawn只一位，下一位自动接续不再请示；失败有限修复后记录具体待办，独立可做的工作继续，不删除已建员工。
-专员只装各自岗位根，不装组合根；所有Uses读固定依赖闭包，不找latest。精确使用已发布的1.3及其真实pin。创建、资料与日程按成员的真实回读验证，不用另一位成功替代失败验收。
+专员只装各自岗位根，不装组合根；所有Uses读固定依赖闭包，不找latest。精确使用已发布的1.4及其真实pin。创建、资料与日程按成员的真实回读验证，不用另一位成功替代失败验收。
 新媒体首稿给老板看一眼，之后审稿通过自动发；对客员工店主问答通过后仅问“要现在对客人开放吗？回我『开放』就行”，同意就开放，再引导用和刚才不同的Telegram账号以客人身份测试，不建私密测试群、不找真顾客。前台不核验来宾平台身份，有余量即写，立刻重读人数，超额追加补偿事件，返回预约码并留业务事件；同名同场已有有效预约直接返原码，取消/改约凭码加称呼。社群规则内直接答、未知记待办并告知会跟进。舆情和数据内部报告自动做，敏感公开表态等老板。
 按各员工真实成果、账号与已有时间规则自动安排，不重复审批建表/建员工/装技能/日程；缺时区等必需信息才问。仅向老板报告已可用的服务、下次汇报时间及一件需要本人做的事，暂停与撤回只影响老板指定对象。
 对来宾绝不提文件、ID、工具、版本、来源或内部流程，只说结果和下一步；预约码可以给。对客员工的description/Role必须写入本公司的实际表格ID、具体工具名、固定参数、分页/列映射和完整办理流程；来宾必需的信息不依赖私有记忆、续办记录或skill。公司事实仍留客户Drive；开通时只投影岗位必需规则和定位，不复制整份档案。

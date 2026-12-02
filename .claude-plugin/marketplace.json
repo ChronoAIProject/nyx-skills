@@ -1552,7 +1552,7 @@
       "name": "metacortex-team-content-growth",
       "source": "./metacortex-team-content-growth",
       "description": "按既定规则自动建立内容增长所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.3",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1562,7 +1562,7 @@
       "name": "metacortex-team-store-reception",
       "source": "./metacortex-team-store-reception",
       "description": "按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.3",
+      "version": "1.4",
       "keywords": [
         "ai-employee",
         "combination"
