@@ -2,7 +2,7 @@ role: community-support
 title:
   zh: 社群运营
   en: Community manager
-status: draft-1.2-not-published
+status: draft-1.3-not-published
 employee_count: 1
 spawn:
   name: community-support
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-community-support
-  version: '1.2'
+  version: '1.3'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -19,11 +19,12 @@ specs:
 - faq
 - community-ledger
 facts: customer-drive-only
-acceptance: 老板同意自动办理后，真实不同Telegram账号来宾完成已知答复、问答表追加、未知问题写待办和本次记录update，回读表格并核对原群答复、私有请求不泄露；店主内部成功不替代。另按老板选择做汇报验收或不用汇报。 不同意则保留人工待办模式，不冒充自动办理验收通过。
+acceptance: 创建前取得老板自动记录同意并读回false；第一版正式Role。真实不同账号在Telegram目标群完成已知FAQ答复、问答append、未知待办append、补充纠正update/append与私有信息拒绝；核对会话/工具活动/表格，证据内部保留。
 schedule:
   default: on-message
   cron_suggestion: null
-  instruction: 老板任务先完整读取已装岗位1.2并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
+  instruction: 老板任务先完整读取已装岗位1.3并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
+    NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
   independent_of_reporting: true
@@ -39,11 +40,12 @@ operation_intent:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id
+  和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
-  verify: 本公司问答表与待办表get/append/update范围、RAW/INSERT_ROWS和精确写审批均已核对
+  verify: 建员工前老板同意，正确Google连接approval_required=false；仅问答/待办本表get/append/update，删除排除
 - item: telegram-group-channel
   required: true
   verify: 真实不同账号来宾触发已知/未知/私有问题，问答与待办append/update后回读
@@ -81,7 +83,6 @@ runtime_resources:
   - faq_sheet_id
   - todo_sheet_id
   - tab_column_map
-  - handling_mode
   private_memory_required: false
   skill_required: false
   add_drive_list_files: false
@@ -90,7 +91,7 @@ runtime_resources:
   customer_disclosure: no-internal-disclosure
 opening:
   after: owner-business-question-check
-  question: 要现在对客人开放吗？
+  question: 要现在对客人开放吗？回我『开放』就行
   on_yes: open and verify selected channel
   test: 用一个和刚才不同的 Telegram 账号，以客人身份提问试试
   private_test_group: false
@@ -144,10 +145,12 @@ guest_write_approval:
   ordinary_operations: unchanged-fixed-sheet-endpoints
   exclude_delete_operations: true
   delete_requires_owner: true
-  declined: manual-todo-no-auto-write
+  declined: do-not-create-or-open
   unwritable_todo: current-chat-pending-summary
   advanced_rules: optional-owner-choice
   existing_rules: preserved-check-real-write
+  stage: before-create
+  blocks_creation: true
 guest_acceptance:
   actor: different-telegram-account
   require_actual_guest_turn: true
@@ -165,4 +168,7 @@ guest_acceptance:
   - private-data-refusal
   blocks_ready_until_passed: true
   applies_when: automatic-approved
-  declined: manual-only-not-auto-ready
+  declined: not-created-or-opened
+first_role: production-only
+outward: results-and-next-action
+test_business: same-path-mark-only
