@@ -1,5 +1,5 @@
 {
   "name": "metacortex-team-store-reception",
-  "version": "1.0",
-  "description": "依次建立前台与社群两位员工，共用公司资料，分别验证预约与真实社群答复。"
+  "version": "1.1",
+  "description": "按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。"
 }

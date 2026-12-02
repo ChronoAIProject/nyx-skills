@@ -1551,8 +1551,8 @@
     {
       "name": "metacortex-team-content-growth",
       "source": "./metacortex-team-content-growth",
-      "description": "依次建立新媒体与舆情两位员工，先交真实稿件和来源简报，公开发布始终等你确认。",
-      "version": "1.0",
+      "description": "按既定规则自动建立内容增长所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1561,8 +1561,8 @@
     {
       "name": "metacortex-team-store-reception",
       "source": "./metacortex-team-store-reception",
-      "description": "依次建立前台与社群两位员工，共用公司资料，分别验证预约与真实社群答复。",
-      "version": "1.0",
+      "description": "按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "combination"

@@ -1,6 +1,6 @@
 # metacortex-team-store-reception
 
-> 依次建立前台与社群两位员工，共用公司资料，分别验证预约与真实社群答复。
+> 按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:00.711Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:50:17.612Z`
 
 ## Install
 
