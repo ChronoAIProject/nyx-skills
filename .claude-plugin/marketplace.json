@@ -1347,6 +1347,16 @@
       ]
     },
     {
+      "name": "metacortex-company-facts-workflow",
+      "source": "./metacortex-company-facts-workflow",
+      "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
       "description": "通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。",

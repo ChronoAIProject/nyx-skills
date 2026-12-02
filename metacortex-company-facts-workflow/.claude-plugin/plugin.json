@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-company-facts-workflow",
+  "version": "1.0",
+  "description": "读取、建立或补充客户自己的公司事实包；在员工开始工作前确认资料、业务规则和授权范围。"
+}
