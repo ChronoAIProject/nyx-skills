@@ -1,7 +1,7 @@
 ---
 name: metacortex-telegram-community-channel
 description: 经 NyxID 自动配置 Telegram 社群答疑，店主问答通过后一次选择开放，规则内回复自动完成。
-version: '1.2'
+version: '1.3'
 metadata:
   category: tool-based
   tool-list:
@@ -35,7 +35,7 @@ metadata:
 1. **准备机器人** 自动复用可用机器人；缺少时给托管页面，由你完成 Telegram 要求的创建或授权。
    Asks you
 2. **自动绑定并试答** 绑定选定员工与渠道、保存最小业务规则；在店主对话里检查已知、未知与越界问题。
-3. **选择开放并验证** 店主问答通过后问“要现在对客人开放吗？”，说开放就执行；用和刚才不同的 Telegram 账号以客人身份提问试试。
+3. **选择开放并验证** 店主问答通过后问“要现在对客人开放吗？回我『开放』就行”，说开放就执行；用和刚才不同的 Telegram 账号以客人身份提问试试。
    Asks you
 
 ## Needs and produces
@@ -49,7 +49,7 @@ Produces: 已核对的渠道映射、开放状态和第二账号测试证据或�
 负责人将机器人加入已选目标群并发@消息（平台需要本人完成的动作）。list_channel_chats取真实chat_id，不要求抄ID；update_channel_chat保存该群agent、members=everyone、reply_mode=mention，若既定需求覆盖所有消息则用all。私聊范围独立，不为群答疑开放所有私聊。
 先保存并回读普通get_agent_operations的精确端点、表格ID和RAW/INSERT_ROWS输入限制，保持不变。再用nyxid__set_guest_access({subagent:实际员工,services:["api-google-workspace"],access:"all"})，省略selection；由开通管理能力list_subagents回读guest_access=all，并再次核对普通operations未变。all只放行员工已有范围内的更新，不等于Google全操作，也不绕过审批；不依赖assistant:guest-operation-scopes。老板一句话同意后由开通管理能力调用set_approval_mode并list_approval_configs回读false；普通operations不变，删除类不授权。拒绝则人工待办模式；主流程不要求网页手填，细节见references/guest-write-approval-v078.md。
 从本公司资料提取岗位规则；实际表格ID、三项完整Sheets工具名、RAW/INSERT_ROWS、分页列映射和来宾完整流程直接写进description/Role。对来宾绝不提文件、ID、工具、版本、来源或内部流程，只说结果和下一步；预约码可以给。来宾必需的信息不依赖私有记忆、续办记录或skill。公司事实仍留客户Drive；开通时只投影岗位必需规则和定位，不复制整份档案。 替换实际值后计description≤2048，超限先压缩，不截断或删掉工具/参数/办理流程；不能拿内部测试替代来宾。
-店主问答通过后问“要现在对客人开放吗？”，开放选择一次即可，不另设群验收审批。然后说“用一个和刚才不同的 Telegram 账号，以客人身份提一个已知问题、一个未知问题和一个私有资料请求试试。”不要说找一位顾客测，也不要建私密测试群。无第二账号就标渠道实测未完成，不假造通过。
+店主问答通过后问“要现在对客人开放吗？回我『开放』就行”，开放选择一次即可，不另设群验收审批。然后说“用一个和刚才不同的 Telegram 账号，以客人身份提一个已知问题、一个未知问题和一个私有资料请求试试。”不要说找一位顾客测，也不要建私密测试群。无第二账号就标渠道实测未完成，不假造通过。
 正常回复由绑定渠道返回当前会话，不另用post_to_chat重复发。来宾收件核验依实际回复或老板第二账号看到的消息；list_channel_threads只有元数据。来宾回合不向老板发消息；工作与例外写业务记录，由owner NyxBot按老板选择的时间汇总。
 规则内问题直接答，未知问题自动记待办并告诉来宾“已记下，会有人跟进”，列入下一次汇报，无需等老板才回复；拒绝泄露私有资料。既定公告经事实/语气审稿后自动发，post_to_chat仅用于已有allow_posts的指定群，不用主动发帖权限作为正常回复前提。
 暂停按老板已发的指令立即收紧目标渠道（私聊改owner或将该群成员范围设为owner/none，以实际schema为准）并回读，不能只停定时器；如无可用收紧操作给现有渠道设置页，不说已完全停工。
