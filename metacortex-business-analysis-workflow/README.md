@@ -1,6 +1,6 @@
 # metacortex-business-analysis-workflow
 
-> 建立一位能读取现有经营表的数据分析师，先交带出处的指标和改进建议。
+> 自动读取已有经营表、计算同口径指标并交付报告；规则内整理与报告自动做，资金和规则外执行另问。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:06.028Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:49:00.659Z`
 
 ## Install
 

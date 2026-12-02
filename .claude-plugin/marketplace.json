@@ -1349,8 +1349,8 @@
     {
       "name": "metacortex-brand-listening-workflow",
       "source": "./metacortex-brand-listening-workflow",
-      "description": "建立一位只读公开讨论的舆情员工，交付可回看来源的简报和待确认建议。",
-      "version": "1.0",
+      "description": "自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1359,8 +1359,8 @@
     {
       "name": "metacortex-business-analysis-workflow",
       "source": "./metacortex-business-analysis-workflow",
-      "description": "建立一位能读取现有经营表的数据分析师，先交带出处的指标和改进建议。",
-      "version": "1.0",
+      "description": "自动读取已有经营表、计算同口径指标并交付报告；规则内整理与报告自动做，资金和规则外执行另问。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
