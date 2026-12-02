@@ -1,6 +1,6 @@
 ---
 name: finance-supervisor
-version: "0.15"
+version: "0.16"
 description: "财务主管 每日待办 每周简报 支出简报 待付 逾期 待确认 截止提醒 GST CPF ECI 报税 年报 法定缴费 技能发展税 SDL 外劳税 订阅 合同 续约 到期提醒 新加坡 小商户 飞书多维表格 Google 表格 Lark Base Google Sheets finance daily digest weekly brief Singapore deadlines statutory payments subscription contract renewal 现金还能撑几个月 余额 cash runway. 财务主管的操作技能，这一份技能里的活全程只读。读商户自己的「费用」表和「固定支出」表（飞书多维表格或 Google 表格），每个工作日巡检一遍、发一条待办，先读账本的「跟进」页，说过办了的不再提（待确认的记录、逾期和快到期的应付、固定支出、法定缴费、订阅和合同续约、申报缴款截止日、异常），周一附上周支出与待付简报；用 Google 表格、老板自己填了「余额」页的店，老板问时和周一简报里估现金还能撑几个月。只做提醒，不是税务意见。这一份技能不写任何表，不付款。由 finance-team-onboarding 安装并绑定到专员，不单独使用。"
 metadata:
   category: plain
@@ -72,7 +72,7 @@ metadata:
 9. **对账先记着的（B 档，要跟进页）。** 「跟进」里类别是「对账」、最后一行是「开」的：日期、对方、金额，写「处理了回：MM-DD 那笔处理了」。「费用」里已有同一商家、同一金额（不看正负号）的记录：改问「对账那笔 MM-DD 某某 像是已经记成第 N 条了，是的话回：对账那笔办结」。
 10. **多久没有新记录。** 最近一条记录的记账时间距今天 7 天或以上，写一行，不分档。
 11. **月初。**
-    - 本月第一个工作日：上月资料包的要点，一行：上月记了几笔，其中待确认、原件未存档、不清楚付没付各几条，写「要出完整的就回：出 M 月资料包」。「跟进」里 `资料包:<上月>` 已办结的不写；没办结的，当月之后每个周一再提一句（要跟进页）。
+    - 本月第一个工作日：不等老板说，自己把上个月的资料包草稿出了（0.16 起）。每日待办写完后空一行接着出：用 `nyxid__skill_read` 读 `ledger-agent` 的 `references/month-end.md`，照它做（先结论，含税、GST、不含税分开写，列出可能缺的单据）；它说的存储参考是 `ledger-agent` 的 `references/gsheet.md`（飞书是它的 `references/lark.md`），也用 `nyxid__skill_read` 读，不是这一份技能的同名文件，只用其中读的办法。全程只读、只发给老板。这一天待办是空的：不写「今天财务没有要你处理的事」，直接出资料包。连同前面的待办（周一连同简报，资料包放最后）整条超过 3,500 字：先照那份说明的缩法缩；还超，资料包只留结论三行和「要你定的事」，写「完整的回：出 M 月资料包」。上个月一笔记录都没有：只写一行「M 月没有记录，没出资料包」。读不到那份说明或没读全：退回只写一行「M 月记了 N 笔，待确认 a 条、原件未存档 b 条、不清楚付没付 c 条｜要出完整的就回：出 M 月资料包」，数没取到就写没取到。「跟进」里 `资料包:<上月>` 已办结的不出；没办结的，当月之后每个周一只提一句「M 月资料包：草稿在 MM-DD 的待办后面，没收到就回：出 M 月资料包｜交了就回：资料包交了」（要跟进页），不重出。
     - 本月第三个工作日：「跟进」里没有 `流水:<上月>` 的办结或跳过，请老板发上月的银行流水来对账，写「没有就回：M 月没有流水」。只提这一次，之后只在当月的周一（要跟进页）。
 12. **旧账本。** Google 表格的店读不到「跟进」页：周一在最后加一行「账本还没有跟进页：你说过办了的事我记不下来，会照旧提醒。想补上，对 NyxBot 说：给账本补上跟进页。」
 
@@ -119,7 +119,7 @@ metadata:
 🧾 该来没来的票：房租（每月 3 号）本月还没记｜票来了直接发我；这个月没有就回：这个月没有房租的票；以后都没有就回：房租以后都没有票
 🟡 待确认：第 31 条（抬头不是本店）、第 34 条（日期看不清）｜没问题回：31 确认；记错了回：31 作废
 🔍 对账先记着的：11-18 示例供应商 -96.50｜处理了回：11-18 那笔处理了
-🗓 11 月资料包：记了 52 笔，待确认 2 条、原件未存档 3 条｜要出完整的就回：出 11 月资料包
+🗓 11 月资料包：草稿在 12-01 的待办后面，没收到就回：出 11 月资料包｜交了就回：资料包交了
 🏦 11 月的银行流水还没对｜发来我就对；没有就回：11 月没有流水
 ```
 
@@ -136,7 +136,7 @@ metadata:
 🧾 No rent bill yet this month (due on the 3rd) | Send it in; none? Reply: no rent bill this month; never? Reply: rent never has a bill
 🟡 To confirm: #31 (not the shop's name), #34 (date unclear) | Fine? Reply: 31 confirm; wrong? Reply: 31 void
 🔍 Bank line on hold: 18 Nov Sample Supplier -96.50 | Sorted? Reply: 18 Nov item sorted
-🗓 November pack: 52 entries; 2 to confirm, 3 originals not filed | Full pack? Reply: November pack
+🗓 November pack: draft is under the 1 Dec to-do; not received? Reply: November pack | Handed over? Reply: pack sent
 🏦 November bank statement not reconciled | Send it over; none? Reply: no November statement
 ```
 
