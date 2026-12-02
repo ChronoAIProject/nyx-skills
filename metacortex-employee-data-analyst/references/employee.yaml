@@ -2,7 +2,7 @@ role: ops-retro
 title:
   zh: 数据分析师
   en: Data analyst
-status: draft-1.2-not-published
+status: draft-1.3-not-published
 employee_count: 1
 spawn:
   name: data-analyst
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-data-analyst
-  version: '1.2'
+  version: '1.3'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -23,10 +23,16 @@ acceptance: 同一期间三项可复核指标、计算口径、单元格来源�
 schedule:
   default: auto-from-established-rules
   cron_suggestion: 30 9 * * 1
-  instruction: 先完整读取已装的 metacortex-employee-data-analyst@1.2（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner NyxBot汇报，不逐次发消息。运行设定可写本公司必要ID与参数，对客绝不展示。
+  instruction: 先完整读取已装的 metacortex-employee-data-analyst@1.3（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
+    NyxBot汇报，不逐次发消息。运行设定可写本公司必要ID与参数，对客绝不展示。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
   independent_of_reporting: true
+  agent: nyxbot
+  thread_policy: dedicated
+  execution: owner-direct-service-calls
+  same_schedule_probe: true
+  approval_probe: actual-scheduled-write
 review_gates:
 - source
 - exact-package-preview
@@ -41,7 +47,8 @@ operation_intent:
   - docs_batch_update_document
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id
+  和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
@@ -61,7 +68,8 @@ autonomy:
   - withdraw
   - pause
   - ask-each
-runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters must be in description/Role
+runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters
+  must be in description/Role
 reporting:
   selection: ask-once-reuse-answer
   question: 你想什么时候、多久收到一次汇报？
@@ -98,3 +106,6 @@ reporting:
   agent: nyxbot
   thread_policy: home
   wait_for_owner_choice: true
+first_role: production-only
+outward: results-and-next-action
+test_business: same-path-mark-only

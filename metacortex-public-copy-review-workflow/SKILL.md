@@ -1,7 +1,7 @@
 ---
 name: metacortex-public-copy-review-workflow
 description: 自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。
-version: '1.2'
+version: '1.3'
 metadata:
   category: plain
   tag:
