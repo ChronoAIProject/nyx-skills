@@ -1,5 +1,5 @@
 {
   "name": "metacortex-booking-availability-workflow",
-  "version": "1.0",
-  "description": "按已确认容量和时段办理预约、改约与取消，避免把不明库存当成可订。"
+  "version": "1.1",
+  "description": "自动办理有空位的预约并发预约码；写后重读人数，超额精准补偿自己新行，取消改约凭预约码加称呼。"
 }

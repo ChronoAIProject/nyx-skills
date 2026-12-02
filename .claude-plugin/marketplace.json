@@ -1339,8 +1339,8 @@
     {
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
-      "description": "按已确认容量和时段办理预约、改约与取消，避免把不明库存当成可订。",
-      "version": "1.0",
+      "description": "自动办理有空位的预约并发预约码；写后重读人数，超额精准补偿自己新行，取消改约凭预约码加称呼。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1601,8 +1601,8 @@
     {
       "name": "metacortex-x-public-listening",
       "source": "./metacortex-x-public-listening",
-      "description": "通过 NyxID 中客户自己的 twitterapi.io 服务读取获准 X 公开讨论；不发帖、不私信。",
-      "version": "1.0",
+      "description": "通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"

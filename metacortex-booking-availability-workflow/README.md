@@ -1,6 +1,6 @@
 # metacortex-booking-availability-workflow
 
-> 按已确认容量和时段办理预约、改约与取消，避免把不明库存当成可订。
+> 自动办理有空位的预约并发预约码；写后重读人数，超额精准补偿自己新行，取消改约凭预约码加称呼。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:09.555Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:48:11.384Z`
 
 ## Install
 
