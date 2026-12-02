@@ -1,6 +1,6 @@
 # metacortex-nyxid-employee-setup
 
-> 通过 NyxID 现有工具连接服务、创建个人专员并安装已核验技能，验收后按负责人确认的时间排班。
+> 通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:12.325Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:47:29.462Z`
 
 ## Install
 

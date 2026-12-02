@@ -1469,8 +1469,8 @@
     {
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
-      "description": "通过 NyxID 的 Google Workspace 连接读取和建立客户自己的档案、表格与结果文档；不访问其他客户资料。",
-      "version": "1.0",
+      "description": "通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1479,8 +1479,8 @@
     {
       "name": "metacortex-nyxid-employee-setup",
       "source": "./metacortex-nyxid-employee-setup",
-      "description": "通过 NyxID 现有工具连接服务、创建个人专员并安装已核验技能，验收后按负责人确认的时间排班。",
-      "version": "1.0",
+      "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"
