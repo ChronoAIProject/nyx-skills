@@ -1549,6 +1549,16 @@
       ]
     },
     {
+      "name": "metacortex-team-content-growth",
+      "source": "./metacortex-team-content-growth",
+      "description": "依次建立新媒体与舆情两位员工，先交真实稿件和来源简报，公开发布始终等你确认。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "combination"
+      ]
+    },
+    {
       "name": "metacortex-telegram-community-channel",
       "source": "./metacortex-telegram-community-channel",
       "description": "通过 NyxID 现有托管页把社群员工接到指定 Telegram 群，核对范围并验证真实成员答复。",
