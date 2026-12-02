@@ -1,5 +1,5 @@
 {
   "name": "metacortex-google-workspace-records",
-  "version": "1.1",
+  "version": "1.2",
   "description": "通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。"
 }

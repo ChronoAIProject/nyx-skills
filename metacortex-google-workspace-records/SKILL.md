@@ -1,7 +1,7 @@
 ---
 name: metacortex-google-workspace-records
 description: 通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。
-version: '1.1'
+version: '1.2'
 metadata:
   category: tool-based
   tool-list:
@@ -33,7 +33,7 @@ Produces: 核验过的文件或记录、预约码与业务记录；异常附明�
 
 ## Details
 
-只经 NyxID 的 api-google-workspace。NyxBot 开通时用 list_connected_services 验证客户账号，用 search_tools 解析真实 schema/operation_id 后 call_tool；已解析的操作映射存现有私有配置。客户身份用来确定 Drive 归属，不是核验来宾身份的关卡。专员按公司档案和工作表名称定位；Role 不塞文件 ID。
+只经 NyxID 的 api-google-workspace。NyxBot 开通时用 list_connected_services 验证客户账号，用 search_tools 解析真实 schema/tool_name 后 call_tool；来宾所需真实工具名和参数直接写入Role。客户身份用来确定 Drive 归属，不是核验来宾身份的关卡。对客专员直接使用Role里的本公司实际表格ID，不依赖按名称搜索；不为来宾新增drive_list_files。老板开通/管理时可按获准范围定位资料。
 常用操作为 drive_list_files、drive_get_file、drive_export_file、drive_create_file、drive_update_file、docs_batch_update_document、sheets_get_values、sheets_append_values、sheets_update_values，按当前 schema 和岗位最小白名单授予。来宾预约回合直接使用后三项，不以反复搜索代替写入。所有分页/截断结果读完，响应不明先查，不能为取输出重复写。
 根目录“AI 员工 · <公司名>”，公司档案与工作表按 references/specs 创建，不复制维护者文件。build_spec.py 仅离线渲染请求，无代码工具时直接读规格。Google 表格 POST /v4/spreadsheets 一次放入分页/表头/公式/时区，按真实 parents 移动；文档上传转换为 Google 文档。已有1.0表保留旧列，通过表头映射复用，旧“负责人确认”列仅历史不再作为预约状态条件；缺预约码列就自动增加，不重建、不删历史。
 每次写入立即读回归属和关键字段。预约用称呼、场次、人数和预约码；聊天标识可空。append 返回的 updatedRange 是本次行定位依据，补偿前重读请求键与预约码，update_values 对该行所有业务单元格写空字符串，不用结构性删行、不可清除其他预约；补偿后重读释放并留事件。
@@ -42,13 +42,16 @@ Produces: 核验过的文件或记录、预约码与业务记录；异常附明�
 有空位就 sheets_append_values 登记有效预约，保存响应返回的精确 updatedRange、请求键和预约码；立刻 sheets_get_values 重读该场次全部有效人数。未超上限才向来宾说“已预约成功”，附预约码、时间、人数；保存业务事件，无需老板批准预约，来宾回合不向老板发消息。
 若写后超过上限，先按请求键、预约码和 updatedRange 重读定位，只用 sheets_update_values 把自己刚写行的全部业务单元格置为空字符串，撤掉该行占位，再重读确认释放并追加补偿事件；这是本次失败写入的可逆补偿，不是删除他人资料或批量清理，不另请老板批准。不删除/移位整行，不改其他人的预约。定位不唯一、补偿失败或结果不明时不报成功：自动重查并记录具体待处理项，留给下一次汇报，向来宾道歉并推荐其他场次。满员先推荐替代场次；仍要满员场次、包场、团建或规则外要求时记待办并说“已记下，会有人跟进”，下一次汇报请老板决定；普通预约不等老板。
 取消用原预约码追加取消事件并更新有效状态，读回释放容量后告知来宾并保存取消事件。改约先读新场次，写入并校验新预约，成功才取消原预约；新场次失败只补偿本次新写，保留原预约。普通表格没有原子库存锁，写后校验与精准补偿不能宣称严格防并发超订；需要串行化时用现有单员工队列，同一场次不并行派单，持续核对冲突。
-来宾回合直接 nyx__call_tool 调已授权且已解析 schema 的 sheets_get_values、sheets_append_values、sheets_update_values，不先反复 nyx__search_tools。operation_id 取当前可用工具或私有配置中的真实映射，不猜 ID；开通时解析一次并验证写入。映射过期只做一次针对性刷新，仍不可用由 NyxBot 修配置，不能把“没有 Telegram 身份”当作写入失败原因。
+来宾回合直接 nyx__call_tool 调已授权且已解析 schema 的 sheets_get_values、sheets_append_values、sheets_update_values，不先反复 nyx__search_tools。完整tool_name与必需参数从开通时核验的Role取，不猜ID；用nyx__call_tool(tool_name=完整工具名,arguments_json=参数JSON字符串)，开通时解析一次并验证写入。映射过期只做一次针对性刷新，仍不可用由 NyxBot 修配置，不能把“没有 Telegram 身份”当作写入失败原因。
 默认自动完成已定规则内的读写、建表、建员工、排班、答疑与合格内容发布，核验后保存业务结果，由owner NyxBot按老板选定的时间汇报，或按选择不汇报。来宾回合不向老板发送消息。只在这些动作前停下请老板决定：付款或退款、报价单外价格；不可逆删除员工或资料、批量删除；规则外承诺（包场、团建、特殊要求、赔偿）；危机、法律、安全、负面舆情的公开表态；平台要求本人操作的授权点击或建机器人。付费服务在既定额度内的正常调用和员工日常 NyxID 用量不是每次付款审批，新增购买或超预算先问。
 真缺必要信息时只追问缺项；资料已足够就执行，不把澄清、内部核对或定时汇报变成审批。老板可随时说“撤回、暂停、改成每次先问我”：立即保存偏好并在后续写入/发送前检查，暂停目标工作并核验，不等待第二次确认；撤回先做可逆取消，涉及不可逆删除再确认具体对象与范围。敏感或需决定项单独等答复，其余工作继续；不承诺工具不支持的撤销。
-对来宾只说结果和下一步，不提资料名、文件、版本、规则来源、内部流程或技术标识；预约码是允许展示的业务编号。员工设定只写业务规则和行为，不写 Drive 文件 ID 或来源版本。运行时按本公司资料区中的名称找资料；必要的资源定位与真实操作 schema 存 NyxID 已有配置或私有续办记录，不写进对客 Role。
+对来宾绝不提文件、ID、工具、版本、来源或内部流程，只说结果和下一步；预约码可以给。对客员工的description/Role必须写入本公司的实际表格ID、具体工具名、固定参数、分页/列映射和完整办理流程；来宾必需的信息不依赖私有记忆、续办记录或skill。公司事实仍留客户Drive；开通时只投影岗位必需规则和定位，不复制整份档案。
 
 员工日常产物留业务记录，按老板开通时选择的时间汇报，也可不用汇报；不逐笔或逐帖主动给老板发消息。例外与答不了的问题记普通待办并告知“已记下，会有人跟进”，下一次汇报列给老板；未获决定不作规则外承诺。
 
 1.1新表不再设置逐条老板投递列。已有客户表仅忽略旧通知列，保留历史，不删列或迁移资料；按表头映射读写。预约/取消写“事件”，包场/团建/规则外请求、无法答复问题与补偿异常写“待办”；社群同样使用普通待办。待办字段为事项编号、时间、类型、摘要、必要称呼/场次/预约码、处理状态与结果，不是消息队列。汇报读取这些业务记录，未解决项跨期保留。缺待办页由owner NyxBot自动补建并读回，不让来宾承担管理步骤。
 
 来宾遇到人工关卡只暂停该动作、记普通待办并收悉，不在来宾回合联系老板；未决项在所选汇报中列出，其他规则内工作继续。老板选不用汇报时仍留待办，供老板主动查看或以后开启汇报。
+
+来宾可用的完整操作名为api-google-workspace__sheets_get_values、api-google-workspace__sheets_append_values、api-google-workspace__sheets_update_values；nyx__call_tool用tool_name和arguments_json，不能用operation_id代替tool_name。每次指定实际spreadsheetId/range，append固定valueInputOption=RAW、insertDataOption=INSERT_ROWS，update固定valueInputOption=RAW，values为二维数组。问答表写处理记录、待办表写未知/例外并可更新本次记录，追加/更新后get核对，不自动发布未知FAQ。
+写表开通按references/guest-write-approval-v078.md由老板在对话同意后设置服务审批并读回；精确规则仅为自选高级做法；普通operations继续固定本公司表格和岗位端点，不放宽all_operations，不加删除。
