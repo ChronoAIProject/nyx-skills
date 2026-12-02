@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-x-public-listening",
+  "version": "1.0",
+  "description": "通过 NyxID 中客户自己的 twitterapi.io 服务读取获准 X 公开讨论；不发帖、不私信。"
+}
