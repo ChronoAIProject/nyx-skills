@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-goal-intake
 description: 复用模板与已有信息明确岗位目标，仅追问必要缺项；选择模板即授权建立该员工。
-version: '1.3'
+version: '1.4'
 metadata:
   category: plain
   tag:
