@@ -1,0 +1,138 @@
+{
+  "spec_version": 1,
+  "template": "资料库｜FAQ 表",
+  "kind": "sheet",
+  "file_name": "资料库｜FAQ 表",
+  "time_zone": "{公司时区}",
+  "tabs": [
+    {
+      "title": "说明",
+      "rows": [
+        [
+          "项",
+          "说明"
+        ],
+        [
+          "这张表",
+          "公司 FAQ：日常答疑和活动答疑共用。资料管理员维护 FAQ、FAQ_Index、FAQ_Sources；社群客服只往 FAQ_Pending 追加候选。人可以看、可以修正，改之前先看最后两行。"
+        ],
+        [
+          "FAQ",
+          "答案。每行一条知识：基准问题、关键词、基准答案、适用范围、排除条件、来源、复核日期和状态（M 列 state）。只有 verified 的条目会被直接拿来回答。event 域的条目只写路由，活动时间、入口这类答案去当前活动运营表读。"
+        ],
+        [
+          "FAQ_Index",
+          "索引。先在这里按领域和关键词找到答案在 FAQ 的哪一行，再精读那几行。FAQ 新增或替换一条，这里要同步改。"
+        ],
+        [
+          "FAQ_Sources",
+          "来源。获准的 Drive 文档（优先 01 资料库/原始资料）和登记的公开资料，带修订号、读取时间和读取范围。"
+        ],
+        [
+          "FAQ_Pending",
+          "待确认。查过但还缺依据、来源有冲突或工具受阻的问题，等补来源。资料管理员每轮最多处理 5 条，转正或退回。"
+        ],
+        [
+          "怎么看 FAQ_Pending",
+          "1. 筛出 review_state 为 pending 的行。\n2. 看 original_question（原问题）、proposed_answer（已经有依据的部分）和 next_action（还缺什么）。\n3. 能补依据的，把资料放进 01 资料库/原始资料，资料管理员下一轮会读。"
+        ],
+        [
+          "人工修改",
+          "不改表头和列的顺序；不在 FAQ 中间插入或删除行（索引按行号找答案）；停用一条就把 state 改成 stale 或 withdrawn，在 V 列 notes 写原因；E、F、J 列是 JSON 数组，改完要还是合法的 JSON。"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 150,
+        "B": 720
+      }
+    },
+    {
+      "title": "FAQ",
+      "rows": [
+        [
+          "faq_id",
+          "domain",
+          "intent",
+          "canonical_question",
+          "keywords_json",
+          "variants_json",
+          "answer_zh",
+          "applicability",
+          "exclusions",
+          "source_refs_json",
+          "source_revision_signature",
+          "evidence_scope",
+          "state",
+          "reviewed_at",
+          "review_after",
+          "sensitivity",
+          "revalidation_rule",
+          "provenance",
+          "language_policy",
+          "updated_at",
+          "replaced_by",
+          "notes"
+        ]
+      ],
+      "frozen_rows": 1
+    },
+    {
+      "title": "FAQ_Index",
+      "rows": [
+        [
+          "faq_id",
+          "domain",
+          "intent",
+          "keywords",
+          "range",
+          "state"
+        ]
+      ],
+      "frozen_rows": 1
+    },
+    {
+      "title": "FAQ_Sources",
+      "rows": [
+        [
+          "source_key",
+          "kind",
+          "title",
+          "file_id",
+          "body_revision",
+          "google_revision_id",
+          "content_sha256",
+          "source_date",
+          "retrieved_at",
+          "authorization_route",
+          "completeness",
+          "state",
+          "public_reference",
+          "notes"
+        ]
+      ],
+      "frozen_rows": 1
+    },
+    {
+      "title": "FAQ_Pending",
+      "rows": [
+        [
+          "candidate_id",
+          "question_key",
+          "intent",
+          "original_question",
+          "proposed_answer",
+          "source_refs_json",
+          "source_scope",
+          "fact_state",
+          "observed_at",
+          "next_action",
+          "review_state",
+          "promoted_faq_id",
+          "notes"
+        ]
+      ],
+      "frozen_rows": 1
+    }
+  ]
+}

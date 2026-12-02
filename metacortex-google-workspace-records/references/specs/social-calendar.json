@@ -1,0 +1,34 @@
+{
+  "spec_version": 1,
+  "template": "社媒运营｜内容日历",
+  "kind": "sheet",
+  "file_name": "社媒运营｜内容日历",
+  "time_zone": "{公司时区}",
+  "tabs": [
+    {
+      "title": "日历",
+      "rows": [
+        [
+          "日历号",
+          "日期",
+          "主题",
+          "状态",
+          "标记",
+          "版本",
+          "更新时间",
+          "更新者",
+          "正文"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "C": 320,
+        "I": 520
+      },
+      "protection": {
+        "warning_only": true,
+        "description": "日历：负责人可以直接在末尾加一行：D 写 planned，I 可以只写主题"
+      }
+    }
+  ]
+}

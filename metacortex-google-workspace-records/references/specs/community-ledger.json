@@ -1,0 +1,633 @@
+{
+  "spec_version": 1,
+  "template": "社群客服｜工作账本",
+  "kind": "sheet",
+  "file_name": "社群客服｜工作账本",
+  "time_zone": "{公司时区}",
+  "tabs": [
+    {
+      "title": "Guide",
+      "rows": [
+        [
+          "类别 / 字段",
+          "规则 / 中文表头",
+          "说明 / 机器键",
+          "来源 / 取值"
+        ],
+        [
+          "定位",
+          "逐件账本：每件工作一行，每件有证据；Public_Draft 是脱敏预览，不直接公开",
+          "schema_version",
+          "1.0"
+        ],
+        [
+          "时区",
+          "公司时区；按实际业务发生时间归属到周，不按导入时间挪周",
+          "",
+          ""
+        ],
+        [
+          "数据性质",
+          "observed_rehearsal=真实彩排；synthetic_test=合成；production=真实生产",
+          "混合记录必须分别统计",
+          "正式完成计数当前应为0"
+        ],
+        [
+          "完成口径",
+          "实际业务动作成功、必要审批通过、发送已送达或无需发送、真实证据已核验",
+          "prepared/任务结束/结果未知均不算完成",
+          "每个业务去重键只计一次"
+        ],
+        [
+          "工作单位",
+          "1次FAQ答复/1次提醒/1批问题单各计1件",
+          "1份问题单含4个问题仍是1次交付",
+          "读取工具次数、最终确认、重试不另计完成"
+        ],
+        [
+          "用量",
+          "未取到用量时token/费用留空；unknown不等于0",
+          "Usage未连接，不臆测数字",
+          "业务完成与用量覆盖分开显示"
+        ],
+        [
+          "发布",
+          "Public_Draft仍位于私有主账本；不是可直接公开的文件",
+          "正式公开时生成单独脱敏文件/网页并确认后发布",
+          "不共享原始主账本"
+        ],
+        [
+          "去重边界",
+          "本次只验证顺序重复导入不重复；未证明并发原子性",
+          "运行时幂等与回执自主获取另行验收",
+          "多次重试保留在Evidence/Run_Log"
+        ],
+        [
+          "Work_Log字段",
+          "工作ID",
+          "work_id",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "活动ID",
+          "event_id",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "归属日期",
+          "reporting_date",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "周起始日",
+          "week_start",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "岗位",
+          "role",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "执行Agent",
+          "agent_id",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "工作类型",
+          "work_type",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "工作摘要",
+          "summary",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "运行环境",
+          "environment",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "数据性质",
+          "data_origin",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "入账方式",
+          "collection_mode",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "来源系统",
+          "source_system",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "来源渠道绑定",
+          "source_binding",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "来源事件ID",
+          "source_event_id",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "来源消息ID",
+          "source_message_id",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "业务去重键",
+          "dedup_key",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "开始时间",
+          "started_at",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "完成时间",
+          "finished_at",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "执行状态",
+          "execution_status",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "审批状态",
+          "approval_status",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "投递状态",
+          "delivery_status",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "证据核验",
+          "verification_status",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "证据编号",
+          "evidence_ids",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "内部证据链接",
+          "internal_evidence_url",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "可公开成果链接",
+          "public_artifact_url",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "失败或受阻原因",
+          "failure_reason",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "下一步责任人",
+          "follow_up_owner",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "CMAEG回执引用",
+          "cmaeg_receipt_ref",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "CMA活动引用",
+          "cma_activity_ref",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "NyxID用量引用",
+          "nyxid_usage_ref",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "用量完整性",
+          "usage_state",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "更新时间",
+          "updated_at",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "公开摘要",
+          "public_summary",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "公开审核",
+          "public_review",
+          "按真实依据填写；缺失留空/unknown"
+        ],
+        [
+          "Work_Log字段",
+          "正式完成计数",
+          "official_count",
+          "公式"
+        ],
+        [
+          "Work_Log字段",
+          "实测彩排完成计数",
+          "rehearsal_count",
+          "公式"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190
+      }
+    },
+    {
+      "title": "Work_Log",
+      "rows": [
+        [
+          "工作ID",
+          "活动ID",
+          "归属日期",
+          "周起始日",
+          "岗位",
+          "执行Agent",
+          "工作类型",
+          "工作摘要",
+          "运行环境",
+          "数据性质",
+          "入账方式",
+          "来源系统",
+          "来源渠道绑定",
+          "来源事件ID",
+          "来源消息ID",
+          "业务去重键",
+          "开始时间",
+          "完成时间",
+          "执行状态",
+          "审批状态",
+          "投递状态",
+          "证据核验",
+          "证据编号",
+          "内部证据链接",
+          "可公开成果链接",
+          "失败或受阻原因",
+          "下一步责任人",
+          "CMAEG回执引用",
+          "CMA活动引用",
+          "NyxID用量引用",
+          "用量完整性",
+          "更新时间",
+          "公开摘要",
+          "公开审核",
+          "正式完成计数",
+          "实测彩排完成计数"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190,
+        "H": 190,
+        "I": 190,
+        "J": 190,
+        "K": 190,
+        "L": 190,
+        "M": 190,
+        "N": 190,
+        "O": 190,
+        "P": 190,
+        "Q": 190,
+        "R": 190,
+        "S": 190,
+        "T": 190,
+        "U": 190,
+        "V": 190,
+        "W": 190,
+        "X": 190,
+        "Y": 190,
+        "Z": 190,
+        "AA": 190,
+        "AB": 190,
+        "AC": 190,
+        "AD": 190,
+        "AE": 190,
+        "AF": 190,
+        "AG": 190,
+        "AH": 190,
+        "AI": 190,
+        "AJ": 190
+      },
+      "row_formulas": {
+        "AI": "=IF(AND(I{r}=\"production\",J{r}=\"production\",S{r}=\"succeeded\",V{r}=\"verified\",OR(T{r}=\"approved\",T{r}=\"not_required\"),OR(U{r}=\"delivered\",U{r}=\"not_applicable\"),W{r}<>\"\",P{r}<>\"\",COUNTIF($P$2:P{r},P{r})=1,COUNTIFS(Evidence!$B$2:$B$1011,A{r},Evidence!$I$2:$I$1011,\"verified\")>0),1,0)",
+        "AJ": "=IF(AND(I{r}=\"rehearsal\",J{r}=\"observed_rehearsal\",S{r}=\"succeeded\",V{r}=\"verified\",OR(T{r}=\"approved\",T{r}=\"not_required\"),OR(U{r}=\"delivered\",U{r}=\"not_applicable\"),W{r}<>\"\",P{r}<>\"\",COUNTIF($P$2:P{r},P{r})=1,COUNTIFS(Evidence!$B$2:$B$1011,A{r},Evidence!$I$2:$I$1011,\"verified\")>0),1,0)"
+      },
+      "row_formulas_note": "每追加一行数据，按这一行的行号 {r} 把这些公式写进同一行（USER_ENTERED）。"
+    },
+    {
+      "title": "Evidence",
+      "rows": [
+        [
+          "证据ID",
+          "工作ID",
+          "来源系统",
+          "原始结果ID",
+          "证据链接",
+          "原始发生时间",
+          "采集时间",
+          "原始状态",
+          "核验状态",
+          "核验方式",
+          "采集方式",
+          "访问范围",
+          "内容说明",
+          "内容摘要SHA256"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190,
+        "H": 190,
+        "I": 190,
+        "J": 190,
+        "K": 190,
+        "L": 190,
+        "M": 190,
+        "N": 190
+      }
+    },
+    {
+      "title": "Usage",
+      "rows": [
+        [
+          "用量记录ID",
+          "工作ID",
+          "Agent",
+          "运行ID",
+          "服务",
+          "读取状态",
+          "输入Token",
+          "输出Token",
+          "成本",
+          "币种",
+          "采集时间",
+          "来源链接",
+          "说明"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190,
+        "H": 190,
+        "I": 190,
+        "J": 190,
+        "K": 190,
+        "L": 190,
+        "M": 190
+      }
+    },
+    {
+      "title": "Weekly_Summary",
+      "rows": [
+        [
+          "周起始日",
+          "岗位",
+          "正式已核验完成",
+          "真实彩排已核验完成",
+          "合成成功样例（不计实绩）",
+          "失败（含样例）",
+          "受阻（不含拒绝）",
+          "被拒（含样例）",
+          "投递结果未知",
+          "其余待处理",
+          "用量未采集",
+          "条目链接"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190,
+        "H": 190,
+        "I": 190,
+        "J": 190,
+        "K": 190,
+        "L": 190
+      },
+      "row_formulas": {
+        "C": "=SUMIFS(Work_Log!$AI$2:$AI$1010,Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r})",
+        "D": "=SUMIFS(Work_Log!$AJ$2:$AJ$1010,Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r})",
+        "E": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$J$2:$J$1010,\"synthetic_test\",Work_Log!$S$2:$S$1010,\"succeeded\")",
+        "F": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$S$2:$S$1010,\"failed\")",
+        "G": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$S$2:$S$1010,\"blocked\",Work_Log!$T$2:$T$1010,\"<>rejected\")",
+        "H": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$T$2:$T$1010,\"rejected\")",
+        "I": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$U$2:$U$1010,\"unknown\")",
+        "J": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$S$2:$S$1010,\"pending\",Work_Log!$U$2:$U$1010,\"<>unknown\")",
+        "K": "=COUNTIFS(Work_Log!$D$2:$D$1010,$A{r},Work_Log!$E$2:$E$1010,$B{r},Work_Log!$AE$2:$AE$1010,\"unknown_not_collected\")"
+      },
+      "row_formulas_note": "每追加一行数据，按这一行的行号 {r} 把这些公式写进同一行（USER_ENTERED）。"
+    },
+    {
+      "title": "Exceptions",
+      "rows": [
+        [
+          "工作ID",
+          "活动ID",
+          "归属日期",
+          "周起始日",
+          "岗位",
+          "执行Agent",
+          "工作类型",
+          "工作摘要",
+          "运行环境",
+          "数据性质",
+          "入账方式",
+          "来源系统",
+          "来源渠道绑定",
+          "来源事件ID",
+          "来源消息ID",
+          "业务去重键",
+          "开始时间",
+          "完成时间",
+          "执行状态",
+          "审批状态",
+          "投递状态",
+          "证据核验",
+          "证据编号",
+          "内部证据链接",
+          "可公开成果链接",
+          "失败或受阻原因",
+          "下一步责任人",
+          "CMAEG回执引用",
+          "CMA活动引用",
+          "NyxID用量引用",
+          "用量完整性",
+          "更新时间",
+          "公开摘要",
+          "公开审核",
+          "正式完成计数",
+          "实测彩排完成计数"
+        ],
+        [
+          "=IFERROR(FILTER(Work_Log!A2:AJ1010,(Work_Log!S2:S1010=\"failed\")+(Work_Log!S2:S1010=\"blocked\")+(Work_Log!T2:T1010=\"rejected\")+(Work_Log!U2:U1010=\"unknown\")+(Work_Log!V2:V1010=\"unverified\")),\"暂无异常\")"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190,
+        "H": 190,
+        "I": 190,
+        "J": 190,
+        "K": 190,
+        "L": 190,
+        "M": 190,
+        "N": 190,
+        "O": 190,
+        "P": 190,
+        "Q": 190,
+        "R": 190,
+        "S": 190,
+        "T": 190,
+        "U": 190,
+        "V": 190,
+        "W": 190,
+        "X": 190,
+        "Y": 190,
+        "Z": 190,
+        "AA": 190,
+        "AB": 190,
+        "AC": 190,
+        "AD": 190,
+        "AE": 190,
+        "AF": 190,
+        "AG": 190,
+        "AH": 190,
+        "AI": 190,
+        "AJ": 190
+      }
+    },
+    {
+      "title": "Public_Draft",
+      "rows": [
+        [
+          "数据范围",
+          "日期",
+          "岗位",
+          "可公开工作摘要",
+          "结果",
+          "可公开成果链接",
+          "公开审核",
+          "发布状态"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190,
+        "H": 190
+      }
+    },
+    {
+      "title": "Run_Log",
+      "rows": [
+        [
+          "步骤ID",
+          "执行时间",
+          "步骤",
+          "工作ID",
+          "结果",
+          "观察值",
+          "范围限制"
+        ]
+      ],
+      "frozen_rows": 1,
+      "col_widths": {
+        "A": 190,
+        "B": 190,
+        "C": 190,
+        "D": 190,
+        "E": 190,
+        "F": 190,
+        "G": 190
+      }
+    }
+  ]
+}
