@@ -1581,8 +1581,8 @@
     {
       "name": "metacortex-telegram-reception-channel",
       "source": "./metacortex-telegram-reception-channel",
-      "description": "经 NyxID 现有 Telegram 机器人托管页配置接待渠道，核对员工映射与来宾访问。",
-      "version": "1.0",
+      "description": "经 NyxID 自动配置 Telegram 前台私聊接待，店主问答通过后一次选择开放，规则内回复自动完成。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1591,8 +1591,8 @@
     {
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
-      "description": "经 NyxID 的 X 连接发布负责人明确批准的精确稿件，并读回帖子核对，避免重发。",
-      "version": "1.0",
+      "description": "经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "capability"
