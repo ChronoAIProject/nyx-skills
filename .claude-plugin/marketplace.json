@@ -1389,8 +1389,8 @@
     {
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
-      "description": "在承诺或登记前，用短句回读来宾提供的关键细节，避免姓名、时间和数量录错。",
-      "version": "1.0",
+      "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1439,8 +1439,8 @@
     {
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
-      "description": "确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。",
-      "version": "1.0",
+      "description": "复用模板与已有信息明确岗位目标，仅追问必要缺项；选择模板即授权建立该员工。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
