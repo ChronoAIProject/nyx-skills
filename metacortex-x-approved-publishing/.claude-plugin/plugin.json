@@ -1,5 +1,5 @@
 {
   "name": "metacortex-x-approved-publishing",
-  "version": "1.4",
+  "version": "1.5",
   "description": "经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。"
 }
