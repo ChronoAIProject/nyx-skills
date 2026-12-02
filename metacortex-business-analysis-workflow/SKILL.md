@@ -1,14 +1,14 @@
 ---
 name: metacortex-business-analysis-workflow
 description: 自动读取已有经营表、计算同口径指标并交付报告；规则内整理与报告自动做，资金和规则外执行另问。
-version: '1.3'
+version: '1.4'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.3
+  - metacortex-google-workspace-records@1.4
 ---
 
 ## Overview
