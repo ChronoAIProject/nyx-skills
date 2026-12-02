@@ -1379,6 +1379,16 @@
       ]
     },
     {
+      "name": "metacortex-telegram-community-channel",
+      "source": "./metacortex-telegram-community-channel",
+      "description": "通过 NyxID 现有托管页把社群员工接到指定 Telegram 群，核对范围并验证真实成员答复。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "capability"
+      ]
+    },
+    {
       "name": "monthly-access-certification",
       "source": "./monthly-access-certification",
       "description": "执行月末访问认证、提醒预览或明确发送提醒。用户提到“月度访问认证”、对应英文名称或要求运行该验收 workflow 时使用。",
