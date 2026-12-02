@@ -3,6 +3,7 @@
 No API client or writes. NyxBot follows the same rules with existing tools;
 these functions let authoring tests exercise rendered values and checkpoints.
 """
+import json
 import re
 
 
@@ -30,8 +31,34 @@ def render_update(subagent, template, facts):
     return dict(subagent=subagent, **fields)
 
 
+
+def select_profile(payload, agent_id):
+    """Accept a complete exact-ID profile; never repair clipped JSON or invent a tool.
+
+    Shapes mirror the real REST single-agent and native roster responses.
+    This offline checker cannot make either path callable from NyxBot.
+    """
+    if isinstance(payload, str):
+        payload = json.loads(payload)
+    if not isinstance(payload, dict) or any(payload.get(k) for k in
+            ('truncated', 'isError', 'result_unavailable', 'error')):
+        raise ValueError('incomplete profile response')
+    rows = payload.get('subagents') if 'subagents' in payload else [payload.get('agent')]
+    if not isinstance(rows, list):
+        raise ValueError('missing complete profile')
+    matches = [r for r in rows if isinstance(r, dict) and r.get('id') == agent_id]
+    if len(matches) != 1:
+        raise ValueError('expected one exact employee ID')
+    row = matches[0]
+    if row.get('can_maintain') is False or any(row.get(k) for k in ('truncated', 'description_truncated', 'persona_truncated')):
+        raise ValueError('incomplete or unreadable profile')
+    if any(k not in row or not isinstance(row[k], str) for k in ('description', 'persona')):
+        raise ValueError('missing complete profile fields')
+    return row
+
+
 def verify_profile(before, after, expected):
-    """An update response alone omits description; check the roster readback."""
+    """An update response alone omits description; require the complete exact-ID profile readback."""
     for field in ('description', 'persona'):
         if after.get(field) != expected[field]:
             raise ValueError('profile readback mismatch: '+field)

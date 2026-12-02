@@ -10,7 +10,7 @@
 
 精确 preview/读取目标岗位包与固定依赖，公开包和闭包验证通过才安装；候选未发布不装，不能把旧包当成新包。用目标 references/employee.md 的完整 Role 渲染 description，用完整 Persona 渲染 persona，替换店名和所有岗位事实。业务运行信息仍在 Role/description，不能只更新附加说明或只换 pin；description 和 Role 是同一个平台字段，不虚构第三个更新参数。Persona 保留老板明确自定的称呼/品牌偏好，但过时模板句子必须替换。渲染后 description≤2048、persona≤2000，无未替换值；超长先压缩业务事实表述，保留必需工具/参数/流程，不能截断或丢掉人格。
 
-set_agent_skills 合并完整清单并带 expected_revision，保留无关 pin；nyxid__update_subagent(subagent=原员工id, description=新Role全文, persona=新Persona全文) 同一次显式传两个字段，不改 name、display_name、model。两个接口不是事务；冲突或响应丢失先读取真实状态再续办，不重复创建。随后 nyxid__list_subagents 找原 id，逐字段核对 description 和 persona 与渲染全文一致，再 get_agent_skills 核对精确版本和 hash，核对授权/operations/渠道/老板控制与既有汇报安排未变。update_subagent 的返回体不包含 description，不能仅凭写入返回成功就完成。字段不一致有限修复最多两次；仍失败只给老板可做的下一步，不假称已更新。仅所有核对通过才回复“已更新到最新版”。内部记录各字段指纹和精确 pin，不向老板罗列。
+set_agent_skills 合并完整清单并带 expected_revision，保留无关 pin；nyxid__update_subagent(subagent=原员工id, description=新Role全文, persona=新Persona全文) 同一次显式传两个字段，不改 name、display_name、model。两个接口不是事务；冲突或响应丢失先读取真实状态再续办，不重复创建。随后按下节的完整读取规则锁定原 id，逐字段核对 description 和 persona 与渲染全文一致，再 get_agent_skills 核对精确版本和 hash，核对授权/operations/渠道/老板控制与既有汇报安排未变。update_subagent 的返回体不包含 description，不能仅凭写入返回成功就完成。字段不一致有限修复最多两次；仍失败只给老板可做的下一步，不假称已更新。仅所有核对通过才回复“已更新到最新版”。内部记录各字段指纹和精确 pin，不向老板罗列。
 
 组合逐个更新列明的现有成员，同样刷新 Role 和 Persona；未选的员工不动。保持员工身份、已有业务记录/资源和老板偏好，不重建表或机器人、不扩授权、不顺便开放、不重开已完成的自动登记同意。升级不重问已有汇报选择；过去漏问且仍未选，按续办规则补问一次。不能因为某成员成功就声称整个组合成功。
 
@@ -24,4 +24,14 @@ v0.78 的绑定事件禁止在老板请求或“配置加真实来宾试用支�
 
 ## 对外表达
 
-开通、更新、进展、失败、汇报都只说业务结果和下一步；不说版本号、技能名、模板显示名，不复述老板引用的版本。来宾永远不见测试、记录、来源、工具或后台做法。备注 test=true 仅用于内部计算：试用与普通业务同流程，占位和取消计算一致；对客回复不能解释测试占位。
+开通、更新、进展、失败、汇报都只说业务结果和下一步；不说版本号、技能名、Ornn、模板显示名，不复述老板引用的版本。来宾永远不见测试、记录、来源、工具或后台做法。备注 test=true 仅用于内部计算：试用与普通业务同流程，占位和取消计算一致；对客回复不能解释测试占位。
+
+## 按原 ID 完整读取（v0.78 固定边界）
+
+真实单员工 REST：GET /api/v1/assistant/nyxagent/agents/{id}，取 agent.id、agent.description、agent.persona，完整比较原员工 ID 与两项渲染全文。只在当前执行环境已经存在、已经授权的读取路径时使用；不让商户新增连接、不借维护者凭据、不把 REST 路由当成聊天工具。v0.78 原生 NyxBot 没有 get_subagent/get_agent 资料工具；read_subagent(subagent=id) 只返回近期聊天，不能核对 Persona/Role。list_subagents 只接受 include_destroyed 及已有 org 范围，没有员工 id/subagent 筛选。不要反复搜索不存在的工具。
+
+原生聊天路径：nyxid__list_subagents 的结果必须是完整可解析对象；按原 id 唯一选择目标记录，description 和 persona 两个键都必须存在、文本完整、与新模板渲染全文相等。缺字段、解析失败、截断标记、重复 ID、只看到目标名字、使用旧快照、写入响应成功都不算通过。不得从截断 JSON 中猜取字段，不把只核对 Persona 当成完整通过。仍按现有 get_agent_skills/get_agent_operations 核对精确 pin 与原范围。
+
+固定源码 mcp_transport.rs 只对原生 list_schedules 的结果接入 retained_results；list_subagents 走 native_team_tool_result，没有 ref 可取。nyxid__read_tool_result(ref,part) 不能恢复未保存的列表，也不能靠 nyx__call_tool 包一层实现分片。仅真实响应返回有效 ref 时才能按当前实际协议读完；不捏造 ref/part 或过滤参数，不把服务结果阅读器当成员资料工具。
+
+读取不完整时内部最多两次只读重试，允许使用当前已授权的单员工 REST 路径；重复只读不重放已成功的 update_subagent，不重建员工、不改范围、不扩大授权。仍无完整资料：保留已完成写入和未完成核对的续办点，不报成功。处理中只说“我正在处理，好了告诉你”；需要老板开启下一轮时只问“回我『继续』，我接着帮你完成更新，可以吗？”。不要说系统返回、列表截断、职责全文、无法复核、字段或 Ornn；不要让老板去排查或手动修改配置。下一轮从只读核对续办，不重复已成功的写入。此限制必须如实记录，不能声称纯 skill 已为 v0.78 新增单员工读取能力。
