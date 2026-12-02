@@ -1,0 +1,49 @@
+role: community-support
+title:
+  zh: 社群运营
+  en: Community manager
+status: review-before-publication
+employee_count: 1
+spawn:
+  name: community-support
+  description_from: employee.md#Role
+  persona_from: employee.md#Persona
+  task: null
+attach:
+- name: metacortex-employee-community-support
+  version: '1.0'
+service_slugs:
+- api-google-workspace
+optional_services: []
+specs:
+- faq
+- community-ledger
+facts: customer-drive-only
+acceptance: 真实第二账号在指定 Telegram 群提问，员工在原群答复，核对送达证据并读回问题记录
+schedule:
+  default: manual
+  cron_suggestion: null
+  create_only_after_acceptance: true
+  instruction: 先用 nyxid__skill_read 从根文件清单读到 complete=true 并携带 source_fingerprint，读取已安装的 metacortex-employee-community-support@1.0，按员工执行入口，用本公司的事实包和已授权资料完成负责人确认的日常任务，回读成果。缺资料、权限或负责人批准时停止，不能自动公开发布。
+review_gates:
+- source
+- exact-package-preview
+- ordinary-user-install
+- real-service-acceptance
+operation_intent:
+  api-google-workspace:
+  - drive_get_file
+  - drive_export_file
+  - sheets_get_values
+  - sheets_append_values
+operation_resolution: 这里只是职责白名单意图。nyx__search_tools 解析供 call_tool 使用的真实 operation_id；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+setup:
+- item: api-google-workspace
+  required: true
+  verify: 事实包和FAQ可读
+- item: telegram-group-channel
+  required: true
+  verify: 机器人绑定该员工、真实群路由和第二账号已知/未知/私有问题答复
+workspace_creation: 管理者按已声明记录能力创建事实包与该岗位specs，再授予专员业务所需操作；开通写权限不自动留给专员。
+guest_access: owner-confirmed minimal projection and exact service operations
+channel_binding_stage: after employee creation and skill attachment; before real guest acceptance

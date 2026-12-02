@@ -1407,6 +1407,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-community-support",
+      "source": "./metacortex-employee-community-support",
+      "description": "建立一位在 Telegram 群里根据公司资料答疑的社群员工，验证真实回复和待办记录。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
       "description": "确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。",
