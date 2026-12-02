@@ -1439,8 +1439,8 @@
     {
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
-      "description": "确认要雇的员工、工作范围与一份可核验的首份成果；用于员工开通或组合模板开始时。",
-      "version": "1.0",
+      "description": "复用模板与已有信息明确岗位目标，仅追问必要缺项；选择模板即授权建立该员工。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1449,8 +1449,8 @@
     {
       "name": "metacortex-employee-routine-workflow",
       "source": "./metacortex-employee-routine-workflow",
-      "description": "把已验收的员工工作安排成日常任务；用于首份成果通过且负责人确认时间后。",
-      "version": "1.0",
+      "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"

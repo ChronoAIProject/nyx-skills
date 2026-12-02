@@ -1,6 +1,6 @@
 # metacortex-employee-routine-workflow
 
-> 把已验收的员工工作安排成日常任务；用于首份成果通过且负责人确认时间后。
+> 自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-02T06:00:07.417Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-02T06:48:39.559Z`
 
 ## Install
 
