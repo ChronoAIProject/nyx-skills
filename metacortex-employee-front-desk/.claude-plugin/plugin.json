@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-employee-front-desk",
+  "version": "1.0",
+  "description": "建立一位可在 Telegram 接待来宾的前台，验证预约登记、负责人确认和取消。"
+}
