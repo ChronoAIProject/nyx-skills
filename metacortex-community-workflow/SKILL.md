@@ -1,16 +1,16 @@
 ---
 name: metacortex-community-workflow
 description: 规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。
-version: '1.2'
+version: '1.3'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.2
-  - metacortex-telegram-community-channel@1.2
-  - metacortex-public-copy-review-workflow@1.2
+  - metacortex-google-workspace-records@1.3
+  - metacortex-telegram-community-channel@1.3
+  - metacortex-public-copy-review-workflow@1.3
 ---
 
 ## Overview
@@ -62,3 +62,6 @@ English examples:
 - Exception: "Sorry, I can't give you an accurate answer on that yet, and I'd rather not guess. I've noted it and someone will follow up with you. Meanwhile, the class schedule is in the pinned post."
 
 第5步真实来宾验收：不同Telegram账号在目标群触发已知问题答复与问答记录append、未知问题待办append、补充/纠正本次记录update、私有资料拒绝；NyxBot回读问答表与待办表，对照编号、状态、内容、原群回复与真实来宾工具activities。店主或内部员工测试不替代，无证据不标通过。
+
+
+社群记录以工作键和事件ID去重：收到问题先查FAQ有效范围，已知直接答，未知写待办；问答/待办追加接收、补充、纠正、解决事件，按实际行序折叠最终状态，同事件只生效一次；相同问题重试返回原编号。来宾不能宣布解决或改变FAQ可信状态；只可信老板/已获规则内结果能关单。并发同键首条为主，后条附注不重复计数；超时先读，部分失败保留未完成事件供续办，不把写失败当已解决。
