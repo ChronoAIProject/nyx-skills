@@ -37,3 +37,5 @@ image-request 在生成前绑定 job_id、work_id、revision、draft_event 和 j
 ## 彩排分支
 
 明确run_mode=rehearsal时优先references/rehearsal.md：不调用沙箱/图片/媒体上传，核对固定占位图hash后写标记回执；不伪造media_id、OCR通过或有效期。彩排通过不能解除正式阻塞。
+
+1.9 输入绑定：job_digest 仅是兼容传输字段，填写手已存的 content_fingerprint 加本次 image_event_id 引用，不是 SHA；text_sha/sources_sha 不再必填，也不让模型计算。工作室把真实回执与完整 input_snapshot 写表，后续岗位只复制比对。图片字节和已审脚本的 SHA 由程序计算。

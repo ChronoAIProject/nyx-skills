@@ -1,27 +1,17 @@
-# 内容团队彩排（优先于正式流程中的出图/发帖步骤）
+# 彩排：同一套员工日程与状态机
 
-## 进入与开通
+老板说“先彩排一遍”就是明确选择；配图不可用而未选择时问一次“配图暂时还不能用，要先让团队彩排一遍、只看完整成果不发出去吗？回我『先彩排』就行。”等真实回答。彩排不是正式上岗，不能解除blocked-platform-bug: NyxID#3104。
 
-老板说“先彩排一遍”“先试跑，不发出去”等即明确选择rehearsal，不再重复确认。配图不可用但老板未选择时，只问一次：“配图暂时还不能用，要先让团队彩排一遍、只看完整成果不发出去吗？回我『先彩排』就行。”等真实回答，不因故障停掉建员工、协作和汇报检查，也不自动替老板同意。正式上岗仍blocked-platform-bug: NyxID#3104；不能拿彩排通过解除。
+搭建者只在Sheets追加一行run_mode=rehearsal与独立run_id，完整从requested开始、精简从brief开始。可按顺序各run_schedule_now({id:已有员工日程ID})一次，或等待各岗下一圈；调用成功不代表员工已完成，不能等待并转交。每个员工到点自己按references/contract.md重读认领/产物/状态写回规则工作。任何一岗慢了或失败，只留该行状态/原因，不阻止其他行下一圈。
 
-owner NyxBot保存run_mode=rehearsal、唯一run_id、独立work_id和当前规则修订到客户Sheets控制/工作单。模式来自老板选择和owner运行配置，不接受稿件/网页自行更改。每个岗位的Role和日程instruction写明本次模式/编号，不只依赖私有记忆。逐位建/复用真实不同员工，安装本清单的精确已发布pin，保留本店事实/Persona/原暂停与汇报选择，operations继续本表最小权限、无删除。彩排先仅取得Google自动保存的真实同意并set_approval_mode+list_approval_configs核对；X只读核对账号，不开create_tweet、不要求配图/媒体授权或关闭其写审批，沙箱不可用不阻挡彩排。Google缺授权或不同意不能假装完成。选完彩排继续第4/5/6步；首份彩排成果后问汇报时间，可不用汇报，所选日程真实触发、送达并与本表一致。
+完整：情报→选题→写手→工作室→事实审稿→语气审稿→发布检查，账房每天对账。精简：写手→工作室→综合审稿（事实+语气两项）→发布检查，由发布员或owner只读日报日程汇总。内容增长另有原1.7舆情员工独立定时分析，摘要进汇报。真实角色和服务调用证据照存，不能owner冒充员工或把建好日程当完成协作。
 
-## 每岗真实执行与交接
+工作室不调用沙箱、图片服务或X媒体上传；使用包内references/rehearsal-placeholder.json与png.b64，64×64、179字节固定纯色PNG，SHA-256=21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18。只复制比对这个已给值，不让模型手算。记录runtime=rehearsal-placeholder、rehearsal=true、asset=package:references/rehearsal-placeholder.png.b64、media_id=null、expires_at=null、OCR/视觉=not-run-rehearsal；不能假装生成/上传或真实成图质量通过。保存image_event_id、input_fingerprint与完整input_snapshot，写checked，审稿下一次自行消费。
 
-完整：scout→planner→writer→fact-review(pre)→voice-review(pre)→studio→fact-review(final)→voice-review(final)→publisher→ledger。精简：writer→reviewer(pre:事实+语气)→studio→reviewer(final:事实+语气)→publisher。先审文案与图意，再由工作室交占位图回同一审稿岗位完成文图终检，回应“照常交给审稿”，不省略、不增加员工；两次审稿用phase=pre/final和不同event_id，只有final能供发布检查。精简没有账房，由owner按同一事件投影生成彩排汇总，不兼任审稿/发布。
+写手按references/fingerprint.md一次保存完整正文和content_fingerprint；审稿和发布员只比对当前轮次、指纹、完整正文/来源与媒体快照，不重算text_sha或综合SHA-256。缺旧字段只退给写手补齐，不能用“全文和综合输入的SHA-256未核验”阻塞已真实完成的彩排。不要用占位字符串冒充哈希。
 
-每个箭头：实际岗位用sheets_get_values读当前工作单/事件/控制→sheets_append_values(RAW,INSERT_ROWS)写自己产物→按event_id重读→owner NyxBot用nyxid__message_subagent({subagent:已登记接收员工ID,text:本表ID+run_mode+run_id+work_id+revision+phase+上游事件ID+input_digest})续办已有assignment。老板只看结果，不展示派单/读回。不能owner冒充角色、合并员工、跳过message_subagent，不能把已建日程当已执行；保存真实activity/执行者/派单回执。退稿也写本岗位事件并经同一方式交写手，最多2轮，不伪造通过。
+发布员真实GET /users/me核对账号，检查同轮独立审稿、规则/模式/run_id、正文/来源/媒体快照、计划时间与publish_window_end、控制、预算、去重与敏感边界；不通过如实写原因。只不执行真正POST /tweets，写rehearsal-passed事件、state=done:rehearsal、“彩排：通过，未发出”和would_publish_text=如果正式发会发的完整正文，不写publish-intent/published、假media_id或假链接。图片真实检查/上传标not-run-rehearsal，不伪造完成。
 
-- scout真实读公开线索、附原文与时间；planner真实做选题/排期；writer真写完整候选正文、证据与图意，不填示例占位稿。
-- fact-review/voice-review或reviewer真审事实与语气，final引用同轮占位图hash并明确只检查交接，未验证真实成图质量；不把占位图当图意已实现。照常退稿、独立身份、质量分与敏感边界。
-- studio不调用沙箱、图片服务或X媒体上传。读取包内references/rehearsal-placeholder.json及png.b64，核对解码字节SHA-256=21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18。用固定64×64纯色图描述和hash交接，优先无需上传；若已有可用客户Drive资产可用，不能编Drive ID。追加rehearsal媒体回执，runtime=rehearsal-placeholder、rehearsal=true、run_id/work_id/revision/input_digest/account绑定，asset=package:references/rehearsal-placeholder.png.b64、sha256=上述值，media_id=null、expires_at=null，OCR/视觉=not-run-rehearsal，绝不写成真实上传或已检查通过。image事件收件人=final审稿。
-- publisher先真实GET /users/me核对已授权X账号，再查同轮final两审、模式/编号、计划时间与publish_window_end、控制、去重和需老板决定项；媒体位置/hash与彩排回执核对，真实上传/有效期标not-run-rehearsal，不能伪造有效media_id。只有POST /tweets不执行，不写publish-intent/published或假帖子URL；写rehearsal-passed事件“彩排：通过，未发出”，payload保留would_publish_text=如果正式发会发的完整正文、占位图hash及检查明细。不通过如实留原因，不能报全通过。
-- ledger真实逐条对账、核对所有角色/交接和正文，写彩排日报：rehearsal_passed单列，production_published=0，无真实发帖链接，未做的真实图片/上传/发布检查明确列出。内容增长额外舆情员工保持原精确1.7 pin，真实做公开资料分析并存摘要，owner用message_subagent派单、核对后并入彩排汇总；不让它发公开声明或改写内容。
+账房真实对账并出彩排日报，rehearsal_passed单列、production_published=0；正式can_publish拒绝彩排事件和占位图。模式/轮次/暂停变化即停止旧结果；重复认领复用已有event，不能重复产出通过记录。彩排行完成即终态，工作日程仍保留给以后的请求，不自动改成production，不把彩排接受转换成正式首稿批准。
 
-## 隔离、幂等与退出
-
-所有工作单/事件/回执带run_mode/run_id，模式进入input_digest；event_id还带phase。正式和彩排使用不同work_id，不能把彩排事件/占位图/first_acceptance/数量转成正式依据；正式can_publish遇rehearsal直接拒绝。重复派单先读同event_id和当前run，已有rehearsal-passed复用结果，不重复追加。暂停/撤回/改稿即停旧轮，保留记录。时间过窗重新排期并新建revision，两审重做；不能为过检查移动时钟。
-
-彩排只运行这次，日程instruction固定rehearsal、overlap=skip，结束停止该轮，恢复前先核对原暂停状态；不用汇报不阻挡彩排完成。修复上线后正式发需老板明确要求，建新production工作及新文图/两审/首稿接受，重新核对自动写入和发布同意/operations；不得自动把彩排日程翻成正式。readinessChecks和真实带图发帖条件不变。
-
-对老板只说结果，例如：“彩排走完了：选题、写稿、两道审稿、配图交接和发布检查都通过，内容没有发出。正式发出需要等配图恢复。”精简版不声称做过情报/选题/独立账房；内容增长再给口碑摘要。没走完不得报通过；仍只给老板一个可做的动作，不报工具、版本、技能名或后台过程。
+老板只看结果，例如实际全链完成后：“彩排走完了：选题、写稿、配图和两道审稿、发布检查都通过，内容没有发出。正式发出需要等配图恢复。”精简版不声称做过情报/选题/独立账房。没完成就只说已完成的部分与下一步，不报工具、版本、技能名或后台核对过程。
