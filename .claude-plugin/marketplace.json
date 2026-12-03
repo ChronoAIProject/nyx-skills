@@ -1552,7 +1552,7 @@
       "name": "metacortex-team-content-growth",
       "source": "./metacortex-team-content-growth",
       "description": "按既定规则自动建立内容增长所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.6",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "combination"
