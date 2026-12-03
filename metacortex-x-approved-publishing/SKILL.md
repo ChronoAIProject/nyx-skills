@@ -1,7 +1,7 @@
 ---
 name: metacortex-x-approved-publishing
 description: 经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。
-version: '1.6'
+version: '1.7'
 metadata:
   category: tool-based
   tool-list:
