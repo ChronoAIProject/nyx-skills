@@ -1482,7 +1482,7 @@
       "name": "metacortex-content-studio-workflow",
       "source": "./metacortex-content-studio-workflow",
       "description": "只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1492,7 +1492,7 @@
       "name": "metacortex-content-team-setup",
       "source": "./metacortex-content-team-setup",
       "description": "为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1502,7 +1502,7 @@
       "name": "metacortex-content-voice-review-workflow",
       "source": "./metacortex-content-voice-review-workflow",
       "description": "只审读者价值、品牌语气和原创表达，按文图同轮记录交给下一位。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1512,7 +1512,7 @@
       "name": "metacortex-content-writer-workflow",
       "source": "./metacortex-content-writer-workflow",
       "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1754,7 +1754,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
