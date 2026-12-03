@@ -36,12 +36,17 @@ def readiness(evidence):
 
 
 def execute_request(script, approved_script_sha, job, dependencies=(), timeout_secs=120):
-    """Build the exact catalog POST /execute body, with business input only."""
+    """Build catalog POST /execute; job_digest is an opaque stable reference.
+
+    Legacy optional *_sha business fields never require model-computed hashes.
+    Only approved script and actual image bytes use programmatic SHA-256.
+    """
     if not script or hashlib.sha256(script.encode()).hexdigest()!=approved_script_sha:
         raise ValueError('reviewed script hash mismatch')
     allowed={'job_id','work_id','revision','job_digest','mode','prompt','model','size',
              'asset','approved_sha','account','planned_at','budget_allowed','draft_event',
-             'text_sha','sources_sha','policy_revision','prompt_sha'}
+             'text_sha','sources_sha','policy_revision','prompt_sha',
+             'content_fingerprint','input_fingerprint','source_snapshot','text_snapshot','image_brief','run_id','run_mode'}
     if not isinstance(job,dict) or set(job)-allowed:
         raise ValueError('business inputs only; credentials come from the verified runtime')
     if any(not job.get(k) for k in ('job_id','work_id','revision','job_digest')):

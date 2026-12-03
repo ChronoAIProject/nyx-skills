@@ -95,25 +95,5 @@
     ],
     "waitForCompletion": false
   },
-  "schemaSource": "NyxID 898fdf24 backend/src/services/assistant_team_tools.rs schedule_schema",
-  "reconcileBefore": [
-    "onboarding-complete",
-    "upgrade-complete",
-    "urgent-row",
-    "rehearsal-row"
-  ],
-  "missingSchedule": "create-and-verify",
-  "runtimeFallback": "forbidden",
-  "forbiddenRuntimeTools": [
-    "nyxid__message_subagent",
-    "nyxid__wait_for_subagents"
-  ],
-  "completionEvidence": [
-    "complete-member-map",
-    "complete-schedule-inventory",
-    "actual-delivery-agent-id",
-    "unique-work-schedule",
-    "schedule-config-and-pause",
-    "control-map-readback"
-  ]
+  "schemaSource": "NyxID 898fdf24 backend/src/services/assistant_team_tools.rs schedule_schema"
 }

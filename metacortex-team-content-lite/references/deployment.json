@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 4,
-  "version": "1.10",
+  "version": "1.9",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.10",
+      "version": "1.9",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "1a372188c6ea09512a6994ee785e17cf938e6a32e45b6a65149ca04045272f50",
+      "sha256": "b9bf5a5fc133853376c272ab4f270e2886b2f320f9dd3a3baf2504c2836a290b",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -31,9 +31,9 @@
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.10",
+      "version": "1.9",
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "6acea3a5d60760d03928431f0908cf2ee594ea8e4314dc65edc7e302beaf5710",
+      "sha256": "8fa5fd653fbc08682a23a460533e4f621f0abce84f30960cb31879def509b5e5",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -50,9 +50,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.10",
+      "version": "1.9",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "1f6a6d147a712e2b9276bfbf6f299be06c526ed6474b822538ffbde147c2fed2",
+      "sha256": "1dcbea19e682c04256363d20f359f9487d196e3db4a9f5f369227bed4484c7fc",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -70,9 +70,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.10",
+      "version": "1.9",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "47d4e0e8ad91befd26b4d09bf795e5591e2bab3a2b68390260da8a4560681d6d",
+      "sha256": "e528ccd84038a1eb93379b25a33a35babaca67492e86b522805d3d49e7e3b0c7",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -130,18 +130,5 @@
   "coordination": "independent-scheduled-state-workers",
   "schedulePlan": "schedule-plan.json",
   "stateMachine": "state-machine.json",
-  "runtimeOwnerRequired": false,
-  "scheduleReconciliation": {
-    "requiredAt": [
-      "onboarding",
-      "upgrade",
-      "urgent",
-      "rehearsal"
-    ],
-    "beforeCompletion": true,
-    "beforeRequest": true,
-    "missing": "create-and-verify",
-    "fallback": "none",
-    "reference": "schedule-reconcile.md"
-  }
+  "runtimeOwnerRequired": false
 }
