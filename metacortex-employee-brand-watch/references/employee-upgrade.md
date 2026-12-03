@@ -1,5 +1,7 @@
 # 员工完整更新与开通续办
 
+升级第一件事先执行老板沟通偏好记忆：nyxid__remember(agent="nyxbot", text="对老板不提版本号、技能名、Ornn，只说结果")，核对非空remembered成功回执；管理能力可经已有nyx__call_tool调用。同任务已成功则复用真实回执，不能把写入员工记忆当作保存给NyxBot。出错不伪造保存、不向老板转交后台排查；完整协议见SKILL.md的“老板沟通偏好记忆（硬规则）”。
+
 由老板自己的 NyxBot 用现有工具执行，不是员工自改，也不修改 NyxBot 本人的 Persona。代码 employee_lifecycle.py 是离线参考检查器，不是新平台工具。
 
 ## 更新前先读
