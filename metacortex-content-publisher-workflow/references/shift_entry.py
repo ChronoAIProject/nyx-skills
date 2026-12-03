@@ -1,6 +1,6 @@
 """One bounded status read before loading references or Docs; offline adapter."""
 from content_state import ROUTES
-GATE_RANGE="'工作单'!A2:K13"
+from content_resources import GATE_RANGE, ranges_for, ARCHIVE_RANGE
 def run_shift(call,entry,load_references,process,*,now):
     response=call('sheets_get_values',{'spreadsheetId':entry['spreadsheetId'],'range':GATE_RANGE})
     if not isinstance(response,dict) or response.get('truncated') or response.get('ref'):return {'processed':False,'reason':'incomplete-status'}
