@@ -2,7 +2,7 @@ role: front-desk
 title:
   zh: 前台接待
   en: Receptionist
-status: draft-1.7-not-published
+status: source-1.9
 employee_count: 1
 spawn:
   name: front-desk
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-front-desk
-  version: '1.7'
+  version: '1.9'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -39,8 +39,8 @@ operation_intent:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id
-  和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得
+  service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
@@ -248,3 +248,18 @@ owner_communication_memory:
   combination_reuse_success_receipt: true
 owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
 guest_timezone: local-no-suffix; explicit cross timezone or ambiguity
+channel_progress_reply:
+  stage: after-bind-before-guest-trial
+  field: channel_checking_notice
+  required: true
+  write: first-party-human-profile-only
+  native_write_tool: null
+  profile_path: /assistant?agent=<urlencoded-actual-agent-id>&details=overview
+  settings_link_profile_is_employee: false
+  owner_question: 能打开这位员工资料的 Profile，把『Channel progress reply』打开并保存吗？客人等回复时会先收到一条提示，开好回我『开好了』就行。
+  read_tool: nyxid__list_subagents
+  match: exact-id-complete-profile
+  read_only_rest: /api/v1/assistant/nyxagent/agents/{id}
+  max_read_retries: 2
+  owner_reply_is_evidence: false
+  preserve_existing_true: true
