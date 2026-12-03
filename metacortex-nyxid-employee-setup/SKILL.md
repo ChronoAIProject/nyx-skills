@@ -1,7 +1,7 @@
 ---
 name: metacortex-nyxid-employee-setup
 description: 通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。
-version: '1.6'
+version: '1.7'
 metadata:
   category: tool-based
   tool-list:
@@ -41,12 +41,12 @@ metadata:
 
 ## Approach
 
-1. **复用并验证连接** 自动验证已有账号；缺连接时给出现有授权入口，并问“点完授权后回我『好了』可以吗？”；只有平台要求的本人操作才等待。
+1. **复用并验证连接** 自动验证已有账号；缺连接时给出现有授权入口，并问“点完授权后回我『好了』可以吗？”；只有平台要求的本人操作才等待。开通或更新先记住你的沟通偏好，确认保存后继续。
    Asks you
 2. **建好选中的员工** 检查是否已建，自动创建这一位、安装精确版本并授予岗位所需操作，保存后核对。
 3. **安排工作与所选汇报** 自动安排既定工作；老板选择汇报后建日程并真实试跑，核对送达、业务记录和下次时间；不用汇报也可正常工作。
 
-4. **更新已有员工** 对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。 保留本店资料和已有安排，换新完整介绍与说话方式；两项完整内容都核对一致才报完成，遇到问题先自动处理，不向你解释核对过程。
+4. **更新已有员工** 开始先记住并确认你的沟通偏好。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。 保留本店资料和已有安排，换新完整介绍与说话方式；两项完整内容都核对一致才报完成，遇到问题先自动处理，不向你解释核对过程。
 
 ## Needs and produces
 
@@ -55,10 +55,14 @@ Produces: 核验过的一位员工、服务与技能配置、日常工作安排�
 
 ## Details
 
+老板沟通偏好记忆（硬规则）：开通开始和每次升级开始，在业务配置写入之前，owner NyxBot调用现有nyxid__remember({agent:"nyxbot",text:"对老板不提版本号、技能名、Ornn，只说结果"})；用自身身份，不给员工或来宾存这条偏好。通过管理能力已有nyx__call_tool调用时，tool_name="nyxid__remember"，arguments_json是上述对象的JSON字符串，不新增绑定工具。只有无isError/error且remembered为非空记忆ID才算成功；将请求的agent、原文和remembered回执留内部续办记录，核对确实保存给NyxBot。已有同文记忆且有真实ID时用replace_id更新该条，组合本次已有成功回执只复用一次，不重复占用50条配额。失败按details.reason有限处理，响应不明先查当前注入的记忆，不能凭一句『已记下』、后来保存成功或虚构list_memory判成功，不擅删其他记忆；不能确认保存时保持此项未完成，只给老板结果或一个能做的下一步，不泄露记忆故障。行为层交给既有开通管理能力执行，不自行扩充工具或服务。对老板始终只说业务结果；升级成功只说『已更新到最新版』，不复述技术pin、版本或技能显示名。
+
+老板不排查后台（硬规则）：所有员工和组合的开通、升级与日常故障均由NyxBot内部读现有状态、有限重试和续办。绝不让老板去Conversation Routes、View messages、控制台或后台页面查失败详情，也不把工具报错原文交给老板。需要本人操作时只给一件他能做的事并用问句引导，例如『能在群信息里确认管家已设为管理员吗？完成回我“好了”就行。』；无可做动作只说『我正在处理，好了告诉你』。已有授权点击或建机器人入口照用；这不把故障排查转给老板。
+
 由用户个人 NyxBot 执行管理动作，不建组织、不借维护者身份。选择模板即授权创建该岗位、建业务表、接已有连接与安装，不先问“是否建员工”；只缺信息才问。一次最多 spawn_subagent 一位；组合依次做，复用已回答信息。先 skill_read(path=/) 带 source_fingerprint 读完当前根与依赖直到 complete=true，source_changed 则重读。
 连接用 connect_service 返回当前托管链接，wait_for_connection 后以只读操作核对账号；已连接直接验证。凭据只填托管页，机器人创建/OAuth点击由本人做。不变更账号安全或放宽 NyxID 访问模式；平台强制确认卡必须如实转给老板，不能假装已完成或绕过。已有配置足够时自动执行，不添加业务审批。
 创建前 list_subagents 核对本次公司/岗位实例，按私有续办记录确认资源，不只看同名；响应丢失先查，名额不足报告，不停别人的员工。spawn_subagent 不传 task；description≤2048、persona≤2000。对客Role包含本公司实际表格ID、具体tool_name、固定参数、分页列映射和完整办理流程；不用私有记忆或skill承载来宾必需信息。替换占位后计description≤2048、persona≤2000，超限压缩不截断；公司事实原件仍在客户Drive。
-preview_agent_skill 精确名称/GUID和1.6，取得skill_id、sha256、完整dependencies并核对公开闭包≤16。仅在精确1.6及其依赖已发布并核验后安装，不能用旧版本冒充。get_agent_skills取revision，set_agent_skills(selection={expected_revision,skills=合并后的完整清单})保留其他pin，根≤16；冲突先回读。不传不存在的preload字段。安装到专员的是岗位根skill，专员只执行根的“员工执行入口”，不再建自己。
+preview_agent_skill 精确名称/GUID和1.7，取得skill_id、sha256、完整dependencies并核对公开闭包≤16。仅在精确1.7及其依赖已发布并核验后安装，不能用旧版本冒充。get_agent_skills取revision，set_agent_skills(selection={expected_revision,skills=合并后的完整清单})保留其他pin，根≤16；冲突先回读。不传不存在的preload字段。安装到专员的是岗位根skill，专员只执行根的“员工执行入口”，不再建自己。
 grant_subagent按岗位给服务，get_agent_operations不按effect_class过滤且完整分页，set_agent_operations用service_id、endpoint_id、revision保存最小范围；调用的tool_name与权限endpoint_id不可混用。Google直接写入所需schema在开通时解析并填入Role，不能只测内部读取。前台/社群的来宾级别由现有渠道能力执行set_guest_access，不新增tool-list或独立guest selection；写审批按references/guest-write-approval-v078.md先问老板一次、等真实同意后设置并读回；普通operations继续精确固定本表端点和ID，不加入删除。
 前台先通过创建前写入同意关卡，才建员工并装skill，再给实际员工的机器人托管链接并绑定。来宾所需表格ID、完整工具名、RAW/INSERT_ROWS、分页列映射、预约/问答/待办全流程必须直接在Role；保存后list_subagents回读设定和guest_access，get_agent_operations回读普通精确范围，确认没扩大。来宾不读私有记忆或skill，不新增drive_list_files。对客绝不提文件、ID、工具、版本、来源。
 message_subagent只表示started/busy/pool_full；wait_for_subagents等本次assignment真实结果并核验，不重复派同一笔。首份成果展示给老板验收，普通岗位收到真实可核对结果即可，不另设“同意上岗”审批；新媒体首稿看一眼作为验收，对客岗位通过店主问答后按开放边界续办，不主动扩大渠道范围。
@@ -103,3 +107,9 @@ create_schedule没有paused参数，只在真实成果可用且必要参数齐�
 开放边界（硬规则）：机器人绑定仅是连接，不是开放授权。遵守平台事件：老板主动要求开放，或业务配置与真实来宾试用已有证据支持就绪，才可提议向所有人开放。只有店主问答通过不满足条件；不能把合并问句、选模板、绑定或“好了”解释成开放请求。无明确请求且无来宾就绪证据，保持owner范围，只问“店主这边试好了。还有想调整的答复吗？没有的话，回我『好了』，我接着安排汇报，可以吗？”。老板已明确请求开放时，前台可问“店主这边试好了。接下来用另一个 Telegram 号当客人试一下：回我『开放』，我就让客人也能找到前台，可以吗？”；社群用对应群内提问说法。收到真实“开放”后才按已定渠道范围执行并回读；平台确认卡照办。不能宣称模型ready等于业务ready；已有开放选择续办时直接复用，不重复问。
 
 完整核对与静默恢复（硬规则）：先读取references/employee-upgrade.md；没有完整目标员工字段就不报更新完成。v0.78的read_subagent只读聊天，不读设定；list_subagents没有ID筛选，也不提供大结果分片，禁止捏造get_subagent或给列表传subagent/id，禁止凭空调用read_tool_result。已有且已授权的单员工读取路径才可按原ID取完整资料；否则仅完整列表中按原ID唯一匹配的整条记录可用。内部最多重试两次只读，不为读取重复写入。仍无法核对时保持未完成，只问“回我『继续』，我接着帮你完成更新，可以吗？”。不说Ornn、系统返回、列表截断、字段、无法复核职责全文，不让老板排查技术问题。
+
+
+Telegram群接入三步（硬规则）：老板私聊一次说清三件本人要做的事，使用实际机器人用户名替换@管家：『能把管家拉进群，在群信息里设成管理员，再由你在群里 @ 它说一句“大家好”吗？三步做完回我“好了”就行。』托管机器人不引导改隐私设置，不让老板发/start@bot，不以/start代替本人@发言；群里不发布这段开通/试答引导。目标群沿用老板明确选择，不扩到其他群或所有私聊。
+老板每次报某步完成就恢复续办点逐项核对，最后说“好了”也必须逐项检查。①nyxid__list_channel_chats(channel_agent_id=实际机器人)找kind=group的目标群，registration_evidence=authenticated_inbound并锁定真实id/channel_agent_id；仅绑定机器人或有线程元数据不算群已登记。②管理员身份独立核对：v0.78此工具、get_channel_bot/list_channel_agents均不返回Telegram群管理员身份；不得杜撰is_admin、把health/owner_seen/收到消息等同于管理员。当前若已有已授权且实际可调用的Telegram成员读取工具，读目标群的本机器人身份确认为administrator；没有就只采用老板对『已设管理员』或上述三步全部完成的明确确认，内部注明source=owner-confirmation，绝不声称已自动读取管理员身份。不索取bot token、不新增服务、不要求后台排障。缺该项只问『能在群信息里确认管家已设为管理员吗？确认后回我“已设管理员”就行。』③再读同群owner_seen=true，false时只引导老板本人在该群@说话，不让其他成员先试，也不靠members=everyone掩盖缺项。老板自报发过话不能代替owner_seen。
+三项就绪且已有明确目标群答疑授权后，nyxid__update_channel_chat(chat_id=真实id,agent=实际员工,members="everyone",reply_mode="mention")，不扩大私聊；再list_channel_chats按同id核对agent_id、owner_seen=true、members=everyone、reply_mode=mention（既定all例外）。更新返回guest_readiness也要核对ready；setting_up则等待重读，not_ready按真实原因内部修复；ready只证明模型路线。随后不同账号在该群@触发真实答复、FAQ/待办写表并读回，才证明业务答疑启用；正常回复不需要allow_posts，不为验证重复post_to_chat。四项检查各留真实来源，缺一不宣称群答疑全部可用，失败内部处理，只给老板一件能做的事；实测通过继续第6步汇报选择。
+群内对话（硬规则）：无论发送者是老板还是会员，无论/start、@或普通消息，群内只面向会员打招呼或回答业务问题，不能说『你可以发一个会员常问的问题，试试我的回复』。对可信老板的试答引导仅限私聊；不要因为识别老板就把群当私聊。约课引用本公司已核验的前台@用户名并说『私聊前台 @实际用户名，它会直接帮你约好』，不说预约以前台确认为准；未有真实入口就记下需求并告知会联系，不猜用户名。当地客人无需时区括注，只有明确跨时区或歧义才说明。
