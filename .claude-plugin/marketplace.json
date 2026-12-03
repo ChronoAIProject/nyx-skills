@@ -634,6 +634,29 @@
       ]
     },
     {
+      "name": "cloud-bill-review-aws",
+      "source": "./cloud-bill-review-aws",
+      "description": "AWS 月度账单环比分析与付款审批说明撰写。当用户上传 AWS Tax Invoice PDF、按项目列出的月度成本 Excel，或问起「AWS账单为什么涨了」「这个月比上月贵在哪」「云成本上升原因」「账单差异分析」「要在付款审批里解释」「给管理层说明账单」「DevOps说的对不对」时，务必使用本技能。也适用于：需要把账单差异写成付款审批事由、回复 DevOps 群聊、提炼管理层一句话结论、核对 DevOps 口径与 AWS 发票口径是否一致、或预估下月账单。只要涉及 AWS 成本的月度比较、归因、对外说明，即使用户只说「看一下这个账单」或只丢了两个文件过来，也应触发。输出全部使用中文。",
+      "version": "0.1",
+      "keywords": [
+        "finance",
+        "aws",
+        "cost-analysis"
+      ]
+    },
+    {
+      "name": "cloud-bill-review-gcp",
+      "source": "./cloud-bill-review-gcp",
+      "description": "GCP 月度账单环比差异分析与付款审批说明撰写 云成本 账单复核 cloud bill review gcp bigquery billing export invoice variance. 当用户给出 GCP 发票、代理商明细表、技术同事的按项目分摊表，或问「GCP 账单为什么涨了」「这个月比上月贵在哪」「GCP 付款事由怎么写」「审批里问网络费为什么涨」「GCP 折扣是多少」「新开服务器花了多少」时使用。只读查 BigQuery 账单导出。产出：差异拆解（税、账期错位、真实用量分项）、给技术同事的确认问题、付款事由、审批评论回复、一句话结论。全部使用中文。",
+      "version": "0.1",
+      "keywords": [
+        "finance",
+        "cloud-cost",
+        "gcp",
+        "cost-analysis"
+      ]
+    },
+    {
       "name": "cma",
       "source": "./cma",
       "description": "Operate ChronoAI Managed Agent (CMA) through its public API or NyxID proxy. Use for creating and using hosted agents, managing user environments and profiles, sharing resources, publishing Triggers, and configuring Telegram Bots and Event Worker Profiles.",
