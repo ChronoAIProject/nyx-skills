@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-handoff-workflow",
-  "version": "1.13",
+  "version": "1.14",
   "description": "按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。"
 }
