@@ -1,16 +1,16 @@
 ---
 name: metacortex-brand-listening-workflow
 description: 自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。
-version: '1.6'
+version: '1.7'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.6
-  - metacortex-tavily-source-search@1.6
-  - metacortex-x-public-listening@1.6
+  - metacortex-google-workspace-records@1.7
+  - metacortex-tavily-source-search@1.7
+  - metacortex-x-public-listening@1.7
 ---
 
 ## Overview
