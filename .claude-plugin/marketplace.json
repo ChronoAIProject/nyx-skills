@@ -1410,6 +1410,26 @@
       ]
     },
     {
+      "name": "metacortex-content-fact-review-workflow",
+      "source": "./metacortex-content-fact-review-workflow",
+      "description": "只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。",
+      "version": "1.8",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
+      "name": "metacortex-content-handoff-workflow",
+      "source": "./metacortex-content-handoff-workflow",
+      "description": "按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。",
+      "version": "1.8",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
       "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
@@ -1504,6 +1524,16 @@
       "source": "./metacortex-nyxid-employee-setup",
       "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。",
       "version": "1.7",
+      "keywords": [
+        "ai-employee",
+        "capability"
+      ]
+    },
+    {
+      "name": "metacortex-nyxid-sandbox-media",
+      "source": "./metacortex-nyxid-sandbox-media",
+      "description": "经 NyxID 托管沙箱生成和检查商户配图、上传 X 媒体并返回真实回执。",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1614,8 +1644,8 @@
     {
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
-      "description": "经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。",
-      "version": "1.7",
+      "description": "经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
