@@ -1,7 +1,7 @@
 ---
 name: metacortex-details-readback-workflow
 description: 自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。
-version: '1.6'
+version: '1.7'
 metadata:
   category: plain
   tag:
