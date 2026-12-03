@@ -1,0 +1,10 @@
+# 开通完成前：只读门禁自检
+
+必须先完成本节，才能建运行班次或报告搭建完成；适用于从零开通、升级、迁移和补建。不能把彩排单只用槽01当作授权只要槽01。
+
+1. owner建齐12个固定槽、日报Doc及归档目录。按resource-table.json生成全部命名范围（43个），用owner的sheets_batch_update_spreadsheet开通时一次addNamedRange；此端点不授员工。已有同名先核对真实GridRange，不新建重复或猜测别名，不覆盖旧商户资料。固定工作单A/B读回必须12行、12个不同Doc ID。逐个docs_get_document(fields=documentId,title,revisionId)确认12个都存在且可读；核对固定日报与归档目录身份和位置。缺一个都不能完成。
+2. 用operations-d.json中本岗位rulesByRole及已解析真实资源，按目录实际endpoint ID构造set_agent_operations.selection；不是只写文字operation_intent。写手必须有12槽Docs读写及Drive改名；发布员必须有12槽Docs读及仅createNamedRange条件写；账房必须有12槽及日报Doc读写、12槽Drive改名/复制、本表状态写/事件归档追加。审稿员没有Doc写权限。全部resourceId和query/body限制保持精确，不用all_operations或通配符修复。
+3. 898fdf24没有“用指定员工身份试调任意服务”的NyxBot工具；get_agent_operations只是读授权，不能冒充执行。采用用户批准的回读模拟路径：nyxid__get_agent_operations({subagent:该员工真实ID,service_id:实际连接ID,limit:20})，按next_cursor翻页到complete=true，收集endpoint_ids/inputs/operations和revision；scope变化重头读，缺页/截断不算完整。将已选endpoint ID映射成操作名；不能把operations目录里的所有可选端点当已授。按content_resources.check_coverage遍历runtime_calls的每个range/documentId/fileId及query/body，确认均被真实保存的规则匹配且规则与生成值一致。原生query形状必须正确。故意把ContentGate改成ContentGate!A2:K13应失败；漏槽12、漏Drive、漏发布占位均失败。
+4. owner只读sheets_get_spreadsheet元数据，核对43个命名范围的名称和GridRange完全相同（事件/媒体/归档是不含endRowIndex的列范围）；再用ContentGate实际GET一次，核对12槽；把真实Doc GET结果、完整operations及命名范围传content_resources.verify_setup，所有岗位passed后内部保存setup-gate结果。owner自己的读取只证明资源存在，employeeAuthorizationMode记operations-readback-simulation，不伪造员工已成功调工具或写入。任何一岗失败，禁止运行日程/短班并不报开通或更新完成，修好后重检；只对老板说结果及一件可做的下一步。不要让老板去后台排查。
+
+本节只读核对不能代替Doc条件写、并发发布占位和归档的实际运行验收。权限不全不删功能、不降成单稿/只读团队，保留blocked交负责人决定。使用resource-table.md及operations-d.json，不手写另一组命名范围或参数。
