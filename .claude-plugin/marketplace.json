@@ -1340,7 +1340,7 @@
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
       "description": "自动办理有空位的预约并发预约码；写后重读人数，超额追加补偿事件，取消改约凭预约码加称呼。",
-      "version": "1.6",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1380,7 +1380,7 @@
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
       "description": "自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。",
-      "version": "1.6",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "workflow"
