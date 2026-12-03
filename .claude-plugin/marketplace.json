@@ -1543,7 +1543,7 @@
       "name": "metacortex-employee-community-support",
       "source": "./metacortex-employee-community-support",
       "description": "建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.7",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1755,7 +1755,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "workflow"
