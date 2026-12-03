@@ -4,6 +4,7 @@ call() accepts already assembled native NyxBot tool responses; no network here.
 Never substitute a message or a wait when a schedule is missing or unreadable.
 """
 from copy import deepcopy
+from content_resources import GATE_RANGE
 
 
 class IncompleteSetup(ValueError):
@@ -136,7 +137,7 @@ def instant(value):
 def shift_plan(specs, request, base_at, *, mode='lite'):
     """Two finite rounds; no specialist create/update permission is invented."""
     base = instant(base_at)
-    if request.get('state_range')!="'工作单'!A2:K13" or request.get('slot') not in range(1,13) or not request.get('doc_id'):
+    if request.get('state_range')!=GATE_RANGE or request.get('slot') not in range(1,13) or not request.get('doc_id'):
         raise IncompleteSetup('verified fixed slot required')
     order = SHIFT_ROLES.get(mode)
     if order is None:
@@ -206,13 +207,13 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
         if free.get('slot') not in range(1,13) or not free.get('doc_id') or free.get('state')!='free':
             raise IncompleteSetup('no verified free slot; do not create a file or work row')
         saved = dict(request,slot=free['slot'],doc_id=free['doc_id'],dispatch_mode='at-shifts',shift_batch_id=request['run_id']+'/shifts',
-                     shift_start_at=base_at,shift_status='planning',shift_plan_json=[],shift_ids_json={},state_range="'工作单'!A2:K13")
+                     shift_start_at=base_at,shift_status='planning',shift_plan_json=[],shift_ids_json={},state_range=GATE_RANGE)
         invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':saved,'valueInputOption':'RAW'})
     actual = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not actual.get('found') or actual['row'] != saved:
         raise IncompleteSetup('request not verified')
     state_range=actual.get('state_range')
-    if state_range!="'工作单'!A2:K13" or (saved.get('state_range') and state_range!=saved['state_range']):
+    if state_range!=GATE_RANGE or (saved.get('state_range') and state_range!=saved['state_range']):
         raise IncompleteSetup('verify actual appended range before shift creation')
     saved['state_range']=state_range
     plan = shift_plan(specs, saved, base_at, mode=mode)

@@ -1,0 +1,180 @@
+role: content-planner
+title:
+  zh: 选题员
+  en: Content planner
+status: source-1.13
+employee_count: 1
+spawn:
+  name: content-planner
+  description_from: employee.md#Role
+  persona_from: employee.md#Persona
+  task: null
+attach:
+- name: metacortex-employee-content-planner
+  version: '1.13'
+service_slugs:
+- api-google-workspace
+facts: customer-drive-only
+work_orders: work-orders.json
+guest_access: 'off'
+scope: 只把线索变成可写的选题
+actor_key: planner
+allowed_stages:
+- brief
+handoff:
+  to: 写手
+  artifact: 读者、问题、价值、角度、来源引用和排期
+  record: 工作单状态
+  required:
+  - slot
+  - doc_id
+  - work_id
+  - revision
+  - state
+  - state_version
+  - claim_token
+  - draft_ref
+  - input_binding
+  - last_event_id
+  mechanism: sheets-state-only
+operation_intent:
+  api-google-workspace:
+  - sheets_get_values
+  - sheets_update_values
+  - sheets_append_values
+  - docs_get_document
+write_approval:
+  stage: before-create
+  consent: owner-chat
+  set_tool: nyxid__set_approval_mode
+  read_tool: nyxid__list_approval_configs
+  approval_required: false
+  blocks_until_readback: true
+  preserve_existing_rules: true
+  scope: exact-role-operations
+schedule:
+  creator: owner-nyxbot
+  agent: <actual-planner-id>
+  thread_policy: dedicated
+  overlap: skip
+  deliver_to:
+    type: thread
+  execution: specialist-direct-service-calls
+  ask_only_for_missing_parameters: true
+  same_schedule_probe: false
+  approval_probe: asynchronous-actual-scheduled-write
+  create_after: setup-configured
+  independent_of_reporting: true
+  setup_waits_for_worker: false
+  claim_mode: reread-token-lease
+  one_work_schedule: true
+  plan: schedule-plan.json
+  reconcile_on:
+  - onboarding
+  - upgrade
+  - urgent
+  - rehearsal
+  missing: create-and-readback
+  owner_relay_fallback: false
+  one_shot_reference: one-shot-shifts.md
+  entry: minimal-state-before-references
+  default_frequency: owner-chosen-three-rounds
+  idle_event: false
+  frequency_question: 团队先每天9点、13点、17点各工作一轮，每天大约消耗的额度区间：按实测更新。你想先用每天三轮，还是换个频率？回我『每天三轮』或你想要的时间就行。
+reporting:
+  question: 你想什么时候、多久收到一次汇报？
+  suggestion: 每天打烊后一次
+  selection: ask-once-reuse-answer
+  allow_none: true
+  wait_for_owner_choice: true
+  executor: ledger-if-full-otherwise-publisher-or-owner-readonly
+  agent: owner-selected-report-executor
+  destination: owner-selected-authorized
+  combination_member: defer-to-combination-final-step
+  acceptance:
+  - actual-trigger
+  - actual-delivery
+  - reconcile-work-orders
+  - restore-frequency
+  setup_question: before-first-result
+  acceptance_mode: asynchronous-evidence-no-onboarding-wait
+autonomy:
+  default: auto-with-chosen-reporting
+  owner_gates:
+  - money
+  - irreversible-delete
+  - outside-rules-commitment
+  - sensitive-public-statement
+  - platform-personal-action
+  ask_only_for_missing_information: true
+  owner_controls:
+  - withdraw
+  - pause
+  - ask-each
+upgrade:
+  mode: rerender-complete-template
+  fields:
+  - description
+  - persona
+  preserve_company_facts: true
+  readback_policy: exact-id-complete-profile-only
+  max_read_retries: 2
+  partial_readback_is_success: false
+  preserve_identity_and_safety: true
+  owner_success: 已更新到最新版
+  schedule_reconciliation:
+    required: true
+    missing: create-own-schedule
+    verify: complete-readback-before-success
+    fallback: none
+    reference: schedule-reconcile.md
+owner_communication_memory:
+  at:
+  - onboarding-start
+  - upgrade-start
+  agent: nyxbot
+  tool: nyxid__remember
+  text: 对老板不提版本号、技能名、Ornn，只说结果
+  success_field: remembered
+  require_nonempty_id: true
+  expose_diagnostics: false
+continuation:
+  record: existing-owner-onboarding-task
+  resume_on:
+  - owner-message
+  - async-result
+  reporting_after:
+  - schedule-configured
+  repeat_existing_choice: false
+first_role: scheduled-state-worker
+outward: results-and-next-action
+rehearsal:
+  supported: true
+  runtime_field: 运行模式与编号
+  mode_source: verified-owner-choice
+  no_sandbox: true
+  no_x_writes: true
+  handoff: sheets-state-only
+  production_ready: false
+  trigger: two-rounds-at-shifts
+  schedule_preflight: repair-and-verify-before-work-row
+  owner_waits: false
+  notification_polling: false
+  spacing_minutes: 10
+storage:
+  scheme: D
+  slots: 12
+  root: 03 市场与品牌/社媒运营/
+  references: storage-d.md
+  operations: operations-d.json
+  gate: ContentGate
+  runtime_create: false
+  resource_table: resource-table.json
+setup_gate:
+  required: true
+  stage: before-work-start
+  mode: operations-readback-simulation
+  reference: setup-gate.md
+  all_slots: 12
+  exact_ranges: true
+  complete_operations: true

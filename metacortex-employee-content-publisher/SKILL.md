@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-publisher
 description: 建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。
-version: '1.12'
+version: '1.13'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.12
-  - metacortex-content-publisher-workflow@1.12
+  - metacortex-content-team-setup@1.13
+  - metacortex-content-publisher-workflow@1.13
 ---
 
 ## Overview
@@ -37,10 +37,10 @@ Produces: 本岗位成果与可接续的工作记录。
 
 ## Details
 
-owner开通或升级先读references/setup.md，不执行员工空班门禁；以下仅员工日程入口。
+owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
-先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"'工作单'!A2:K13"})一次。A/B固定槽/Doc，C/D工作号/轮次，E/F状态/状态序号，G:K认领/租约/次数。没轮到本岗、有有效租约或旧轮次就静默结束，不读references/Doc/整表，不写等待事件。账房仅对实际结果对账，其他岗位终态退出；短班只认instruction指定工作。
+先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"ContentGate"})一次。A/B固定槽/Doc，C/D工作号/轮次，E/F状态/状态序号，G:K认领/租约/次数。没轮到本岗、有有效租约或旧轮次就静默结束，不读references/Doc/整表，不写等待事件。账房仅对实际结果对账，其他岗位终态退出；短班只认instruction指定工作。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md和storage-d.md，写前重核固定槽、身份和控制。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽、身份和控制。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。

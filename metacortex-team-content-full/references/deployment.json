@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "full",
   "employeeCount": 8,
-  "version": "1.12",
+  "version": "1.13",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,9 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "8ef72cb6fa84b01caabfe748c200a71614126324e3e58cb47fc0a79595b2860a",
+      "sha256": "ef7b0c05d2165cecbad3ec64fef6e95d95b70b0ecd9b0df7235a3a46ef8b7d41",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -33,9 +33,9 @@
     {
       "role": "planner",
       "root": "metacortex-employee-content-planner",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
-      "sha256": "759f03fc5b8d6c694f37953145dd94d557a806f8ca2cae4647ba2d99747cce89",
+      "sha256": "b74334d33ccc58920564ba634f5f9ad3d1cd3b31e1979f5b248ee50956afae99",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -52,9 +52,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "af09f2fca83ab39b90b08619ca4e4f4359eb2fbc78b6b5eeb1a28531da901c10",
+      "sha256": "de2744cbcb512b506ca560618e6e794ecec2dce15f44c825eabccb2395f796ae",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -71,9 +71,9 @@
     {
       "role": "fact-review",
       "root": "metacortex-employee-content-fact-review",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
-      "sha256": "e07d90a6554ff2a15be9d1209f997befbfdf61e44df88b7bb2239914eb8ee646",
+      "sha256": "0dcafdb2d9fd8ef7eea6801c102a51f81497b23309b3cd4370233f154f82b847",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -90,9 +90,9 @@
     {
       "role": "voice-review",
       "root": "metacortex-employee-content-voice-review",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
-      "sha256": "079a183a502a968be9dc0377ad3be4eb3ee4515d306c9199dce4154699a04c03",
+      "sha256": "2fb33482cb9664c6c04eb34536f98eb3232ca830cc3bc2a28e0e75653cbabc12",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -109,9 +109,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "bb5e4c97ad3d79582b8d2c2c85c9d986609c42a5339bfaba62f2b8424d1ce926",
+      "sha256": "26ecf39d110e3f2e7bb6ecabc216c10152995e816509d101d46363af41d51758",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -129,9 +129,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "7bf6b6f8d1964c5f33887c4fd463e92fae2d691f7c2d12f5076272bee924956d",
+      "sha256": "ed47adba5b580567f17d98292550ca823af27e5ac4a35e59546e3a023093a88f",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -149,9 +149,9 @@
     {
       "role": "ledger",
       "root": "metacortex-employee-content-ledger",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
-      "sha256": "4fe3e553745de805737f01fbe9ccd19042354b9767f5c57ad13efb8f92b73842",
+      "sha256": "cb2764efd0381f7354105733802f7b26d5655c864999ae716a17f00a10066ea7",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
