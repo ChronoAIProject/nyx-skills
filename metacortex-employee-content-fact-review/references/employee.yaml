@@ -2,7 +2,7 @@ role: content-fact-review
 title:
   zh: 事实审稿
   en: Fact reviewer
-status: source-1.12
+status: source-1.13
 employee_count: 1
 spawn:
   name: content-fact-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-fact-review
-  version: '1.12'
+  version: '1.13'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -167,5 +167,14 @@ storage:
   root: 03 市场与品牌/社媒运营/
   references: storage-d.md
   operations: operations-d.json
-  gate: '''工作单''!A2:K13'
+  gate: ContentGate
   runtime_create: false
+  resource_table: resource-table.json
+setup_gate:
+  required: true
+  stage: before-work-start
+  mode: operations-readback-simulation
+  reference: setup-gate.md
+  all_slots: 12
+  exact_ranges: true
+  complete_operations: true
