@@ -2,7 +2,7 @@ role: content-voice-review
 title:
   zh: 语气审稿
   en: Voice reviewer
-status: source-1.13
+status: source-1.14
 employee_count: 1
 spawn:
   name: content-voice-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-voice-review
-  version: '1.13'
+  version: '1.14'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -160,7 +160,18 @@ rehearsal:
   schedule_preflight: repair-and-verify-before-work-row
   owner_waits: false
   notification_polling: false
-  spacing_minutes: 10
+  spacing_policy: role-duration
+  duration_minutes_by_role:
+    scout: 10
+    planner: 10
+    writer: 10
+    studio: 30
+    fact-review: 10
+    voice-review: 10
+    reviewer: 10
+    publisher: 10
+    ledger: 10
+    brand-watch: 10
 storage:
   scheme: D
   slots: 12
@@ -170,6 +181,15 @@ storage:
   gate: ContentGate
   runtime_create: false
   resource_table: resource-table.json
+  worker_put_max_cells: 2
+  owner_only_ranges:
+  - ContentControl
+  - ContentMembers
+  - ContentSchedules
+  owner_only_columns:
+  - A
+  - B
+  - N
 setup_gate:
   required: true
   stage: before-work-start
