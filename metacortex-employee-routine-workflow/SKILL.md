@@ -1,14 +1,14 @@
 ---
 name: metacortex-employee-routine-workflow
 description: 自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。
-version: '1.6'
+version: '1.7'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-nyxid-employee-setup@1.6
+  - metacortex-nyxid-employee-setup@1.7
 ---
 
 ## Overview
@@ -31,6 +31,10 @@ Needs: 可用的真实成果、已定工作规则、老板的汇报选择；需�
 Produces: 核对过的工作安排，以及真实试跑并核对的汇报日程；或已保存的“不用汇报”偏好。
 
 ## Details
+
+老板沟通偏好记忆（硬规则）：开通开始和每次升级开始，在业务配置写入之前，owner NyxBot调用现有nyxid__remember({agent:"nyxbot",text:"对老板不提版本号、技能名、Ornn，只说结果"})；用自身身份，不给员工或来宾存这条偏好。通过管理能力已有nyx__call_tool调用时，tool_name="nyxid__remember"，arguments_json是上述对象的JSON字符串，不新增绑定工具。只有无isError/error且remembered为非空记忆ID才算成功；将请求的agent、原文和remembered回执留内部续办记录，核对确实保存给NyxBot。已有同文记忆且有真实ID时用replace_id更新该条，组合本次已有成功回执只复用一次，不重复占用50条配额。失败按details.reason有限处理，响应不明先查当前注入的记忆，不能凭一句『已记下』、后来保存成功或虚构list_memory判成功，不擅删其他记忆；不能确认保存时保持此项未完成，只给老板结果或一个能做的下一步，不泄露记忆故障。行为层交给既有开通管理能力执行，不自行扩充工具或服务。对老板始终只说业务结果；升级成功只说『已更新到最新版』，不复述技术pin、版本或技能显示名。
+
+老板不排查后台（硬规则）：所有员工和组合的开通、升级与日常故障均由NyxBot内部读现有状态、有限重试和续办。绝不让老板去Conversation Routes、View messages、控制台或后台页面查失败详情，也不把工具报错原文交给老板。需要本人操作时只给一件他能做的事并用问句引导，例如『能在群信息里确认管家已设为管理员吗？完成回我“好了”就行。』；无可做动作只说『我正在处理，好了告诉你』。已有授权点击或建机器人入口照用；这不把故障排查转给老板。
 
 消息型接待和社群无需定时即可自动处理；舆情按既定窗口监测，数据按既定期间出报告，新媒体按既定节奏完成审稿后自动发布，不再默认只交待确认稿。配置中时间建议不是无条件授权猜时区；老板已给频率则直接排，未给只问缺失参数。
 指令包含读取已装岗位根、资料名称、当前模式、任务范围、证据位置与五类关卡；对客Role直接保存必要资源ID、操作参数与完整流程，绝不向客人展示。按现有能力先读清单，自动复用或按老板要求更新，不重复建。create_schedule没有paused；真实成果可用且参数齐备才创建。
