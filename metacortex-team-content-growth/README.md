@@ -1,6 +1,6 @@
 # metacortex-team-content-growth
 
-> 按既定规则自动建立内容增长所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
+> 内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.7`
-- Last synced: `2026-12-03T05:00:02.351Z`
+- Latest version: `1.8`
+- Last synced: `2026-12-03T05:55:27.223Z`
 
 ## Install
 
