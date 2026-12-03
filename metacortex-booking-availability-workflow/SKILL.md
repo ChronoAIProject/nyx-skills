@@ -1,7 +1,7 @@
 ---
 name: metacortex-booking-availability-workflow
 description: 自动办理有空位的预约并发预约码；写后重读人数，超额追加补偿事件，取消改约凭预约码加称呼。
-version: '1.6'
+version: '1.7'
 metadata:
   category: plain
   tag:
