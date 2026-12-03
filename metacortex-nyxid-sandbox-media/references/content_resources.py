@@ -12,6 +12,10 @@ SCHEDULES_RANGE = 'ContentSchedules'
 EVENTS_RANGE = 'ContentEvents'
 MEDIA_RANGE = 'ContentMedia'
 ARCHIVE_RANGE = 'ContentArchive'
+# All employee PUTs span two cells; none crosses owner-only N.
+WORKER_PARTS = {'identity': (2, 4), 'state': (4, 6), 'claim': (6, 8),
+                'lease': (8, 10), 'attempts': (9, 11), 'refs': (11, 13), 'outcome': (14, 16)}
+OWNER_ONLY_RANGES = (CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE)
 ENDPOINTS = {
     'sheets_get_values': ('GET', '/v4/spreadsheets/{spreadsheetId}/values/{range}'),
     'sheets_update_values': ('PUT', '/v4/spreadsheets/{spreadsheetId}/values/{range}'),
@@ -26,7 +30,7 @@ ENDPOINTS = {
 def slot_range(slot, part='order'):
     if not isinstance(slot, int) or isinstance(slot, bool) or not 1 <= slot <= 12:
         raise ValueError('fixed slot 1..12 required')
-    stem = {'order': 'ContentOrder', 'state': 'ContentOrderState', 'tail': 'ContentOrderTail'}[part]
+    stem = {'order': 'ContentOrder', 'tail': 'ContentOrderTail', **{p: 'ContentOrder'+p.title() for p in WORKER_PARTS}}[part]
     return f'{stem}{slot:02d}'
 
 
@@ -41,8 +45,8 @@ def range_table():
         ARCHIVE_RANGE: ('归档', 0, None, 0, 4),
     }
     for slot in range(1, 13):
-        for part, start in [('order', 0), ('state', 2), ('tail', 11)]:
-            rows[slot_range(slot, part)] = ('工作单', slot, slot + 1, start, 16)
+        for part, (start, end) in {'order': (0, 16), 'tail': (11, 16), **WORKER_PARTS}.items():
+            rows[slot_range(slot, part)] = ('工作单', slot, slot + 1, start, end)
     return {name: dict(tab=tab, startRowIndex=sr, endRowIndex=er,
                        startColumnIndex=sc, endColumnIndex=ec)
             for name, (tab, sr, er, sc, ec) in rows.items()}
@@ -61,11 +65,11 @@ def named_range_requests(sheet_ids):
 def ranges_for(role, tool):
     if tool == 'sheets_get_values':
         return [GATE_RANGE, CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE, EVENTS_RANGE, MEDIA_RANGE] + [
-            slot_range(s, part) for s in range(1, 13) for part in ('order', 'state', 'tail')
+            slot_range(s, part) for s in range(1, 13) for part in ('order', 'tail', *WORKER_PARTS)
         ] + ([ARCHIVE_RANGE] if role == 'ledger' else [])
     if tool == 'sheets_update_values':
-        # A/B resource identity is immutable to employees. C:P is mutable state.
-        return [slot_range(s, 'state') for s in range(1, 13)]
+        # A/B and N are owner-only; precise two-cell writes only.
+        return [slot_range(s, part) for s in range(1, 13) for part in WORKER_PARTS]
     if tool == 'sheets_append_values':
         return [EVENTS_RANGE] + ([MEDIA_RANGE] if role == 'studio' else []) + ([ARCHIVE_RANGE] if role == 'ledger' else [])
     raise ValueError('not a Sheets operation')
@@ -148,6 +152,7 @@ def runtime_calls(role, resources):
 def check_coverage(role, resources, actual_rules):
     from content_docs import operation_inputs
     expected = operation_inputs(role, resources)
+    check_worker_writes(role, resources, actual_rules)
     calls = runtime_calls(role, resources)
     errors = [f'{c["tool"]}:{c["path"]}' for c in calls if c['tool'] not in actual_rules or not matches_input(actual_rules[c['tool']], c)]
     # Matching examples alone cannot prove least privilege. Require canonical
@@ -155,6 +160,58 @@ def check_coverage(role, resources, actual_rules):
     if actual_rules != expected: errors.append('readback differs from generated exact role selection')
     if errors: raise ValueError('operations coverage failed: ' + '; '.join(errors[:5]))
     return {'role': role, 'callsChecked': len(calls), 'passed': True, 'mode': 'operations-readback-simulation'}
+
+
+def check_worker_writes(role, resources, rules):
+    """Independent negative checks, including values spilling past named ranges."""
+    table = range_table()
+    for tool in ('sheets_update_values', 'sheets_append_values'):
+        rule = rules.get(tool)
+        if not rule: raise ValueError('missing worker write rules')
+        path = rule.get('path', {})
+        if path.get('spreadsheetId') != {'type': 'exact', 'value': resources['sheet_id']}:
+            raise ValueError('worker write must bind exact company Sheet')
+        shape = path.get('range', {})
+        if shape.get('type') != 'one_of' or not shape.get('values') or set(shape['values']) != set(ranges_for(role, tool)):
+            raise ValueError('employee may not write owner controls or unlisted ranges')
+        body = rule.get('body', {}).get('properties', {}).get('values', {})
+        width = 2 if tool == 'sheets_update_values' else 18
+        if body.get('max_items') != 1 or body.get('items', {}).get('max_items') != width:
+            raise ValueError('worker values may spill beyond permitted range')
+        for name in shape['values']:
+            spec = table[name]
+            if spec['tab'] == '控制': raise ValueError('owner-only control mapping')
+            if tool == 'sheets_update_values':
+                if (spec['tab'] != '工作单' or spec['endRowIndex'] - spec['startRowIndex'] != 1
+                    or spec['endColumnIndex'] - spec['startColumnIndex'] != 2
+                    or spec['startColumnIndex'] < 2
+                    or spec['startColumnIndex'] <= 13 < spec['endColumnIndex']):
+                    raise ValueError('employee write overlaps fixed IDs or owner input')
+    return True
+
+
+def write_slot_pairs(call, resources, slot, expected, desired, *, held, read_current):
+    """Optimistic native PUT adapter: two-cell pairs, state/version last.
+
+    read_current assembles the original row plus trusted owner context. This is
+    not a transaction. No side effect before the complete claim is verified.
+    """
+    validate_resources(resources);slot_range(slot)
+    if len(expected) != 16 or len(desired) != 16 or not held(slot): raise ValueError('no verified slot ownership')
+    if any(expected[i] != desired[i] for i in (0, 1, 13)):
+        raise ValueError('employee cannot change fixed IDs or owner input_binding')
+    if read_current() != expected: raise ValueError('slot changed before write')
+    if not all(isinstance(v, str) for v in expected + desired): raise ValueError('native cells must be strings')
+    working = list(expected)
+    for part in ('identity', 'claim', 'lease', 'attempts', 'refs', 'outcome', 'state'):
+        start, end = WORKER_PARTS[part]
+        if working[start:end] == desired[start:end]: continue
+        if not held(slot) or read_current() != working: raise ValueError('claim changed; stop partial update')
+        call('sheets_update_values', {'spreadsheetId': resources['sheet_id'], 'range': slot_range(slot, part),
+             'valueInputOption': 'RAW', 'majorDimension': 'ROWS', 'values': [desired[start:end]]})
+        working[start:end] = desired[start:end]
+        if read_current() != working: raise ValueError('partial update not confirmed; no completion or side effect')
+    return working
 
 
 def selected_rules(selection):

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "full",
   "employeeCount": 8,
-  "version": "1.13",
+  "version": "1.14",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,7 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.13",
-      "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "ef7b0c05d2165cecbad3ec64fef6e95d95b70b0ecd9b0df7235a3a46ef8b7d41",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -28,14 +26,14 @@
         "metacortex-tavily-source-search",
         "metacortex-x-public-listening"
       ],
-      "closureCount": 9
+      "closureCount": 9,
+      "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
+      "sha256": "cb5f9425dc8359e6e065e8c599fe6a2bfb2179ae1e659be1daf13decb43f6412"
     },
     {
       "role": "planner",
       "root": "metacortex-employee-content-planner",
-      "version": "1.13",
-      "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
-      "sha256": "b74334d33ccc58920564ba634f5f9ad3d1cd3b31e1979f5b248ee50956afae99",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -47,14 +45,14 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
+      "sha256": "f1c1a7c950902f069afa00c96d07e0db1910317a1247dd816eef0cd524b2e2fa"
     },
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.13",
-      "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "de2744cbcb512b506ca560618e6e794ecec2dce15f44c825eabccb2395f796ae",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -66,14 +64,14 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
+      "sha256": "dd718636819c047e48d3c5464a240c4842fa32415bfd8f169a4fc1c907283677"
     },
     {
       "role": "fact-review",
       "root": "metacortex-employee-content-fact-review",
-      "version": "1.13",
-      "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
-      "sha256": "0dcafdb2d9fd8ef7eea6801c102a51f81497b23309b3cd4370233f154f82b847",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,14 +83,14 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
+      "sha256": "00701e58c58dba0dcd973799e1979403ef84d9286da00e985957ebaf781aa565"
     },
     {
       "role": "voice-review",
       "root": "metacortex-employee-content-voice-review",
-      "version": "1.13",
-      "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
-      "sha256": "2fb33482cb9664c6c04eb34536f98eb3232ca830cc3bc2a28e0e75653cbabc12",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -104,14 +102,14 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
+      "sha256": "e8b87f5cc599791deb7892cd9ef14b2712750057bb18c15c380b735146be3682"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.13",
-      "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "26ecf39d110e3f2e7bb6ecabc216c10152995e816509d101d46363af41d51758",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -124,14 +122,14 @@
         "metacortex-nyxid-employee-setup",
         "metacortex-nyxid-sandbox-media"
       ],
-      "closureCount": 8
+      "closureCount": 8,
+      "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
+      "sha256": "05c76599f0da42ce6e57d33c2e442a4c6dd98919aa8ef34d5f7c79b9da05f84a"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.13",
-      "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "ed47adba5b580567f17d98292550ca823af27e5ac4a35e59546e3a023093a88f",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -144,14 +142,14 @@
         "metacortex-nyxid-employee-setup",
         "metacortex-x-approved-publishing"
       ],
-      "closureCount": 8
+      "closureCount": 8,
+      "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
+      "sha256": "269ded58c0e4f2b367ab4efe103f724b9f05334776939d4eb98a9e25d74805d5"
     },
     {
       "role": "ledger",
       "root": "metacortex-employee-content-ledger",
-      "version": "1.13",
-      "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
-      "sha256": "cb2764efd0381f7354105733802f7b26d5655c864999ae716a17f00a10066ea7",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -163,7 +161,9 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
+      "sha256": "d0f17854575aedf529ca197fa259cb918493b83cd652e2ff35148c3ba4010108"
     }
   ],
   "coordinatorRoot": "metacortex-team-content-full",
@@ -205,7 +205,19 @@
     "trigger": "two-rounds-at-shifts",
     "handoff": "sheets-state-only",
     "ownerWaits": false,
-    "spacingMinutes": 10
+    "spacingPolicy": "role-duration",
+    "durationMinutesByRole": {
+      "scout": 10,
+      "planner": 10,
+      "writer": 10,
+      "studio": 30,
+      "fact-review": 10,
+      "voice-review": 10,
+      "reviewer": 10,
+      "publisher": 10,
+      "ledger": 10,
+      "brand-watch": 10
+    }
   },
   "coordination": "independent-scheduled-state-workers",
   "schedulePlan": "schedule-plan.json",

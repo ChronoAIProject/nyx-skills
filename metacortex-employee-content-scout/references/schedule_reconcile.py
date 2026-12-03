@@ -4,7 +4,7 @@ call() accepts already assembled native NyxBot tool responses; no network here.
 Never substitute a message or a wait when a schedule is missing or unreadable.
 """
 from copy import deepcopy
-from content_resources import GATE_RANGE
+from content_resources import GATE_RANGE, SCHEDULES_RANGE
 
 
 class IncompleteSetup(ValueError):
@@ -127,6 +127,18 @@ SHIFT_ROLES = {
 }
 
 
+ROLE_MINUTES = {'scout': 10, 'planner': 10, 'writer': 10, 'studio': 30,
+                'fact-review': 10, 'voice-review': 10, 'reviewer': 10,
+                'publisher': 10, 'ledger': 10, 'brand-watch': 10}
+
+def role_offsets(order):
+    offsets, elapsed = {}, 0
+    for role in order:
+        offsets[role] = elapsed
+        elapsed += ROLE_MINUTES[role]
+    return offsets, elapsed
+
+
 def instant(value):
     at = datetime.fromisoformat(value.replace('Z', '+00:00'))
     if at.tzinfo is None:
@@ -147,13 +159,14 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
     by_role = {s['role']: s for s in specs}
     batch = request['shift_batch_id']
     plan = []
+    offsets, cycle = role_offsets(order)
     for round_ in (1, 2):
         roles = list(enumerate(order))
         if mode == 'growth':
             roles.append((0, 'brand-watch'))  # Independent topic-only sidecar.
         for index, role in roles:
             spec = by_role[role]
-            offset = ((round_ - 1) * len(order) + index) * 10
+            offset = (round_ - 1) * cycle + (offsets[role] if role in offsets else 0)
             at = (base + timedelta(minutes=offset)).isoformat().replace('+00:00', 'Z')
             key = f'content-shift:{batch}:{role}:{round_}'
             context = {k: request[k] for k in ('work_id', 'revision', 'run_id', 'run_mode', 'shift_batch_id', 'slot', 'doc_id')}
@@ -162,7 +175,9 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
             instruction = ('先判断再加载：先sheets_get_values只读'+request['state_range']+'；未轮到本岗立即结束，不读references、不全表扫描、不写等待事件。\n'+key + '\n' + spec['instruction'].replace(spec['marker'] + '\n', '')
                            + '\n限定上下文=' + json.dumps(context, ensure_ascii=False, sort_keys=True)
                            + '\n仅处理此行；上游未就绪静默结束，不写waiting-upstream事件，第二轮已预建。'
-                           + '复用已有事件，非账房终态跳过；账房仅对已有实际结果对账。不建改日程、不派活、不等通知。')
+                           + '复用已有事件，非账房终态跳过；账房仅对已有实际结果对账。控制/成员/日程及N列只读，只写认领槽的两格范围。'
+                           + ('彩排工作室只加载studio-rehearsal.md及占位清单，不读Doc或正式配图资料，只写回执/绑定media_ref/推进checked。' if role == 'studio' and request['run_mode'] == 'rehearsal' else '')
+                           + '不建改日程、不派活、不等通知。')
             plan.append(dict(context, offset_minutes=offset, marker=key, args={
                 'agent': spec['agent'], 'label': f"shift/{batch}/{role}/{round_}"[:128],
                 'instruction': instruction, 'schedule': {'kind': 'at', 'at': at, 'max_runs': 1, 'grace_seconds': 240},
@@ -186,6 +201,8 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
     Sheets arguments below are adapter operations on the company-mapped range,
     not the native Google tool schema. The Sheets adapter derives state_range
     from the verified fixed slot and work ID lookup; schedule args are native v0.78.
+    Logical readbacks join the slot with owner-only ContentSchedules by work ID.
+    owner_schedule_map writes MUST update that control cell, never a slot/N field.
     """
     required = ('work_id', 'revision', 'run_id', 'run_mode')
     if any(not request.get(k) for k in required) or request['run_mode'] not in ('rehearsal', 'production'):
@@ -208,7 +225,10 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
             raise IncompleteSetup('no verified free slot; do not create a file or work row')
         saved = dict(request,slot=free['slot'],doc_id=free['doc_id'],dispatch_mode='at-shifts',shift_batch_id=request['run_id']+'/shifts',
                      shift_start_at=base_at,shift_status='planning',shift_plan_json=[],shift_ids_json={},state_range=GATE_RANGE)
-        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':saved,'valueInputOption':'RAW'})
+        row = {k:v for k,v in saved.items() if k not in ('shift_start_at','shift_status','shift_plan_json','shift_ids_json')}
+        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':row,'valueInputOption':'RAW'})
+        mapping = {k:saved[k] for k in ('shift_start_at','shift_status','shift_plan_json','shift_ids_json')}
+        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'range':SCHEDULES_RANGE,'owner_schedule_map':True,'patch':mapping,'valueInputOption':'RAW'})
     actual = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not actual.get('found') or actual['row'] != saved:
         raise IncompleteSetup('request not verified')
@@ -221,7 +241,7 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
         patch={'state_range':state_range,'shift_plan_json':plan,
                'shift_end_at':(max(instant(p['args']['schedule']['at']) for p in plan)
                                + timedelta(minutes=10)).isoformat().replace('+00:00','Z')}
-        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'patch':patch,'valueInputOption':'RAW'})
+        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'range':SCHEDULES_RANGE,'owner_schedule_map':True,'patch':patch,'valueInputOption':'RAW'})
         saved.update(patch)
         check=invoke(call,'sheets_get_values',{'work_id':request['work_id']})
         if not check.get('found') or check['row']!=saved:
@@ -250,7 +270,7 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
         if len(row) != 1 or not shift_matches(row[0], item):
             raise IncompleteSetup('shift readback incomplete')
     patch = {'shift_ids_json': ids, 'shift_status': 'scheduled'}
-    invoke(call, 'sheets_update_values', {'work_id': request['work_id'], 'patch': patch, 'valueInputOption': 'RAW'})
+    invoke(call, 'sheets_update_values', {'work_id': request['work_id'], 'range': SCHEDULES_RANGE, 'owner_schedule_map': True, 'patch': patch, 'valueInputOption': 'RAW'})
     check = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not check.get('found') or any(check['row'].get(k) != v for k, v in patch.items()):
         raise IncompleteSetup('shift mapping not verified')

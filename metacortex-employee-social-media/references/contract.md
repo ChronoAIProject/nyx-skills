@@ -12,7 +12,7 @@ owner NyxBot只在开通/经老板授权的升级迁移时建12个单标签页Do
 
 每个Doc首行固定“状态以工作单为准”，下面依次正文、来源、图意、配图链接。提示是约定不可改的首行，不是Google局部只读ACL。正文/来源/图意只在此处保存；Sheet和事件禁止text/text_snapshot/source_snapshot/input_snapshot/would_publish_text等正文副本。首稿给老板看原Doc链接；彩排结果也指向该Doc，不复制到Sheet。
 
-工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/调度批次与日程回执/失败和resume_state；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
+工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/请求范围标记；完整班次与日程回执只在owner写的ContentSchedules，失败和resume_state在事件；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
 
 控制与媒体回执保留既有列；调度/频率/槽ID映射可在现有JSON字段里存，不能移动旧列。归档页记录work_id、archive_doc_id、final_state、publish_url。事件只追加身份、结论passed/score/问题段落编号/修改意见/draft_ref及小型元数据；不写正文、日报全文或快照。情报/选题的URL与选题标签只作索引，长说明进本槽Doc的来源/图意部分，由写手保存。
 
@@ -22,7 +22,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 写手先get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对；没有返回/结果不明先读Doc，禁止盲重写。写本行draft_ref再drive_update_file仅改name。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
 
-工作室只读Doc，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
+工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
 审稿员读正文及revisionId，必须等于draft_ref，审完再get复核。不同就撤销本轮结论、revision+1退revise，由写手整理新一轮；只因返回新ID也保守重审，不推断老板实际改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+revisionId，编辑轮次/账号/模式等另外逐项核对。
 
@@ -38,7 +38,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 完整账房每天一次对账；精简由发布员汇报本行结果，owner已选的只读汇报日程可汇总；清槽归档由账房执行，精简可由owner的维护日程执行，绝不把ledger的正文编辑权限授给发布员。日报在固定日报Doc每期用index=1插最前，带新鲜requiredRevisionId，报告窗口作为幂等标识；结果不明先查本期，不能重复插入。Sheet的旧日报页留历史，不再写全文。
 
-仅终态且无unknown/未决publish-intent才归档。先get槽Doc版号r，drive_copy_file(source=本槽ID,body.parents=[固定归档文件夹ID],name=正式稿件名,fields=id,name,parents,webViewLink)。复制成功且parents正确，再get源Doc仍为r，追加归档行并GET ContentArchive按work_id和archive_doc_id读回，才以requiredRevisionId=r清空首行以下、清理旧命名范围；最后get验证只剩固定提示、改回空槽名，按slot核对后清ContentOrderStateNN并标free，A/B不变。保留归档回执和事件。复制无原子revision参数：版本变化/复制结果不明/归档行或清槽读回失败都保留原槽blocked，不凭空宣称已归档，不盲复制或清除，不丢稿。归档是已授权的留存与复用，不执行文件删除/移垃圾箱。
+仅终态且无unknown/未决publish-intent才归档。先get槽Doc版号r，drive_copy_file(source=本槽ID,body.parents=[固定归档文件夹ID],name=正式稿件名,fields=id,name,parents,webViewLink)。复制成功且parents正确，再get源Doc仍为r，追加归档行并GET ContentArchive按work_id和archive_doc_id读回，才以requiredRevisionId=r清空首行以下、清理旧命名范围；最后get验证只剩固定提示、改回空槽名，按slot核对后按两格范围清理员工字段并以ContentOrderStateNN标free；N由owner清理，旧work_id绑定不复用，A/B不变。保留归档回执和事件。复制无原子revision参数：版本变化/复制结果不明/归档行或清槽读回失败都保留原槽blocked，不凭空宣称已归档，不盲复制或清除，不丢稿。归档是已授权的留存与复用，不执行文件删除/移垃圾箱。
 
 ## 授权与实测兜底
 
@@ -69,15 +69,15 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 缺日程或补建失败均保留未完成，禁止退回统筹。
 
 1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。继承暂停/撤回，不为彩排解除；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程时先补齐，不退回消息派活。
-2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据放本行input_binding：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
-3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。精简writer/studio/reviewer/publisher分别T0+0/+10/+20/+30，第二轮+40/+50/+60/+70。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+40/+50/+60/+70，第二轮+80/+90/+100/+110/+120/+130/+140/+150，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+40只处理本行主题，不占内容行状态。
+2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据仅由owner写ContentSchedules，按work_id/run_id索引：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
+3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。按岗位预算累加：工作室30分钟、其余10分钟。精简writer/studio/reviewer/publisher分别T0+0/+10/+40/+50，第二轮+60/+70/+100/+110。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+60/+70/+80/+90，第二轮+100/+110/+120/+130/+160/+170/+180/+190，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+60只处理本行主题，不占内容行状态。预算是排班预估，不是实测承诺。
 4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:先只读state_range，无事静默退出+固定本表ID+work_id+revision+run_id+run_mode+本人岗位+shift_id+只处理这一行+本岗输入状态+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
 5. 完整分页/分片list_schedules读回每个at的真实ID、delivery.agent_id、时间、max_runs=1和完整instruction；保存并核对shift_ids_json，完成后shift_status=scheduled才报告“彩排已经安排好，团队会接着做”。如果部分创建失败或结果不明，保存真实已建项，先查同一shift_id再补缺；不盲建、不挪已用T0、不删常规日程。过期且未建的班次如实记missed；不擅自造第三轮或次日核对。配置失败不报安排完成，不报彩排通过。
 6. 建好即退出。明确禁止调用nyxid__message_subagent、nyxid__wait_for_subagents（含无前缀别名）转交、催办或等待工作。明确禁止用nyxid__list_notifications等待轮询，包括空列表重查、配合sleep或另排“次日13:15核对”。list_schedules只用于本次配置/补缺的有限读回，不持续查运行；老板没问时不再启动NyxBot等待任务。已有日常汇报选择保留，不为这次完成另建owner汇报/检查日程。
 
 ### 专用班次的员工入口与隔离
 
-员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位核对revision/run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在70/150分钟完成。
+员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位核对revision/run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在110/190分钟完成。
 
 常规cron最多3条，但跳过dispatch_mode=at-shifts且仍保留班次控制的行；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
 
@@ -91,6 +91,16 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 # 彩排：独立员工，固定槽，真实检查但不发出
 
-老板选择后由owner把run_mode=rehearsal/run_id和主题索引写入空槽的input_binding，预建两轮kind=at班次，间隔10分钟，建好即退出。缺常规日程先补齐，不统筹，不轮询通知。员工先一次读取ContentGate，无活静默退出。
+老板选择后由owner把run_mode=rehearsal/run_id和主题索引写入空槽的input_binding，预建两轮kind=at班次，按岗位预估错开（工作室30分钟、其他10分钟），建好即退出。缺常规日程先补齐，不统筹，不轮询通知。员工先一次读取ContentGate，无活静默退出。
 
 完整scout→planner→writer→studio→fact-review→voice-review→publisher→ledger，精简writer→studio→reviewer→publisher。写手真实把稿件写进固定Doc并存draft_ref；审稿只读Doc追加结论，工作室不调用沙箱/图片服务/上传，使用包内64×64固定PNG，复制清单hash而非计算正文哈希；回执runtime=rehearsal-placeholder、media_id=null、expires_at=null、OCR/视觉=not-run-rehearsal。发布员真实GET /users/me，核对同一draft_ref/账号/时窗/控制/去重/同轮独立审稿，写rehearsal-passed、done:rehearsal及would_publish_ref=draft_ref，不写正文，不建正式publish-intent，不POST /tweets。账房对账、固定日报Doc前插彩排结果，production_published=0。彩排不可当正式上岗；正式blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。内容没有发出，老板问时只读工作单结果和原Doc后回答。
+
+
+
+控制/成员/日程的写权限仅owner，员工不得覆盖ContentControl、ContentMembers、ContentSchedules。工作单N只含owner维护的请求绑定；完整班次计划/ID只在ContentSchedules，员工只读。各岗仅更新自己认领槽的两格范围（见resource-table），不要写整行。先读回认领再做副作用，分对更新后以State最后提交，逐次核对；部分写入失败立即停止。恢复依据本轮事件和owner绑定，不覆盖N。旧C:P授权升级时撤销，不叠加。账房清槽保留N为历史，下一次按新work_id读取新绑定，旧绑定不生效；owner下次预留才替换N。
+
+
+工作室彩排优先studio-rehearsal.md，不读Doc正文、构思图片或加载正式配图资料，只写占位回执/绑定media_ref/推进checked。
+
+
+常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，不接受事件扩大owner批准范围。暂停/预算/同稿首份接受/敏感同意每次仍核owner控制。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。

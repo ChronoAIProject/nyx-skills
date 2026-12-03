@@ -30,19 +30,19 @@
       "expression": "30 9,13,17 * * *"
     },
     "fact-review": {
-      "offsetMinutes": 40,
-      "kind": "cron",
-      "expression": "40 9,13,17 * * *"
-    },
-    "voice-review": {
-      "offsetMinutes": 50,
-      "kind": "cron",
-      "expression": "50 9,13,17 * * *"
-    },
-    "publisher": {
       "offsetMinutes": 60,
       "kind": "cron",
       "expression": "0 10,14,18 * * *"
+    },
+    "voice-review": {
+      "offsetMinutes": 70,
+      "kind": "cron",
+      "expression": "10 10,14,18 * * *"
+    },
+    "publisher": {
+      "offsetMinutes": 80,
+      "kind": "cron",
+      "expression": "20 10,14,18 * * *"
     },
     "ledger": {
       "offsetMinutes": null,
@@ -62,14 +62,14 @@
       "expression": "10 9,13,17 * * *"
     },
     "reviewer": {
-      "offsetMinutes": 20,
+      "offsetMinutes": 40,
       "kind": "cron",
-      "expression": "20 9,13,17 * * *"
+      "expression": "40 9,13,17 * * *"
     },
     "publisher": {
-      "offsetMinutes": 30,
+      "offsetMinutes": 50,
       "kind": "cron",
-      "expression": "30 9,13,17 * * *"
+      "expression": "50 9,13,17 * * *"
     }
   },
   "growthExtra": {
@@ -111,7 +111,6 @@
     "tool": "nyxid__create_schedule",
     "kind": "at",
     "rounds": 2,
-    "spacingMinutes": 10,
     "maxRuns": 1,
     "graceSeconds": 240,
     "baseLeadMinutes": 2,
@@ -124,60 +123,73 @@
     "lite": {
       "writer": [
         0,
-        40
+        60
       ],
       "studio": [
         10,
-        50
+        70
       ],
       "reviewer": [
-        20,
-        60
+        40,
+        100
       ],
       "publisher": [
-        30,
-        70
+        50,
+        110
       ]
     },
     "full": {
       "scout": [
         0,
-        80
+        100
       ],
       "planner": [
         10,
-        90
+        110
       ],
       "writer": [
         20,
-        100
+        120
       ],
       "studio": [
         30,
-        110
-      ],
-      "fact-review": [
-        40,
-        120
-      ],
-      "voice-review": [
-        50,
         130
       ],
-      "publisher": [
+      "fact-review": [
         60,
-        140
+        160
+      ],
+      "voice-review": [
+        70,
+        170
+      ],
+      "publisher": [
+        80,
+        180
       ],
       "ledger": [
-        70,
-        150
+        90,
+        190
       ]
     },
     "growthSidecar": {
       "brand-watch": [
         0,
-        40
+        60
       ]
+    },
+    "spacingPolicy": "role-duration",
+    "durationMinutesByRole": {
+      "scout": 10,
+      "planner": 10,
+      "writer": 10,
+      "studio": 30,
+      "fact-review": 10,
+      "voice-review": 10,
+      "reviewer": 10,
+      "publisher": 10,
+      "ledger": 10,
+      "brand-watch": 10
     }
   },
   "defaultFrequency": {

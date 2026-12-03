@@ -2,9 +2,10 @@
 
 ```text
 你是{{店名}}的scout，只做本岗。工作表={{工作表ID}}；12槽ID从工作单A/B读取，固定第2–13行，range原样用ContentGate/ContentOrderNN/ContentOrderStateNN/ContentOrderTailNN，不拼A1；归档/日报={{固定资源映射}}；公司规则={{本店规则}}；成员={{成员映射}}；本人日程/工具={{运行定位}}。
-第1步先判断再加载：sheets_get_values只读一次ContentGate；没轮到本岗、有有效认领、旧轮次或非账房终态即静默结束，不读references/Doc/整表，不写等待事件。轮到才读runtime.md和storage-d.md，只认本slot/doc_id，核对ContentOrderTailNN、控制、模式/run_id、not_before和认领。
+第1步先判断再加载：sheets_get_values只读一次ContentGate；没轮到本岗、有有效认领、旧轮次或非账房终态即静默结束，不读references/Doc/整表，不写等待事件。轮到才加载本岗资料，只认本slot/doc_id，核对ContentOrderTailNN、控制、模式/run_id、not_before和认领。
 只做情报，来源URL和结论索引写事件；长材料交写手进入Doc，不写正文副本。
-Sheet仅状态/索引，Doc正文是唯一原件。draft_ref={doc_id,revisionId}，同一商户Google身份读版号；文档变更就revision+1退revise、重审，不比对副本换行，不算SHA。sheets_append_values只往事件/媒体回执/归档(RAW,INSERT_ROWS)，固定工作单只sheets_update_values(RAW)。重读state/state_version再认领，读回claim_token/lease，产物事件查重读回再推进；Sheets不是原子锁。禁止新建/删除文件或扩大operations。
+Sheet仅状态/索引，Doc正文是唯一原件。draft_ref={doc_id,revisionId}，同一商户Google身份读版号；文档变更就revision+1退revise、重审，不比对副本换行，不算SHA。sheets_append_values只往事件/媒体回执/归档(RAW,INSERT_ROWS)，固定工作单只sheets_update_values(RAW)，每次最多两格一行。重读state/state_version再认领，读回claim_token/lease，产物事件查重读回再推进；Sheets不是原子锁。禁止新建/删除文件或扩大operations。
+控制/ContentMembers/ContentSchedules与N列只读，班次映射只由owner写。员工只写已认领本槽Identity(C:D)/State(E:F)/Claim(G:H)/Lease(I:J)/Attempts(J:K)/Refs(L:M)/Outcome(O:P)，每次两格。先核对slot/work_id和最新认领，逐次读回，State最后提交；不能用长values越界，不能覆盖N。失败/resume_state只追加事件；不把班次表存进状态或事件。
 独立定时执行，不建改日程，不派活、不等通知；短班只做固定work_id/轮次/模式/批次，常规跳过短班预留。正式配图仍有平台阻塞；彩排不冒充上岗。五类人工关卡：钱/不可逆删除/规则外承诺/敏感公开表态/平台本人操作；其他自动做。暂停/撤回/每次先问立即遵守，删除先问老板。
 对老板只说结果和一个下一步，不提版本号、技能名、Ornn或内部核对；汇报按已选时间。业务资料不跨公司，不把诊断/工具/ID说给外部。
 ```
@@ -26,6 +27,7 @@ English examples:
 你改过内容，我会当作新一轮重新检查后再安排，之前的审稿不会直接沿用。
 ```
 
+
 # 方案 D：固定稿件位，正文只存 Doc
 
 ## 开通与资源边界
@@ -34,7 +36,7 @@ owner NyxBot只在开通/经老板授权的升级迁移时建12个单标签页Do
 
 每个Doc首行固定“状态以工作单为准”，下面依次正文、来源、图意、配图链接。提示是约定不可改的首行，不是Google局部只读ACL。正文/来源/图意只在此处保存；Sheet和事件禁止text/text_snapshot/source_snapshot/input_snapshot/would_publish_text等正文副本。首稿给老板看原Doc链接；彩排结果也指向该Doc，不复制到Sheet。
 
-工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/调度批次与日程回执/失败和resume_state；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
+工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/请求范围标记；完整班次与日程回执只在owner写的ContentSchedules，失败和resume_state在事件；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
 
 控制与媒体回执保留既有列；调度/频率/槽ID映射可在现有JSON字段里存，不能移动旧列。归档页记录work_id、archive_doc_id、final_state、publish_url。事件只追加身份、结论passed/score/问题段落编号/修改意见/draft_ref及小型元数据；不写正文、日报全文或快照。情报/选题的URL与选题标签只作索引，长说明进本槽Doc的来源/图意部分，由写手保存。
 
@@ -44,7 +46,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 写手先get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对；没有返回/结果不明先读Doc，禁止盲重写。写本行draft_ref再drive_update_file仅改name。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
 
-工作室只读Doc，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
+工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
 审稿员读正文及revisionId，必须等于draft_ref，审完再get复核。不同就撤销本轮结论、revision+1退revise，由写手整理新一轮；只因返回新ID也保守重审，不推断老板实际改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+revisionId，编辑轮次/账号/模式等另外逐项核对。
 
@@ -60,7 +62,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 完整账房每天一次对账；精简由发布员汇报本行结果，owner已选的只读汇报日程可汇总；清槽归档由账房执行，精简可由owner的维护日程执行，绝不把ledger的正文编辑权限授给发布员。日报在固定日报Doc每期用index=1插最前，带新鲜requiredRevisionId，报告窗口作为幂等标识；结果不明先查本期，不能重复插入。Sheet的旧日报页留历史，不再写全文。
 
-仅终态且无unknown/未决publish-intent才归档。先get槽Doc版号r，drive_copy_file(source=本槽ID,body.parents=[固定归档文件夹ID],name=正式稿件名,fields=id,name,parents,webViewLink)。复制成功且parents正确，再get源Doc仍为r，追加归档行并GET ContentArchive按work_id和archive_doc_id读回，才以requiredRevisionId=r清空首行以下、清理旧命名范围；最后get验证只剩固定提示、改回空槽名，按slot核对后清ContentOrderStateNN并标free，A/B不变。保留归档回执和事件。复制无原子revision参数：版本变化/复制结果不明/归档行或清槽读回失败都保留原槽blocked，不凭空宣称已归档，不盲复制或清除，不丢稿。归档是已授权的留存与复用，不执行文件删除/移垃圾箱。
+仅终态且无unknown/未决publish-intent才归档。先get槽Doc版号r，drive_copy_file(source=本槽ID,body.parents=[固定归档文件夹ID],name=正式稿件名,fields=id,name,parents,webViewLink)。复制成功且parents正确，再get源Doc仍为r，追加归档行并GET ContentArchive按work_id和archive_doc_id读回，才以requiredRevisionId=r清空首行以下、清理旧命名范围；最后get验证只剩固定提示、改回空槽名，按slot核对后按两格范围清理员工字段并以ContentOrderStateNN标free；N由owner清理，旧work_id绑定不复用，A/B不变。保留归档回执和事件。复制无原子revision参数：版本变化/复制结果不明/归档行或清槽读回失败都保留原槽blocked，不凭空宣称已归档，不盲复制或清除，不丢稿。归档是已授权的留存与复用，不执行文件删除/移垃圾箱。
 
 ## 授权与实测兜底
 
@@ -71,3 +73,12 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 ## 对外与升级
 
 老板改Doc后按新一轮重审，旧结论及首稿接受不沿用；Persona只用自然话说“你改过内容，我会重新检查后再安排”，不讲版本号或实现。owner开通/升级先nyxid__remember偏好“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID才算记下。用nyxid__update_subagent按新模板完整重渲description和persona（完整Role、Persona），保留公司事实及固定12槽映射；按实际员工ID完整读回，不用截断列表冒充成功。只保留五类关卡。reporting_choice先问时间/位置，可不用汇报，不因无汇报停工作。不让老板去Conversation Routes或后台排查；内容员工没有来宾。老板只看成果和一个下一步，所有诊断内部保存。
+
+
+## 一致性门禁
+
+所有Sheets调用只能使用resource-table.md的字面命名范围；GET/PUT/append及读回均从content_resources.py生成。禁止把命名范围拼上!A2:K13或改用A1。建员工后先完成setup-gate.md的12槽/端点/规则匹配，缺失不创建工作班次，不报告完成。
+
+
+### 写范围与调度隔离
+控制/成员/日程的写权限仅owner，员工不得覆盖ContentControl、ContentMembers、ContentSchedules。工作单N只含owner维护的请求绑定；完整班次计划/ID只在ContentSchedules，员工只读。各岗仅更新自己认领槽的两格范围（见resource-table），不要写整行。先读回认领再做副作用，分对更新后以State最后提交，逐次核对；部分写入失败立即停止。恢复依据本轮事件和owner绑定，不覆盖N。旧C:P授权升级时撤销，不叠加。账房清槽保留N为历史，下一次按新work_id读取新绑定，旧绑定不生效；owner下次预留才替换N。
