@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "stateStore": "customer-google-sheets",
+  "eventColumns": [
+    "event_id",
+    "work_id",
+    "revision",
+    "stage",
+    "actor_id",
+    "to_role",
+    "at",
+    "text_sha",
+    "image_sha",
+    "input_digest",
+    "payload_json"
+  ],
+  "payloadEnvelope": {
+    "role": "<registered-role>",
+    "input_events": [
+      "<real-upstream-event-id>"
+    ],
+    "data": "<stage-specific-artifact>"
+  },
+  "timestamps": "UTC Unix seconds; display using company IANA zone",
+  "valueInputOption": "RAW",
+  "insertDataOption": "INSERT_ROWS",
+  "eventsAppendOnly": true,
+  "sameEventIdSamePayload": "reuse",
+  "sameEventIdDifferentPayload": "unknown-block",
+  "sourceOfActor": "verified-activity",
+  "noDistributedLock": true,
+  "singlePublisherRequired": true,
+  "imageRequiredInAllTeams": true,
+  "runModes": [
+    "production",
+    "rehearsal"
+  ],
+  "requiredRunFields": [
+    "run_mode",
+    "run_id"
+  ],
+  "reviewPhases": [
+    "pre",
+    "final"
+  ],
+  "rehearsalStage": "rehearsal-passed",
+  "rehearsalIsPublished": false
+}
