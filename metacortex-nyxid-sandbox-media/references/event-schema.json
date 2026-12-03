@@ -1,26 +1,25 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "stateStore": "customer-google-sheets",
   "eventColumns": [
-    "事件编号",
-    "工作编号",
-    "轮次",
-    "阶段",
-    "执行员工ID",
-    "收件角色",
-    "发生时间",
-    "文案hash",
-    "图片hash",
-    "输入digest",
-    "产物JSON",
-    "运行模式",
-    "运行编号",
-    "审稿阶段",
-    "content_fingerprint",
-    "input_fingerprint",
-    "input_snapshot",
+    "event_id",
+    "work_id",
+    "revision",
+    "role",
+    "actor_id",
+    "stage",
+    "at",
+    "run_mode",
+    "run_id",
+    "passed",
+    "score",
+    "issue_paragraphs",
+    "advice",
+    "draft_ref",
+    "input_binding",
     "claim_token",
-    "state_version"
+    "state_version",
+    "receipt"
   ],
   "requiredIdentity": [
     "event_id",
@@ -32,50 +31,24 @@
     "run_mode",
     "run_id"
   ],
-  "payloadEnvelope": {
-    "role": "<registered-role>",
-    "input_events": [
-      "<real-upstream-event-id>"
-    ],
-    "data": "<stage-specific-artifact>"
-  },
-  "artifactReferences": {
-    "draft": [
-      "draft_event_id",
-      "content_fingerprint",
-      "text_snapshot",
-      "source_snapshot",
-      "image_brief"
-    ],
-    "image": [
-      "image_event_id",
-      "input_fingerprint",
-      "input_snapshot"
-    ],
-    "reviews": [
-      "input_fingerprint",
-      "input_snapshot",
-      "passed"
-    ],
-    "publisher": [
-      "input_fingerprint",
-      "input_snapshot"
-    ]
-  },
-  "textNormalization": "CRLF and CR to LF only; preserve all other characters. source_snapshot is exact RAW JSON text.",
+  "reviewFields": [
+    "passed",
+    "score",
+    "issue_paragraphs",
+    "advice",
+    "draft_ref"
+  ],
+  "draftRef": [
+    "doc_id",
+    "revisionId"
+  ],
+  "bodyStorage": "fixed-google-doc-only",
+  "eventsAppendOnly": true,
+  "idleEvents": false,
+  "snapshotsAllowed": false,
   "textHashRequired": false,
   "compositeHashRequired": false,
-  "legacyHashColumnsOptional": true,
-  "timestamps": "UTC Unix seconds; display using company IANA zone",
-  "valueInputOption": "RAW",
-  "insertDataOption": "INSERT_ROWS",
-  "eventsAppendOnly": true,
-  "sameEventIdSamePayload": "reuse",
-  "sameEventIdDifferentPayload": "blocked",
-  "sourceOfActor": "verified-activity",
-  "noDistributedLock": true,
   "singlePublisherRequired": true,
-  "imageRequiredInAllTeams": true,
-  "handoff": "sheets-state-only",
-  "stateContract": "state-machine.json"
+  "stateContract": "state-machine.json",
+  "handoff": "sheets-state-only"
 }

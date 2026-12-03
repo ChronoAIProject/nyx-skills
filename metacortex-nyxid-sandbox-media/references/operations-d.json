@@ -1,0 +1,2140 @@
+{
+  "service": "api-google-workspace",
+  "selection": {
+    "expected_revision": "<read-current>",
+    "all_operations": false,
+    "endpoint_ids": "<resolve operation names to actual endpoint IDs once at setup>",
+    "inputs": "<expand rules below for each actual endpoint ID>"
+  },
+  "slotDocIds": [
+    "{{槽01DocID}}",
+    "{{槽02DocID}}",
+    "{{槽03DocID}}",
+    "{{槽04DocID}}",
+    "{{槽05DocID}}",
+    "{{槽06DocID}}",
+    "{{槽07DocID}}",
+    "{{槽08DocID}}",
+    "{{槽09DocID}}",
+    "{{槽10DocID}}",
+    "{{槽11DocID}}",
+    "{{槽12DocID}}"
+  ],
+  "sheetId": "{{工作表ID}}",
+  "archiveFolderId": "{{归档文件夹ID}}",
+  "dailyDocId": "{{日报DocID}}",
+  "rules": {
+    "docs_get_document": {
+      "path": {
+        "documentId": {
+          "type": "one_of",
+          "values": [
+            "{{槽01DocID}}",
+            "{{槽02DocID}}",
+            "{{槽03DocID}}",
+            "{{槽04DocID}}",
+            "{{槽05DocID}}",
+            "{{槽06DocID}}",
+            "{{槽07DocID}}",
+            "{{槽08DocID}}",
+            "{{槽09DocID}}",
+            "{{槽10DocID}}",
+            "{{槽11DocID}}",
+            "{{槽12DocID}}"
+          ]
+        }
+      },
+      "query": {
+        "fields": {
+          "required": true,
+          "type": "one_of",
+          "values": [
+            "revisionId,body(content(endIndex))",
+            "documentId,revisionId,body(content),namedRanges",
+            "documentId,revisionId,namedRanges"
+          ]
+        },
+        "suggestionsViewMode": {
+          "required": false,
+          "type": "exact",
+          "value": "SUGGESTIONS_INLINE"
+        }
+      }
+    },
+    "publisherWrite": {
+      "path": {
+        "documentId": {
+          "type": "one_of",
+          "values": [
+            "{{槽01DocID}}",
+            "{{槽02DocID}}",
+            "{{槽03DocID}}",
+            "{{槽04DocID}}",
+            "{{槽05DocID}}",
+            "{{槽06DocID}}",
+            "{{槽07DocID}}",
+            "{{槽08DocID}}",
+            "{{槽09DocID}}",
+            "{{槽10DocID}}",
+            "{{槽11DocID}}",
+            "{{槽12DocID}}"
+          ]
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "max_items": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "createNamedRange": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "max_length": 256
+                    },
+                    "range": {
+                      "type": "exact",
+                      "value": {
+                        "startIndex": 1,
+                        "endIndex": 2
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "range"
+                  ]
+                }
+              },
+              "required": [
+                "createNamedRange"
+              ]
+            }
+          },
+          "writeControl": {
+            "type": "object",
+            "properties": {
+              "requiredRevisionId": {
+                "type": "string",
+                "max_length": 256
+              }
+            },
+            "required": [
+              "requiredRevisionId"
+            ]
+          }
+        },
+        "required": [
+          "requests",
+          "writeControl"
+        ]
+      }
+    },
+    "drive_update_file": {
+      "path": {
+        "fileId": {
+          "type": "one_of",
+          "values": [
+            "{{槽01DocID}}",
+            "{{槽02DocID}}",
+            "{{槽03DocID}}",
+            "{{槽04DocID}}",
+            "{{槽05DocID}}",
+            "{{槽06DocID}}",
+            "{{槽07DocID}}",
+            "{{槽08DocID}}",
+            "{{槽09DocID}}",
+            "{{槽10DocID}}",
+            "{{槽11DocID}}",
+            "{{槽12DocID}}"
+          ]
+        }
+      },
+      "query": {
+        "fields": {
+          "required": true,
+          "type": "exact",
+          "value": "id,name"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "max_length": 256
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    "drive_copy_file": {
+      "path": {
+        "fileId": {
+          "type": "one_of",
+          "values": [
+            "{{槽01DocID}}",
+            "{{槽02DocID}}",
+            "{{槽03DocID}}",
+            "{{槽04DocID}}",
+            "{{槽05DocID}}",
+            "{{槽06DocID}}",
+            "{{槽07DocID}}",
+            "{{槽08DocID}}",
+            "{{槽09DocID}}",
+            "{{槽10DocID}}",
+            "{{槽11DocID}}",
+            "{{槽12DocID}}"
+          ]
+        }
+      },
+      "query": {
+        "fields": {
+          "required": true,
+          "type": "exact",
+          "value": "id,name,parents,webViewLink"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "max_length": 256
+          },
+          "parents": {
+            "type": "exact",
+            "value": [
+              "{{归档文件夹ID}}"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "parents"
+        ]
+      }
+    }
+  },
+  "roleGoogleOperations": {
+    "scout": [
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "planner": [
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "writer": [
+      "docs_batch_update_document",
+      "docs_get_document",
+      "drive_update_file",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "studio": [
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "fact-review": [
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "voice-review": [
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "reviewer": [
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "publisher": [
+      "docs_batch_update_document",
+      "docs_get_document",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ],
+    "ledger": [
+      "docs_batch_update_document",
+      "docs_get_document",
+      "drive_copy_file",
+      "drive_update_file",
+      "sheets_append_values",
+      "sheets_get_values",
+      "sheets_update_values"
+    ]
+  },
+  "notes": [
+    "Rules are native InputRules (type/max_length/max_items), closed objects; expand and read back actual endpoint IDs/values before scheduling.",
+    "For writer batchUpdate allow only insertText/deleteContentRange requests, closed schemas and requiredRevisionId; no replaceAllText. For ledger additionally allow deleteNamedRange and index=1 daily insert, scoped to 12 slots plus fixed daily Doc only.",
+    "Sheets paths: spreadsheetId exact company Sheet; ranges one_of fixed work rows A2:P2..A13:P13 and exact company control cells; append only event/media/archive ranges, never 工作单. Bind RAW and INSERT_ROWS queries. Never use blanket endpoint grants when input constraints cannot be applied.",
+    "Reviewer has no Doc or Drive write endpoint. Publisher batchUpdate body is metadata-only; ledger/daily rights never granted to publisher.",
+    "Drive optional get path one_of known slot/folder/daily IDs and fields id,name,parents,webViewLink only. No new archive Doc access is required; copy acknowledgement and stable source guard clear."
+  ],
+  "nativeInputsByRole": {
+    "scout": {
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    "planner": {
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    "writer": {
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "docs_batch_update_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {},
+        "body": {
+          "type": "object",
+          "properties": {
+            "requests": {
+              "type": "array",
+              "max_items": 32,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "insertText": {
+                    "type": "object",
+                    "properties": {
+                      "location": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                          }
+                        },
+                        "required": [
+                          "index"
+                        ]
+                      },
+                      "text": {
+                        "type": "string",
+                        "max_length": 200000
+                      }
+                    },
+                    "required": [
+                      "location",
+                      "text"
+                    ]
+                  },
+                  "deleteContentRange": {
+                    "type": "object",
+                    "properties": {
+                      "range": {
+                        "type": "object",
+                        "properties": {
+                          "startIndex": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                          },
+                          "endIndex": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                          }
+                        },
+                        "required": [
+                          "startIndex",
+                          "endIndex"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "range"
+                    ]
+                  }
+                },
+                "required": []
+              }
+            },
+            "writeControl": {
+              "type": "object",
+              "properties": {
+                "requiredRevisionId": {
+                  "type": "string",
+                  "max_length": 256
+                }
+              },
+              "required": [
+                "requiredRevisionId"
+              ]
+            }
+          },
+          "required": [
+            "requests",
+            "writeControl"
+          ]
+        }
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "drive_update_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "exact",
+            "value": "id,name"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "max_length": 256
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      }
+    },
+    "studio": {
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    "fact-review": {
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    "voice-review": {
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    "reviewer": {
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    "publisher": {
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "docs_batch_update_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {},
+        "body": {
+          "type": "object",
+          "properties": {
+            "requests": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "createNamedRange": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "max_length": 256
+                      },
+                      "range": {
+                        "type": "exact",
+                        "value": {
+                          "startIndex": 1,
+                          "endIndex": 2
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "range"
+                    ]
+                  }
+                },
+                "required": [
+                  "createNamedRange"
+                ]
+              }
+            },
+            "writeControl": {
+              "type": "object",
+              "properties": {
+                "requiredRevisionId": {
+                  "type": "string",
+                  "max_length": 256
+                }
+              },
+              "required": [
+                "requiredRevisionId"
+              ]
+            }
+          },
+          "required": [
+            "requests",
+            "writeControl"
+          ]
+        }
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      }
+    },
+    "ledger": {
+      "sheets_append_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'事件'!A:R",
+              "'媒体回执'!A:O",
+              "'归档'!A:D"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          },
+          "insertDataOption": {
+            "required": true,
+            "type": "exact",
+            "value": "INSERT_ROWS"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "docs_batch_update_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}",
+              "{{日报DocID}}"
+            ]
+          }
+        },
+        "query": {},
+        "body": {
+          "type": "object",
+          "properties": {
+            "requests": {
+              "type": "array",
+              "max_items": 32,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "insertText": {
+                    "type": "object",
+                    "properties": {
+                      "location": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                          }
+                        },
+                        "required": [
+                          "index"
+                        ]
+                      },
+                      "text": {
+                        "type": "string",
+                        "max_length": 200000
+                      }
+                    },
+                    "required": [
+                      "location",
+                      "text"
+                    ]
+                  },
+                  "deleteContentRange": {
+                    "type": "object",
+                    "properties": {
+                      "range": {
+                        "type": "object",
+                        "properties": {
+                          "startIndex": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                          },
+                          "endIndex": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                          }
+                        },
+                        "required": [
+                          "startIndex",
+                          "endIndex"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "range"
+                    ]
+                  },
+                  "deleteNamedRange": {
+                    "type": "object",
+                    "properties": {
+                      "namedRangeId": {
+                        "type": "string",
+                        "max_length": 256
+                      }
+                    },
+                    "required": [
+                      "namedRangeId"
+                    ]
+                  }
+                },
+                "required": []
+              }
+            },
+            "writeControl": {
+              "type": "object",
+              "properties": {
+                "requiredRevisionId": {
+                  "type": "string",
+                  "max_length": 256
+                }
+              },
+              "required": [
+                "requiredRevisionId"
+              ]
+            }
+          },
+          "required": [
+            "requests",
+            "writeControl"
+          ]
+        }
+      },
+      "drive_copy_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "exact",
+            "value": "id,name,parents,webViewLink"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "max_length": 256
+            },
+            "parents": {
+              "type": "exact",
+              "value": [
+                "{{归档文件夹ID}}"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "parents"
+          ]
+        }
+      },
+      "sheets_update_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          },
+          "range": {
+            "type": "one_of",
+            "values": [
+              "'工作单'!A2:P2",
+              "'工作单'!A3:P3",
+              "'工作单'!A4:P4",
+              "'工作单'!A5:P5",
+              "'工作单'!A6:P6",
+              "'工作单'!A7:P7",
+              "'工作单'!A8:P8",
+              "'工作单'!A9:P9",
+              "'工作单'!A10:P10",
+              "'工作单'!A11:P11",
+              "'工作单'!A12:P12",
+              "'工作单'!A13:P13",
+              "'控制'!H2:H2",
+              "'控制'!K2:K2"
+            ]
+          }
+        },
+        "query": {
+          "valueInputOption": {
+            "required": true,
+            "type": "exact",
+            "value": "RAW"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "values": {
+              "type": "array",
+              "max_items": 1,
+              "items": {
+                "type": "array",
+                "max_items": 32,
+                "items": {
+                  "type": "string",
+                  "max_length": 12000
+                }
+              }
+            },
+            "majorDimension": {
+              "type": "exact",
+              "value": "ROWS"
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      },
+      "docs_get_document": {
+        "path": {
+          "documentId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}",
+              "{{日报DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "one_of",
+            "values": [
+              "revisionId,body(content(endIndex))",
+              "documentId,revisionId,body(content),namedRanges",
+              "documentId,revisionId,namedRanges"
+            ]
+          },
+          "suggestionsViewMode": {
+            "required": false,
+            "type": "exact",
+            "value": "SUGGESTIONS_INLINE"
+          }
+        }
+      },
+      "drive_update_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "type": "exact",
+            "value": "id,name"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "max_length": 256
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "sheets_get_values": {
+        "path": {
+          "spreadsheetId": {
+            "type": "exact",
+            "value": "{{工作表ID}}"
+          }
+        },
+        "query": {}
+      }
+    }
+  },
+  "scalarCells": "All scalar Sheets write values use strings; gate/adapter parses slot,revision,state_version,lease_until,attempts numerically."
+}
