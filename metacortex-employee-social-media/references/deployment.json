@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 4,
-  "version": "1.9",
+  "version": "1.11",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.9",
+      "version": "1.11",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "b9bf5a5fc133853376c272ab4f270e2886b2f320f9dd3a3baf2504c2836a290b",
+      "sha256": "4105bb45108aadf169451169f62cdeab6b0963b96dc35f67f96c4757381101ec",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -31,9 +31,9 @@
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.9",
+      "version": "1.11",
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "8fa5fd653fbc08682a23a460533e4f621f0abce84f30960cb31879def509b5e5",
+      "sha256": "acf2a3607769a152eb894d06d5a1eecba457164fa62f748c85f73e09390242f1",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -50,9 +50,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.9",
+      "version": "1.11",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "1dcbea19e682c04256363d20f359f9487d196e3db4a9f5f369227bed4484c7fc",
+      "sha256": "55e10b2fd209f1790229eb9c737c1d5ae00873253b235d43dad516015871efa0",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -70,9 +70,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.9",
+      "version": "1.11",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "e528ccd84038a1eb93379b25a33a35babaca67492e86b522805d3d49e7e3b0c7",
+      "sha256": "41d5bc358aac3b5317b199acb78420185c95b9d8dd883327b45d46a181ac97c6",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -124,11 +124,26 @@
     "xWrites": false,
     "record": "rehearsal-passed",
     "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18",
-    "trigger": "run_schedule_now-or-next-cycle",
-    "handoff": "sheets-state-only"
+    "trigger": "two-rounds-at-shifts",
+    "handoff": "sheets-state-only",
+    "ownerWaits": false
   },
   "coordination": "independent-scheduled-state-workers",
   "schedulePlan": "schedule-plan.json",
   "stateMachine": "state-machine.json",
-  "runtimeOwnerRequired": false
+  "runtimeOwnerRequired": false,
+  "scheduleReconciliation": {
+    "requiredAt": [
+      "onboarding",
+      "upgrade",
+      "urgent",
+      "rehearsal"
+    ],
+    "beforeCompletion": true,
+    "beforeRequest": true,
+    "missing": "create-and-verify",
+    "fallback": "none",
+    "reference": "schedule-reconcile.md",
+    "oneShot": "one-shot-shifts.md"
+  }
 }
