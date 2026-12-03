@@ -9,3 +9,8 @@ owner先读storage-d.md、operations-d.json、schedule-reconcile.md及本角色e
 开通常规日程先问：“团队先每天9点、13点、17点各工作一轮，每天大约消耗的额度区间：按实测更新。你想先用每天三轮，还是换个频率？回我『每天三轮』或你想要的时间就行。”记录work_frequency_choice，等回答后才建cron；已有明确选择沿用，账房每天一次。再问汇报时间/位置，可不用汇报，reporting_choice保存后沿用。真实异步运行证据再判断能工作，不等员工跑完；正式须#3104修复上线并真实带图发帖。内容员工没有来宾，不让老板去Conversation Routes或后台排查。
 
 只保留五类关卡；审批、测试或其他故障只说结果和一个可做的下一步，不说技术名词。彩排采用两轮专用班次，完整/精简/增长按排班表；建好即退出，不等待、不轮询，老板问时读工作单。精简未配账房时，owner维护日程按同一storage-d归档/日报规范执行，维护权限不交给发布员。
+
+
+升级到本模板先暂停本团队运行入口，owner把旧N中的完整shift_plan_json/shift_ids_json按work_id/run_id搬到ContentSchedules并读回，N只留请求绑定；保留真实已建日程ID及时间，不重新建已用短班。owner修改同名ContentOrderStateNN的真实范围为E:F，补建其余两格范围；用expected_revision替换旧selection（不叠加），逐岗完整读回通过新门禁后，恢复原暂停/频率选择。只授本表及固定12槽，既有业务数据保留。
+
+owner写N的请求绑定必须包含work_id；请求与班次映射分别按work_id/run_id存，完整班次只在ContentSchedules。员工不为常规单初始化而写N。
