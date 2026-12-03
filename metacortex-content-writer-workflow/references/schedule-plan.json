@@ -1,52 +1,48 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "timezone": "owner-company-IANA",
   "defaultTimezone": "Asia/Singapore",
   "cycleStarts": [
-    8,
-    10,
-    12,
-    14,
-    16,
-    18,
-    20
+    9,
+    13,
+    17
   ],
   "source": "Auto-X staggered independent schedules; studio precedes two reviews so they inspect the same image",
   "full": {
     "scout": {
       "offsetMinutes": 0,
       "kind": "cron",
-      "expression": "0 8-20/2 * * *"
+      "expression": "0 9,13,17 * * *"
     },
     "planner": {
       "offsetMinutes": 10,
       "kind": "cron",
-      "expression": "10 8-20/2 * * *"
+      "expression": "10 9,13,17 * * *"
     },
     "writer": {
       "offsetMinutes": 20,
       "kind": "cron",
-      "expression": "20 8-20/2 * * *"
+      "expression": "20 9,13,17 * * *"
     },
     "studio": {
       "offsetMinutes": 30,
       "kind": "cron",
-      "expression": "30 8-20/2 * * *"
+      "expression": "30 9,13,17 * * *"
     },
     "fact-review": {
-      "offsetMinutes": 45,
+      "offsetMinutes": 40,
       "kind": "cron",
-      "expression": "45 8-20/2 * * *"
+      "expression": "40 9,13,17 * * *"
     },
     "voice-review": {
-      "offsetMinutes": 60,
+      "offsetMinutes": 50,
       "kind": "cron",
-      "expression": "0 9-21/2 * * *"
+      "expression": "50 9,13,17 * * *"
     },
     "publisher": {
-      "offsetMinutes": 75,
+      "offsetMinutes": 60,
       "kind": "cron",
-      "expression": "15 9-21/2 * * *"
+      "expression": "0 10,14,18 * * *"
     },
     "ledger": {
       "offsetMinutes": null,
@@ -58,22 +54,22 @@
     "writer": {
       "offsetMinutes": 0,
       "kind": "cron",
-      "expression": "0 8-20/2 * * *"
+      "expression": "0 9,13,17 * * *"
     },
     "studio": {
-      "offsetMinutes": 15,
+      "offsetMinutes": 10,
       "kind": "cron",
-      "expression": "15 8-20/2 * * *"
+      "expression": "10 9,13,17 * * *"
     },
     "reviewer": {
-      "offsetMinutes": 30,
+      "offsetMinutes": 20,
       "kind": "cron",
-      "expression": "30 8-20/2 * * *"
+      "expression": "20 9,13,17 * * *"
     },
     "publisher": {
-      "offsetMinutes": 45,
+      "offsetMinutes": 30,
       "kind": "cron",
-      "expression": "45 8-20/2 * * *"
+      "expression": "30 9,13,17 * * *"
     }
   },
   "growthExtra": {
@@ -115,7 +111,7 @@
     "tool": "nyxid__create_schedule",
     "kind": "at",
     "rounds": 2,
-    "spacingMinutes": 5,
+    "spacingMinutes": 10,
     "maxRuns": 1,
     "graceSeconds": 240,
     "baseLeadMinutes": 2,
@@ -128,60 +124,79 @@
     "lite": {
       "writer": [
         0,
-        20
+        40
       ],
       "studio": [
-        5,
-        25
+        10,
+        50
       ],
       "reviewer": [
-        10,
-        30
+        20,
+        60
       ],
       "publisher": [
-        15,
-        35
+        30,
+        70
       ]
     },
     "full": {
       "scout": [
         0,
-        40
+        80
       ],
       "planner": [
-        5,
-        45
+        10,
+        90
       ],
       "writer": [
-        10,
-        50
+        20,
+        100
       ],
       "studio": [
-        15,
-        55
+        30,
+        110
       ],
       "fact-review": [
-        20,
-        60
+        40,
+        120
       ],
       "voice-review": [
-        25,
-        65
+        50,
+        130
       ],
       "publisher": [
-        30,
-        70
+        60,
+        140
       ],
       "ledger": [
-        35,
-        75
+        70,
+        150
       ]
     },
     "growthSidecar": {
       "brand-watch": [
         0,
-        20
+        40
       ]
     }
+  },
+  "defaultFrequency": {
+    "roundsPerDay": 3,
+    "ownerSelectable": true,
+    "costRange": "按实测更新",
+    "selection": "work_frequency_choice",
+    "preserveExistingChoice": true
+  },
+  "entry": {
+    "first": "minimal-state-before-references",
+    "range": "'工作单'!A2:K13",
+    "idle": "return-no-events",
+    "referencesOnIdle": false,
+    "firstRoleIntake": {
+      "full": "scout",
+      "lite": "writer",
+      "growth": "writer"
+    },
+    "firstRoleInstruction": "regular instruction sets intake_due=true only for scheduled first role; after free-slot gate reread due plan and budget before reservation"
   }
 }
