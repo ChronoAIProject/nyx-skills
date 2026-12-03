@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 5,
-  "version": "1.13",
+  "version": "1.14",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,7 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.13",
-      "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "de2744cbcb512b506ca560618e6e794ecec2dce15f44c825eabccb2395f796ae",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -26,14 +24,14 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
+      "sha256": "dd718636819c047e48d3c5464a240c4842fa32415bfd8f169a4fc1c907283677"
     },
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.13",
-      "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "cdb966b3fd7c58239a692880cfa9d6866254e31d8b5888c044cec0fb2e4394f0",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -45,14 +43,14 @@
         "metacortex-google-workspace-records",
         "metacortex-nyxid-employee-setup"
       ],
-      "closureCount": 7
+      "closureCount": 7,
+      "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
+      "sha256": "7dc67e4f1b707979055595e97e7f9a463974a345ede0e4a04b200536f4270b55"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.13",
-      "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "26ecf39d110e3f2e7bb6ecabc216c10152995e816509d101d46363af41d51758",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -65,14 +63,14 @@
         "metacortex-nyxid-employee-setup",
         "metacortex-nyxid-sandbox-media"
       ],
-      "closureCount": 8
+      "closureCount": 8,
+      "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
+      "sha256": "05c76599f0da42ce6e57d33c2e442a4c6dd98919aa8ef34d5f7c79b9da05f84a"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.13",
-      "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "ed47adba5b580567f17d98292550ca823af27e5ac4a35e59546e3a023093a88f",
+      "version": "1.14",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,7 +83,9 @@
         "metacortex-nyxid-employee-setup",
         "metacortex-x-approved-publishing"
       ],
-      "closureCount": 8
+      "closureCount": 8,
+      "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
+      "sha256": "269ded58c0e4f2b367ab4efe103f724b9f05334776939d4eb98a9e25d74805d5"
     },
     {
       "role": "brand-watch",
@@ -150,7 +150,19 @@
     "trigger": "two-rounds-at-shifts",
     "handoff": "sheets-state-only",
     "ownerWaits": false,
-    "spacingMinutes": 10
+    "spacingPolicy": "role-duration",
+    "durationMinutesByRole": {
+      "scout": 10,
+      "planner": 10,
+      "writer": 10,
+      "studio": 30,
+      "fact-review": 10,
+      "voice-review": 10,
+      "reviewer": 10,
+      "publisher": 10,
+      "ledger": 10,
+      "brand-watch": 10
+    }
   },
   "coordination": "independent-scheduled-state-workers",
   "schedulePlan": "schedule-plan.json",

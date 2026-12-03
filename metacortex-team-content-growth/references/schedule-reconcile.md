@@ -17,15 +17,15 @@
 缺日程或补建失败均保留未完成，禁止退回统筹。
 
 1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。继承暂停/撤回，不为彩排解除；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程时先补齐，不退回消息派活。
-2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据放本行input_binding：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
-3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。精简writer/studio/reviewer/publisher分别T0+0/+10/+20/+30，第二轮+40/+50/+60/+70。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+40/+50/+60/+70，第二轮+80/+90/+100/+110/+120/+130/+140/+150，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+40只处理本行主题，不占内容行状态。
+2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据仅由owner写ContentSchedules，按work_id/run_id索引：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
+3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。按岗位预算累加：工作室30分钟、其余10分钟。精简writer/studio/reviewer/publisher分别T0+0/+10/+40/+50，第二轮+60/+70/+100/+110。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+60/+70/+80/+90，第二轮+100/+110/+120/+130/+160/+170/+180/+190，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+60只处理本行主题，不占内容行状态。预算是排班预估，不是实测承诺。
 4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:先只读state_range，无事静默退出+固定本表ID+work_id+revision+run_id+run_mode+本人岗位+shift_id+只处理这一行+本岗输入状态+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
 5. 完整分页/分片list_schedules读回每个at的真实ID、delivery.agent_id、时间、max_runs=1和完整instruction；保存并核对shift_ids_json，完成后shift_status=scheduled才报告“彩排已经安排好，团队会接着做”。如果部分创建失败或结果不明，保存真实已建项，先查同一shift_id再补缺；不盲建、不挪已用T0、不删常规日程。过期且未建的班次如实记missed；不擅自造第三轮或次日核对。配置失败不报安排完成，不报彩排通过。
 6. 建好即退出。明确禁止调用nyxid__message_subagent、nyxid__wait_for_subagents（含无前缀别名）转交、催办或等待工作。明确禁止用nyxid__list_notifications等待轮询，包括空列表重查、配合sleep或另排“次日13:15核对”。list_schedules只用于本次配置/补缺的有限读回，不持续查运行；老板没问时不再启动NyxBot等待任务。已有日常汇报选择保留，不为这次完成另建owner汇报/检查日程。
 
 ### 专用班次的员工入口与隔离
 
-员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位核对revision/run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在70/150分钟完成。
+员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位核对revision/run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在110/190分钟完成。
 
 常规cron最多3条，但跳过dispatch_mode=at-shifts且仍保留班次控制的行；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
 
