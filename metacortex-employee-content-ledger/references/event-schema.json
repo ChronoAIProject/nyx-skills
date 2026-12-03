@@ -1,18 +1,36 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "stateStore": "customer-google-sheets",
   "eventColumns": [
+    "事件编号",
+    "工作编号",
+    "轮次",
+    "阶段",
+    "执行员工ID",
+    "收件角色",
+    "发生时间",
+    "文案hash",
+    "图片hash",
+    "输入digest",
+    "产物JSON",
+    "运行模式",
+    "运行编号",
+    "审稿阶段",
+    "content_fingerprint",
+    "input_fingerprint",
+    "input_snapshot",
+    "claim_token",
+    "state_version"
+  ],
+  "requiredIdentity": [
     "event_id",
     "work_id",
     "revision",
-    "stage",
+    "role",
     "actor_id",
-    "to_role",
-    "at",
-    "text_sha",
-    "image_sha",
-    "input_digest",
-    "payload_json"
+    "stage",
+    "run_mode",
+    "run_id"
   ],
   "payloadEnvelope": {
     "role": "<registered-role>",
@@ -21,28 +39,43 @@
     ],
     "data": "<stage-specific-artifact>"
   },
+  "artifactReferences": {
+    "draft": [
+      "draft_event_id",
+      "content_fingerprint",
+      "text_snapshot",
+      "source_snapshot",
+      "image_brief"
+    ],
+    "image": [
+      "image_event_id",
+      "input_fingerprint",
+      "input_snapshot"
+    ],
+    "reviews": [
+      "input_fingerprint",
+      "input_snapshot",
+      "passed"
+    ],
+    "publisher": [
+      "input_fingerprint",
+      "input_snapshot"
+    ]
+  },
+  "textNormalization": "CRLF and CR to LF only; preserve all other characters. source_snapshot is exact RAW JSON text.",
+  "textHashRequired": false,
+  "compositeHashRequired": false,
+  "legacyHashColumnsOptional": true,
   "timestamps": "UTC Unix seconds; display using company IANA zone",
   "valueInputOption": "RAW",
   "insertDataOption": "INSERT_ROWS",
   "eventsAppendOnly": true,
   "sameEventIdSamePayload": "reuse",
-  "sameEventIdDifferentPayload": "unknown-block",
+  "sameEventIdDifferentPayload": "blocked",
   "sourceOfActor": "verified-activity",
   "noDistributedLock": true,
   "singlePublisherRequired": true,
   "imageRequiredInAllTeams": true,
-  "runModes": [
-    "production",
-    "rehearsal"
-  ],
-  "requiredRunFields": [
-    "run_mode",
-    "run_id"
-  ],
-  "reviewPhases": [
-    "pre",
-    "final"
-  ],
-  "rehearsalStage": "rehearsal-passed",
-  "rehearsalIsPublished": false
+  "handoff": "sheets-state-only",
+  "stateContract": "state-machine.json"
 }
