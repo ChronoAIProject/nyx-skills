@@ -131,7 +131,7 @@ def operation_inputs(role,resources):
                 rule['query']['valueInputOption']=qp('RAW')
                 if tool=='sheets_append_values':rule['query']['insertDataOption']=qp('INSERT_ROWS')
                 # Encode scalar cells as strings. Readers parse numeric state values.
-                rule['body']=obj({'values':array(array(text(12000),14 if tool=='sheets_update_values' else 18),1),'majorDimension':exact('ROWS')},['values'])
+                rule['body']=obj({'values':array(array(text(12000),2 if tool=='sheets_update_values' else 18),1),'majorDimension':exact('ROWS')},['values'])
             bound[tool]=rule
         elif tool=='docs_get_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
