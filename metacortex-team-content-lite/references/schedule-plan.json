@@ -189,7 +189,7 @@
   },
   "entry": {
     "first": "minimal-state-before-references",
-    "range": "'工作单'!A2:K13",
+    "range": "ContentGate",
     "idle": "return-no-events",
     "referencesOnIdle": false,
     "firstRoleIntake": {

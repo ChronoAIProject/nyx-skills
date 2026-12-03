@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 4,
-  "version": "1.12",
+  "version": "1.13",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "af09f2fca83ab39b90b08619ca4e4f4359eb2fbc78b6b5eeb1a28531da901c10",
+      "sha256": "de2744cbcb512b506ca560618e6e794ecec2dce15f44c825eabccb2395f796ae",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -31,9 +31,9 @@
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "e685a1d9dbdf57f2e3432d54d99142b0561011a53994132f60d04593f6561254",
+      "sha256": "cdb966b3fd7c58239a692880cfa9d6866254e31d8b5888c044cec0fb2e4394f0",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -50,9 +50,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "bb5e4c97ad3d79582b8d2c2c85c9d986609c42a5339bfaba62f2b8424d1ce926",
+      "sha256": "26ecf39d110e3f2e7bb6ecabc216c10152995e816509d101d46363af41d51758",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -70,9 +70,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.12",
+      "version": "1.13",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "7bf6b6f8d1964c5f33887c4fd463e92fae2d691f7c2d12f5076272bee924956d",
+      "sha256": "ed47adba5b580567f17d98292550ca823af27e5ac4a35e59546e3a023093a88f",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
