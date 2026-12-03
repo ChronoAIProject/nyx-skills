@@ -11,5 +11,8 @@
   "owner_upgrade": "已更新到最新版",
   "owner_upgrade_wait": "我正在处理，好了告诉你",
   "owner_reporting": "你想什么时候、多久收到一次汇报？建议每天打烊后一次，回我“每天21:00发到这里”或“不用汇报”就行。",
-  "owner_upgrade_retry": "回我『继续』，我接着帮你完成更新，可以吗？"
+  "owner_upgrade_retry": "回我『继续』，我接着帮你完成更新，可以吗？",
+  "owner_group_setup": "能把管家拉进群，在群信息里设成管理员，再由你在群里 @ 它说一句“大家好”吗？三步做完回我『好了』就行。",
+  "owner_group_admin_check": "能在群信息里确认管家已设为管理员吗？确认后回我『已设管理员』就行。",
+  "owner_group_say_hello": "能用你自己的 Telegram 账号，在刚才的群里 @ 管家说一句“大家好”吗？做完回我『好了』就行。"
 }
