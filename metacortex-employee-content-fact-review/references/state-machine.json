@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "storage": "customer-google-sheets",
+  "version": 2,
+  "storage": "fixed-google-doc-and-sheet-slots",
   "coordination": "independent-scheduled-state-workers",
   "claim": "reread-token-lease",
   "atomicCAS": false,
@@ -91,7 +91,8 @@
     "awaiting-approval",
     "blocked",
     "unknown",
-    "done:skipped"
+    "done:skipped",
+    "free"
   ],
   "failure": {
     "transient": "original-input-state",
@@ -99,5 +100,9 @@
     "retry-limit": "blocked",
     "publish-ambiguous": "unknown"
   },
-  "source": "Auto-X contract sections 3, 7, 10; adapted to Sheets and mandatory images"
+  "source": "Auto-X contract sections 3, 7, 10; adapted to Sheets and mandatory images",
+  "slots": 12,
+  "idleRange": "'工作单'!A2:K13",
+  "revisionChange": "invalidate reviews, increment editing revision, return revise",
+  "archive": "verified copy and archive-row readback before conditional clear; preserve slot/doc_id"
 }
