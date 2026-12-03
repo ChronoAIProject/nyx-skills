@@ -1,6 +1,6 @@
 ---
 name: cloud-bill-review-gcp
-version: "0.2"
+version: "0.3"
 description: "GCP 月度账单环比差异分析与付款审批说明撰写 云成本 账单复核 cloud bill review gcp bigquery billing export invoice variance. 当用户给出 GCP 发票、代理商明细表、技术同事的按项目分摊表，或问「GCP 账单为什么涨了」「这个月比上月贵在哪」「GCP 付款事由怎么写」「审批里问网络费为什么涨」「GCP 折扣是多少」「新开服务器花了多少」时使用。只读查 BigQuery 账单导出。产出：差异拆解（税、账期错位、真实用量分项）、给技术同事的确认问题、付款事由、审批评论回复、一句话结论。全部使用中文。"
 metadata:
   category: tool-based
@@ -52,7 +52,7 @@ metadata:
 SQL 通用写法：
 - 净额：`SUM(cost) + SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c), 0))`
 - 用量日期一律用太平洋时间（GCP 按它切月）：`DATE(usage_start_time, 'America/Los_Angeles')`
-- **必须分区裁剪**：`_PARTITIONTIME BETWEEN TIMESTAMP('窗口起点前5天') AND TIMESTAMP('窗口终点后10天')`，不加会扫全表
+- **必须分区裁剪**：`_PARTITIONTIME BETWEEN TIMESTAMP('窗口起点前5天') AND TIMESTAMP('窗口终点后40天')`，不加会扫全表。上界留到 40 天，是因为有的用量在月末之后一两周才导出、记到下个月发票上；窗口太紧会漏掉它们，账期错位就算不准
 - 数据滞后约 1 天，当月窗口截到昨天
 
 ## 工作流程
@@ -182,10 +182,11 @@ SQL 通用写法：
 | `<项目ID-1>`、`<项目ID-2>` | 要逐日比对流量的两个项目（Q4） | |
 | `{{计量表名}}` | `{{GKE_METERING_TABLE}}` 那一行的完整表名（Q5，查询所在项目也用那一行的） | |
 
-分区裁剪的窗口已经写在查询里，不用另填。查询里叫 base 的列是基期那一个月，叫 curr 的是本期首日到本期末日。
+分区裁剪的窗口已经写在查询里（账单查询到本期末日后 40 天，Q5 的计量表是 10 天），不用另填，也不要改。查询里叫 base 的列是基期那一个月，叫 curr 的是本期首日到本期末日。
 
 两种情况要注意：
 - 基期和本期不相邻（例如拿 5 月对 7 月，因为 6 月不正常）：可以直接套，base 只算基期那一个月，中间的月份不计入任何一列；Q1 和 Q9 会把中间的月份也列出来。
+- 本期结束还不到两周就复核：晚到的用量可能还没导出，Q1 算出的账期错位会差一点，结论里写一句「月末后两周内的数，可能还有晚到的用量」。
 - 本期还没过完：Q3 跳过（它要看本期结束之后的计费）；Q2、Q5、Q7、Q8 的 base 是整月、curr 是不满一个月，不能直接相减或按差值排序，只看 Q4、Q9 的日序列。
 
 Q1 对账 + 账期错位：
@@ -195,7 +196,7 @@ SELECT invoice.month AS inv,
   ROUND(SUM(cost),2) AS gross,
   ROUND(SUM(cost)+SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) c),0)),2) AS net
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND (invoice.month IN ('<基期月>','<本期月>')
        OR DATE(usage_start_time,'America/Los_Angeles') BETWEEN '<基期首日>' AND '<本期末日>')
 GROUP BY 1,2 ORDER BY 1,2
@@ -214,7 +215,7 @@ SELECT project.id AS p,
   ROUND(SUM(IF(DATE(usage_start_time,'America/Los_Angeles') <  DATE_ADD(DATE '<基期首日>', INTERVAL 1 MONTH),cost,0)),0) AS base,
   ROUND(SUM(IF(DATE(usage_start_time,'America/Los_Angeles') >= '<本期首日>',cost,0)),0) AS curr
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND DATE(usage_start_time,'America/Los_Angeles') BETWEEN '<基期首日>' AND '<本期末日>'
   AND resource.name IS NOT NULL
 GROUP BY 1,2,3
@@ -222,7 +223,7 @@ HAVING ABS(curr-base) >= 20
 ORDER BY ABS(curr-base) DESC LIMIT 60
 ```
 
-Q3 本期末还在、下个月仍在计费的资源（查 VM 停了之后盘还在不在收钱）。结果里也会有正常运行的资源：`last_d` 等于结果里最大那个日期的是还在跑的；要找的是同一台机器的 VM 行已经没有、磁盘行还在的：
+Q3 本期末还在、下个月仍在计费的资源（查 VM 停了之后盘还在不在收钱）。结果里也会有正常运行的资源：`last_d` 等于结果里最大那个日期的是还在跑的；要找的是同一台机器的 VM 行已经没有、磁盘行还在的。`next_so_far` 是本期末日之后到数据最新一天的费用，最多 40 天，隔久了再跑会超过一个月：
 ```sql
 SELECT project.id AS p,
   CASE WHEN sku.description LIKE '%Instance Core%' OR sku.description LIKE '%Instance Ram%' THEN 'VM'
@@ -233,7 +234,7 @@ SELECT project.id AS p,
   MAX(DATE(usage_start_time,'America/Los_Angeles')) AS last_d,
   ROUND(SUM(IF(DATE(usage_start_time,'America/Los_Angeles') > '<本期末日>',cost,0)),0) AS next_so_far
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<本期末日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<本期末日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND DATE(usage_start_time,'America/Los_Angeles') >= DATE_SUB(DATE '<本期末日>', INTERVAL 2 DAY)
   AND project.id = '<项目ID>' AND resource.name IS NOT NULL
 GROUP BY 1,2,3
@@ -245,7 +246,7 @@ Q4 本期网络 / 传输流量逐日（按方向，含快照跨区传输）：
 SELECT DATE(usage_start_time,'America/Los_Angeles') AS d, project.id AS p, sku.description AS sku,
   ROUND(SUM(usage.amount_in_pricing_units),0) AS gib, ROUND(SUM(cost),0) AS usd
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<本期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<本期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND DATE(usage_start_time,'America/Los_Angeles') BETWEEN '<本期首日>' AND '<本期末日>'
   AND project.id IN ('<项目ID-1>','<项目ID-2>')
   AND (sku.description LIKE '%Data Transfer%' OR sku.description LIKE '%Data Processing%'
@@ -273,7 +274,7 @@ Q6 折扣构成：
 ```sql
 SELECT invoice.month AS inv, cr.type AS credit_type, ROUND(SUM(cr.amount),2) AS amt
 FROM `{{表名}}`, UNNEST(credits) cr
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND invoice.month IN ('<基期月>','<本期月>')
 GROUP BY 1,2 ORDER BY 1,2
 ```
@@ -290,7 +291,7 @@ SELECT project.id AS p,
   ROUND(SUM(IF(DATE(usage_start_time,'America/Los_Angeles') <  DATE_ADD(DATE '<基期首日>', INTERVAL 1 MONTH), cost, 0)),2) AS base_gross,
   ROUND(SUM(IF(DATE(usage_start_time,'America/Los_Angeles') >= '<本期首日>', cost, 0)),2) AS curr_gross
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND DATE(usage_start_time,'America/Los_Angeles') BETWEEN '<基期首日>' AND '<本期末日>'
 GROUP BY 1,2
 ORDER BY ABS(curr_net - base_net) DESC
@@ -304,7 +305,7 @@ SELECT service.description AS svc, sku.description AS sku,
   COUNT(DISTINCT IF(DATE(usage_start_time,'America/Los_Angeles') <  DATE_ADD(DATE '<基期首日>', INTERVAL 1 MONTH), resource.name, NULL)) AS base_res,
   COUNT(DISTINCT IF(DATE(usage_start_time,'America/Los_Angeles') >= '<本期首日>', resource.name, NULL)) AS curr_res
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND DATE(usage_start_time,'America/Los_Angeles') BETWEEN '<基期首日>' AND '<本期末日>'
   AND project.id = '<项目ID>'
 GROUP BY 1,2
@@ -321,7 +322,7 @@ SELECT DATE(usage_start_time,'America/Los_Angeles') AS d,
                AND (service.description = 'Networking' OR LOWER(sku.description) LIKE '%data transfer%'
                     OR LOWER(sku.description) LIKE '%egress%' OR LOWER(sku.description) LIKE '%data processing%'), cost, 0)),0) AS network
 FROM `{{表名}}`
-WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 10 DAY))
+WHERE _PARTITIONTIME BETWEEN TIMESTAMP(DATE_SUB(DATE '<基期首日>', INTERVAL 5 DAY)) AND TIMESTAMP(DATE_ADD(DATE '<本期末日>', INTERVAL 40 DAY))
   AND DATE(usage_start_time,'America/Los_Angeles') BETWEEN '<基期首日>' AND '<本期末日>'
   AND project.id = '<项目ID>'
 GROUP BY 1 ORDER BY 1
