@@ -1470,6 +1470,16 @@
       ]
     },
     {
+      "name": "metacortex-content-scout-workflow",
+      "source": "./metacortex-content-scout-workflow",
+      "description": "只搜集和核对公开线索，按文图同轮记录交给下一位。",
+      "version": "1.8",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
       "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
