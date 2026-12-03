@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "full",
   "employeeCount": 8,
-  "version": "1.9",
+  "version": "1.10",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,9 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "af5dd1334129d88faa04a2baa3e0e20b75364d80073f41bd48850e7c1ee7e6b5",
+      "sha256": "730cac658e0817a6a483ce581680a5ea5992dbf7dcc53788fee543359e0ce954",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -33,9 +33,9 @@
     {
       "role": "planner",
       "root": "metacortex-employee-content-planner",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
-      "sha256": "c0677ec296772cd091d8bc7c7dc9a8dbd5501a6ac2f5b320913500bca1cea34f",
+      "sha256": "16ad09aaf77d79a7384a84d2df2ea1711aa00e4e353d198418e06d83b85168df",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -52,9 +52,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "b9bf5a5fc133853376c272ab4f270e2886b2f320f9dd3a3baf2504c2836a290b",
+      "sha256": "1a372188c6ea09512a6994ee785e17cf938e6a32e45b6a65149ca04045272f50",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -71,9 +71,9 @@
     {
       "role": "fact-review",
       "root": "metacortex-employee-content-fact-review",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
-      "sha256": "3795a2f83dd12be23b9ae207c21566d282ccb8c057b31ea6dddd0bdce6e8677b",
+      "sha256": "6f278638506861cc34f86ea3a1e72003c12af303478409b924905682bc7e9f8e",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -90,9 +90,9 @@
     {
       "role": "voice-review",
       "root": "metacortex-employee-content-voice-review",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
-      "sha256": "85185867b5252b65598b30376273d0e9b6e101aadb1bf6a2b73dca869f178c19",
+      "sha256": "d6864462d2106027f6730a24eaaa1e224777f20fd30a06ead095ee20bd9803b7",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -109,9 +109,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "1dcbea19e682c04256363d20f359f9487d196e3db4a9f5f369227bed4484c7fc",
+      "sha256": "1f6a6d147a712e2b9276bfbf6f299be06c526ed6474b822538ffbde147c2fed2",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -129,9 +129,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "e528ccd84038a1eb93379b25a33a35babaca67492e86b522805d3d49e7e3b0c7",
+      "sha256": "47d4e0e8ad91befd26b4d09bf795e5591e2bab3a2b68390260da8a4560681d6d",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -149,9 +149,9 @@
     {
       "role": "ledger",
       "root": "metacortex-employee-content-ledger",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
-      "sha256": "1f1b0936f368de31de40c94ee85c3880b7448a9db71ccc51762c6ba97ca430aa",
+      "sha256": "97fd515eeeb0d9422727f46e920fb005fc335d2a0d6cfbc95179e30880db63a9",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -208,5 +208,18 @@
   "coordination": "independent-scheduled-state-workers",
   "schedulePlan": "schedule-plan.json",
   "stateMachine": "state-machine.json",
-  "runtimeOwnerRequired": false
+  "runtimeOwnerRequired": false,
+  "scheduleReconciliation": {
+    "requiredAt": [
+      "onboarding",
+      "upgrade",
+      "urgent",
+      "rehearsal"
+    ],
+    "beforeCompletion": true,
+    "beforeRequest": true,
+    "missing": "create-and-verify",
+    "fallback": "none",
+    "reference": "schedule-reconcile.md"
+  }
 }
