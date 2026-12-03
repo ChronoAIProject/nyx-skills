@@ -1583,7 +1583,7 @@
       "name": "metacortex-employee-content-publisher",
       "source": "./metacortex-employee-content-publisher",
       "description": "建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。",
-      "version": "1.9",
+      "version": "1.10",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1593,7 +1593,7 @@
       "name": "metacortex-employee-content-reviewer",
       "source": "./metacortex-employee-content-reviewer",
       "description": "建立一位综合审稿，只审稿，分别检查事实和语气，自动交接成果并按你的选择汇报。",
-      "version": "1.9",
+      "version": "1.10",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1603,7 +1603,7 @@
       "name": "metacortex-employee-content-scout",
       "source": "./metacortex-employee-content-scout",
       "description": "建立一位情报员，只搜集和核对公开线索，自动交接成果并按你的选择汇报。",
-      "version": "1.9",
+      "version": "1.10",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1613,7 +1613,7 @@
       "name": "metacortex-employee-content-studio",
       "source": "./metacortex-employee-content-studio",
       "description": "建立一位配图工作室，只为已写好的内容制作和核对配图，自动交接成果并按你的选择汇报。",
-      "version": "1.9",
+      "version": "1.10",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1623,7 +1623,7 @@
       "name": "metacortex-employee-content-voice-review",
       "source": "./metacortex-employee-content-voice-review",
       "description": "建立一位语气审稿，只审读者价值、品牌语气和原创表达，自动交接成果并按你的选择汇报。",
-      "version": "1.9",
+      "version": "1.10",
       "keywords": [
         "ai-employee",
         "employee"
