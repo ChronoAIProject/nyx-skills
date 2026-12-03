@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "storage": "customer-google-sheets",
+  "coordination": "independent-scheduled-state-workers",
+  "claim": "reread-token-lease",
+  "atomicCAS": false,
+  "maxItemsPerRun": 3,
+  "maxRetries": 2,
+  "full": {
+    "requested": {
+      "role": "scout",
+      "next": "signal"
+    },
+    "signal": {
+      "role": "planner",
+      "next": "brief"
+    },
+    "brief": {
+      "role": "writer",
+      "next": "drafted"
+    },
+    "revise": {
+      "role": "writer",
+      "next": "drafted"
+    },
+    "drafted": {
+      "role": "studio",
+      "next": "checked"
+    },
+    "checked": {
+      "role": "fact-review",
+      "next": "fact-checked"
+    },
+    "fact-checked": {
+      "role": "voice-review",
+      "next": "reviewed"
+    },
+    "reviewed": {
+      "role": "publisher",
+      "next": "ready-auto"
+    },
+    "ready-auto": {
+      "role": "publisher",
+      "next": [
+        "done:published",
+        "done:rehearsal"
+      ]
+    },
+    "awaiting-approval": {
+      "role": "publisher",
+      "next": "ready-auto",
+      "requires": "real-current-owner-approval"
+    }
+  },
+  "lite": {
+    "brief": {
+      "role": "writer",
+      "next": "drafted"
+    },
+    "revise": {
+      "role": "writer",
+      "next": "drafted"
+    },
+    "drafted": {
+      "role": "studio",
+      "next": "checked"
+    },
+    "checked": {
+      "role": "reviewer",
+      "next": "reviewed"
+    },
+    "reviewed": {
+      "role": "publisher",
+      "next": "ready-auto"
+    },
+    "ready-auto": {
+      "role": "publisher",
+      "next": [
+        "done:published",
+        "done:rehearsal"
+      ]
+    },
+    "awaiting-approval": {
+      "role": "publisher",
+      "next": "ready-auto",
+      "requires": "real-current-owner-approval"
+    }
+  },
+  "special": [
+    "running",
+    "awaiting-approval",
+    "blocked",
+    "unknown",
+    "done:skipped"
+  ],
+  "failure": {
+    "transient": "original-input-state",
+    "quality": "revise",
+    "retry-limit": "blocked",
+    "publish-ambiguous": "unknown"
+  },
+  "source": "Auto-X contract sections 3, 7, 10; adapted to Sheets and mandatory images"
+}
