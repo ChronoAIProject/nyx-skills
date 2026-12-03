@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 5,
-  "version": "1.8",
+  "version": "1.10",
   "installedOn": "distinct-specialist-agents",
-  "coordinator": "owner-nyxbot",
+  "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
   "runtimeStatus": "blocked-platform-bug: NyxID#3104",
   "automaticInstallAllowedNow": false,
@@ -12,9 +12,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "11a7c70464dd5cf7e7393b0820d55fb3d61f4c043772c04fc8ad7ef0eb50568a",
+      "sha256": "1a372188c6ea09512a6994ee785e17cf938e6a32e45b6a65149ca04045272f50",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -31,9 +31,9 @@
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "9f7cb44cc8fc6952c7a2764c434fc5b26fc95245e4e2809c7ff0a5ea4ba21139",
+      "sha256": "6acea3a5d60760d03928431f0908cf2ee594ea8e4314dc65edc7e302beaf5710",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -50,9 +50,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "cbaa2bda9f59af9e97d510167d3546b73a3906f7c656d26ded69aa405fa935c5",
+      "sha256": "1f6a6d147a712e2b9276bfbf6f299be06c526ed6474b822538ffbde147c2fed2",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -70,9 +70,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "592ff19fcf76bccd72ed52503d20119bf59287f2b02fa477435707e7cdb6cd98",
+      "sha256": "47d4e0e8ad91befd26b4d09bf795e5591e2bab3a2b68390260da8a4560681d6d",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -146,6 +146,25 @@
     "sandboxCalls": false,
     "xWrites": false,
     "record": "rehearsal-passed",
-    "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18"
+    "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18",
+    "trigger": "run_schedule_now-or-next-cycle",
+    "handoff": "sheets-state-only"
+  },
+  "coordination": "independent-scheduled-state-workers",
+  "schedulePlan": "schedule-plan.json",
+  "stateMachine": "state-machine.json",
+  "runtimeOwnerRequired": false,
+  "scheduleReconciliation": {
+    "requiredAt": [
+      "onboarding",
+      "upgrade",
+      "urgent",
+      "rehearsal"
+    ],
+    "beforeCompletion": true,
+    "beforeRequest": true,
+    "missing": "create-and-verify",
+    "fallback": "none",
+    "reference": "schedule-reconcile.md"
   }
 }
