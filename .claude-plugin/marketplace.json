@@ -1512,7 +1512,7 @@
       "name": "metacortex-content-writer-workflow",
       "source": "./metacortex-content-writer-workflow",
       "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1552,7 +1552,7 @@
       "name": "metacortex-employee-content-fact-review",
       "source": "./metacortex-employee-content-fact-review",
       "description": "建立一位事实审稿，只查文案和图片中的事实与承诺，自动交接成果并按你的选择汇报。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1562,7 +1562,7 @@
       "name": "metacortex-employee-content-ledger",
       "source": "./metacortex-employee-content-ledger",
       "description": "建立一位内容账房，只做内容工作对账和日报，自动交接成果并按你的选择汇报。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1572,7 +1572,7 @@
       "name": "metacortex-employee-content-planner",
       "source": "./metacortex-employee-content-planner",
       "description": "建立一位选题员，只把线索变成可写的选题，自动交接成果并按你的选择汇报。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1754,7 +1754,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "workflow"
