@@ -1512,7 +1512,7 @@
       "name": "metacortex-reception-workflow",
       "source": "./metacortex-reception-workflow",
       "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。",
-      "version": "1.6",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1522,7 +1522,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。",
-      "version": "1.6",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "workflow"
