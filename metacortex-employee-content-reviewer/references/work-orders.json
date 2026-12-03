@@ -40,7 +40,14 @@
           "last_event_id",
           "publish_intent",
           "owner_approval",
-          "policy_revision"
+          "policy_revision",
+          "dispatch_mode",
+          "shift_batch_id",
+          "shift_start_at",
+          "shift_end_at",
+          "shift_status",
+          "shift_plan_json",
+          "shift_ids_json"
         ]
       ]
     },
@@ -127,8 +134,8 @@
       ]
     }
   ],
-  "schemaVersion": 2,
-  "migration": "Existing first columns remain unchanged; append missing headers by name before starting new work. Preserve old events, do not reinterpret SHA placeholders; create new revision with snapshots. No existing merchant data is edited by this release.",
+  "schemaVersion": 4,
+  "migration": "Existing first columns remain unchanged; append missing headers by name before starting new work. Preserve old events, do not reinterpret SHA placeholders; create new revision with snapshots. No existing merchant data is edited by this release. Append shift columns only; reserve at-shifts rows from regular scans. No live merchant writes during publication.",
   "legacyHashColumns": "文案hash与输入digest仅保留历史兼容，不是新轮通过条件；图片hash来自程序或固定清单。",
   "stateBlock": "工作单 L:T = state,state_version,resume_state,claim_role,claim_actor,claim_token,lease_until,attempts,failure_reason; update exact owned cells only"
 }
