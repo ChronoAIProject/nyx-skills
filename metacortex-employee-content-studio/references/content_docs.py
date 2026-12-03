@@ -5,7 +5,7 @@ No network, model hashes, saved body copies, or service transaction is invented.
 import json
 HEADER='状态以工作单为准\n'
 COLUMNS=('slot','doc_id','work_id','revision','state','state_version','claim_role','claim_actor','claim_token','lease_until','attempts','draft_ref','media_ref','input_binding','last_event_id','not_before')
-GATE_RANGE="'工作单'!A2:K13"
+from content_resources import GATE_RANGE, ranges_for, ARCHIVE_RANGE
 META_FIELDS='revisionId,body(content(endIndex))'
 READ_FIELDS='documentId,revisionId,body(content),namedRanges'
 REV_FIELDS='documentId,revisionId,namedRanges'
@@ -90,11 +90,11 @@ def archive_slot(call,item,folder_id):
     check=invoke(call,'ledger','docs_get_document',{'documentId':item['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
     if check.get('revisionId')!=rev:raise ValueError('source changed during copy; keep slot blocked')
     archive=[item['work_id'],copied['id'],item['state'],item.get('publish_url','')]
-    response=invoke(call,'ledger','sheets_append_values',{'spreadsheetId':item['spreadsheetId'],'range':"'归档'!A:D",'valueInputOption':'RAW','insertDataOption':'INSERT_ROWS','values':[archive]})
+    response=invoke(call,'ledger','sheets_append_values',{'spreadsheetId':item['spreadsheetId'],'range':ARCHIVE_RANGE,'valueInputOption':'RAW','insertDataOption':'INSERT_ROWS','values':[archive]})
     rng=response.get('updates',{}).get('updatedRange')
     if not rng or not (rng.startswith("'归档'!") or rng.startswith("归档!")):raise ValueError('archive row not confirmed')
-    saved=invoke(call,'ledger','sheets_get_values',{'spreadsheetId':item['spreadsheetId'],'range':rng})
-    if saved.get('values')!=[archive]:raise ValueError('archive record not verified; never clear slot')
+    saved=invoke(call,'ledger','sheets_get_values',{'spreadsheetId':item['spreadsheetId'],'range':ARCHIVE_RANGE})
+    if sum(row==archive for row in saved.get('values',[]))!=1:raise ValueError('archive record not verified; never clear slot')
     end=max(p.get('endIndex',0) for p in doc['body']['content'])
     # Preserve warning. Deleting an old named range is metadata cleanup only.
     requests=[{'deleteNamedRange':{'namedRangeId':r['namedRangeId']}} for v in doc.get('namedRanges',{}).values() for r in v.get('namedRanges',[])]
@@ -112,6 +112,8 @@ def operation_inputs(role,resources):
     No wildcard paths or runtime-discovered resource IDs are ever included.
     JSONShape uses NyxID type/max_length/max_items, not JSON Schema keywords.
     """
+    from content_resources import validate_resources
+    validate_resources(resources)
     slots=resources['slot_doc_ids']
     if len(slots)!=12 or len(set(slots))!=12 or not all(slots):raise ValueError('twelve distinct fixed slots required')
     def exact(v):return {'type':'exact','value':v}
@@ -119,24 +121,21 @@ def operation_inputs(role,resources):
     def text(n=256):return {'type':'string','max_length':n}
     def obj(props,required=None):return {'type':'object','properties':props,'required':list(props) if required is None else required}
     def array(items,n):return {'type':'array','max_items':n,'items':items}
-    def qp(v):return dict(required=True,**exact(v))
+    def qp(v):return {'required':True,'rule':exact(v)}
     bound={}
-    for tool in ROLE_OPS[role]:
+    for tool in sorted(ROLE_OPS[role]):
         if tool.startswith('sheets_'):
-            ranges=["'工作单'!A2:K13"]+[f"'工作单'!A{r}:P{r}" for r in range(2,14)]+[f"'工作单'!L{r}:P{r}" for r in range(2,14)]+["'控制'!A2:N2","'控制'!H2:H2","'控制'!K2:K2","'媒体回执'!A:O","'事件'!A:R","'归档'!A:D"]
-            if tool=='sheets_update_values':ranges=[f"'工作单'!A{r}:P{r}" for r in range(2,14)]+["'控制'!H2:H2","'控制'!K2:K2"]
-            if tool=='sheets_append_values':ranges=["'事件'!A:R","'媒体回执'!A:O"]+(["'归档'!A:D"] if role=='ledger' else [])
-            rule={'path':{'spreadsheetId':exact(resources['sheet_id'])},'query':{}}
-            if tool!='sheets_get_values':rule['path']['range']=one(ranges)
+            ranges=ranges_for(role,tool)
+            rule={'path':{'spreadsheetId':exact(resources['sheet_id']),'range':one(ranges)},'query':{}}
             if tool!='sheets_get_values':
                 rule['query']['valueInputOption']=qp('RAW')
                 if tool=='sheets_append_values':rule['query']['insertDataOption']=qp('INSERT_ROWS')
                 # Encode scalar cells as strings. Readers parse numeric state values.
-                rule['body']=obj({'values':array(array(text(12000),32),1),'majorDimension':exact('ROWS')},['values'])
+                rule['body']=obj({'values':array(array(text(12000),14 if tool=='sheets_update_values' else 18),1),'majorDimension':exact('ROWS')},['values'])
             bound[tool]=rule
         elif tool=='docs_get_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
-            bound[tool]={'path':{'documentId':one(ids)},'query':{'fields':dict(required=True,**one([META_FIELDS,READ_FIELDS,REV_FIELDS])),'suggestionsViewMode':dict(required=False,**exact('SUGGESTIONS_INLINE'))}}
+            bound[tool]={'path':{'documentId':one(ids)},'query':{'fields':{'required':True,'rule':one([META_FIELDS,READ_FIELDS,REV_FIELDS])},'suggestionsViewMode':{'required':False,'rule':exact('SUGGESTIONS_INLINE')}}}
         elif tool=='docs_batch_update_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
             if role=='publisher':edits={'createNamedRange':obj({'name':text(),'range':exact({'startIndex':1,'endIndex':2})})};required=['createNamedRange']

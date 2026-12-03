@@ -1,5 +1,5 @@
 # 彩排：独立员工，固定槽，真实检查但不发出
 
-老板选择后由owner把run_mode=rehearsal/run_id和主题索引写入空槽的input_binding，预建两轮kind=at班次，间隔10分钟，建好即退出。缺常规日程先补齐，不统筹，不轮询通知。员工先一次读取A2:K13，无活静默退出。
+老板选择后由owner把run_mode=rehearsal/run_id和主题索引写入空槽的input_binding，预建两轮kind=at班次，间隔10分钟，建好即退出。缺常规日程先补齐，不统筹，不轮询通知。员工先一次读取ContentGate，无活静默退出。
 
 完整scout→planner→writer→studio→fact-review→voice-review→publisher→ledger，精简writer→studio→reviewer→publisher。写手真实把稿件写进固定Doc并存draft_ref；审稿只读Doc追加结论，工作室不调用沙箱/图片服务/上传，使用包内64×64固定PNG，复制清单hash而非计算正文哈希；回执runtime=rehearsal-placeholder、media_id=null、expires_at=null、OCR/视觉=not-run-rehearsal。发布员真实GET /users/me，核对同一draft_ref/账号/时窗/控制/去重/同轮独立审稿，写rehearsal-passed、done:rehearsal及would_publish_ref=draft_ref，不写正文，不建正式publish-intent，不POST /tweets。账房对账、固定日报Doc前插彩排结果，production_published=0。彩排不可当正式上岗；正式blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。内容没有发出，老板问时只读工作单结果和原Doc后回答。
