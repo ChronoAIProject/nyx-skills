@@ -500,7 +500,8 @@ Live state from the cluster.
   "services": {
     "web": {"phase": "ready", "found": true, "replicas": 2, "ready": 2, "updated": 2, "available": 2,
             "conditions": [{"type": "Available", "status": "True", "reason": "MinimumReplicasAvailable"}],
-            "pods": [{"name": "web-7d9f-abcde", "phase": "Running", "ready": true, "restarts": 0, "state": "running", "started_at": "..."}]}
+            "pods": [{"uid": "5f0c...", "name": "web-7d9f-abcde", "phase": "Running", "ready": true, "restarts": 0, "state": "running", "started_at": "...",
+                      "app_restarts": 0, "app_container": {"container_id": "containerd://9b1e...", "image_id": "ghcr.io/o/web@sha256:..."}}]}
   },
   "route": {"found": true, "accepted": true, "resolved_refs": true, "serving": true, "serving_status": 200},
   "addons": {"mongodb": {"database": "...", "user": "...", "provisioned_at": "..."}},
@@ -552,6 +553,19 @@ app's `phase`, and an app without `jobs` has no `jobs` member.
 `error` (the last apply failed) or `deleting`. Pod `reason` and `message` carry the
 container's own words.
 
+Each pod carries its `uid`, the Pod's UID: a pod deleted and recreated under the same
+name has a new one. `app_container` is the running app container's identity as the
+kubelet reports it: `container_id`, the runtime's ID, and `image_id`, the image it
+resolved and runs, with its digest. It is present only while the app container is
+running and both IDs are known, so it is absent in `CrashLoopBackOff`,
+`ImagePullBackOff`, while the container is starting and after it has stopped; read
+`state` and `reason` then. Pod `restarts` counts the restarts of all the pod's
+containers; `app_restarts` counts those of the app container alone, and is present
+whenever the app container has a status, also while it waits in `CrashLoopBackOff`.
+`app_container` has these two members only: there is no `restarts` and no `name` in it.
+The app container's restart count is the pod's `app_restarts`, and the container is
+always named `app`.
+
 `ready` means reachable. An app with a public service is `progressing` until the cluster
 has accepted its route and resolved its references, however ready its pods are. Once the cluster accepts the route, chrono-cd fetches the app's
 hostname from the public edge on every status call: `route.serving` is `true` when the
@@ -563,14 +577,73 @@ the alphabetically first routed prefix (`/api/v1/monitoring` for an app that rou
 `/status` and `/api/v1/monitoring`), because the gateway answers a path no route claims
 with its own 404. Both are absent when nothing is public yet.
 
-### `GET /projects/{project}/apps/{app}/logs?service=<name>&tail=100&pod=<pod>`
+### `GET /projects/{project}/apps/{app}/logs?service=<name>&tail=100&pod=<pod>&previous=true`
 
-`{"service": "web", "pods": [{"pod": "web-...", "logs": "..."}]}`. `tail` is at most 1000.
+`{"service": "web", "pods": [{"pod": "web-...", "logs": "..."}]}`. `tail` is at most 1000;
+a larger, zero or unreadable value reads 100. Each pod's text is at most 4 MiB.
+
+Without `pod`, the rows are the service's replicas: the pods with this service's label,
+job runs left out. That selects on the service label alone, which is enough because
+service names are unique in the owner's namespace. With `pod`, the one pod is read only
+when it is a replica of this service of this app: it must carry the labels chrono-cd
+gives the service's pods (managed by chrono-cd, this project, this app, this service)
+and must not be a job run. A pod that does not, or that does not exist, gets `200` with
+empty `pods`; the two are not told apart. A `pod` name that does not start with
+`<service>-` answers `404`. A name no pod can have (not a DNS subdomain of at most 253
+characters, such as one with `/` or `%`) gets the same empty answer as a missing pod.
+
+`previous=true`, with `pod`, reads the previous instance of the pod's app container: the
+instance before the current one, as Kubernetes keeps it. While the current instance runs
+or waits to be restarted, that is the instance that stopped last, which is what a crash
+left behind. When the current instance has itself stopped and is not restarted yet, it
+is the instance before that one. `previous` is `true` or `false` and is given at most
+once; `previous=true` without `pod` is `400`. The answer carries `"previous": true` and
+at most one row:
+
+```json
+{"service": "web", "previous": true,
+ "pods": [{"pod": "web-7d9f-abcde", "logs": "...", "uid": "5f0c...", "app_restarts": 3,
+           "container_id": "containerd://41aa...", "finished_at": "2026-11-25T09:30:00Z"}]}
+```
+
+`uid` and `app_restarts` are the pod's, as on the status pod, read before and after the
+log and the same both times. `container_id` and `finished_at` are the API server's record
+of the app container's last stopped instance, read with the pod after the log: the same
+view as that check. Either may be absent when the cluster did not record it. They tie the
+log to an instance you saw in status: the `app_container.container_id` you read while
+that instance ran equals the row's `container_id`, to the API server's knowledge.
+
+They cannot show a kubelet that is ahead of the API server. The kubelet picks the
+previous container from its own state. If it is one restart ahead at both reads, the log
+is of the newer stopped instance, while the row shows the older one's values, which are
+the ones you expect. The check before and after the read narrows that window but cannot
+close it. To be sure, read status again shortly after and require the same
+`app_restarts`, or compare the timestamps inside the log with `finished_at`.
+
+`pods` is empty in these cases:
+
+- the pod does not exist, or is not a replica of this service of this app: no `reason`,
+  as for any other pod you cannot read;
+- `"reason": "no_previous_instance"`: the app container has never restarted
+  (`app_restarts` 0 or no status yet), or the previous-log request was answered `400`.
+  Kubernetes answers `400` when it no longer keeps the stopped container. The match is by
+  status, so any other `400` on that request reads the same. Other refusals, such as
+  `403` or a timeout, are `503`;
+- `"reason": "changed_during_read"`: the pod was replaced, restarted again, relabelled
+  or deleted while it was read; read again.
+
+A cluster failure is `503 platform_unavailable`.
 
 ### `GET /projects/{project}/apps/{app}/revisions?limit=50`
 
 `{"revisions": [{"revision": 2, "generation": 3, "action": "update", "actor": "...", "at": "...", "ok": true,
-"services": {"web": {"image": "...", "image_digest": "sha256:...", "replicas": 2}}}]}`, newest first.
+"services": {"web": {"image": "...", "image_digest": "sha256:...", "replicas": 2,
+"resources": {"cpu_request": "250m", "memory_request": "256Mi", "cpu_limit": "500m", "memory_limit": "512Mi"}}}}]}`,
+newest first. `resources` is the service's requests and limits as applied at that
+revision; it is absent on revisions written before resources were recorded, which means
+not recorded, not zero. Each service also carries `Image`, `ImageDigest` and `Replicas` with
+the same values: a legacy form kept for compatibility and deprecated; new clients read
+the lower-case keys.
 
 ## Telemetry
 

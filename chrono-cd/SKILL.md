@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and an optional MongoDB add-on), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai, older apps under apps.chrono-ai.fun), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` is added to every account automatically. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential. Verified 2026-10-27 against chrono-cd on the live platform.
-version: "2.13"
+version: "2.15"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -117,7 +117,8 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
   request cannot fix it: tell the user to contact the platform team. Apps that already
   have the add-on keep working and can be updated.
 - **Organization scope:** the user must be an `admin` of the organization to deploy;
-  `member` and `viewer` can only read. Pass `org_id` on every call for that scope.
+  `member` and `viewer` can only read. Pass `org_id` on every call for that scope. A call
+  without it goes to the user's personal scope and no error says so.
 - **Permissions:** every call here needs `can_deploy` on `/account` (the NyxID role
   `chrono-cd-user`, which every user has by default). People with `can_internal` can
   also deploy the platform's own internal apps; that is the `chrono-cd-internal` skill.
@@ -133,8 +134,25 @@ Proxy tool: `chrono-cd`, `GET`, `/api/v1/account` (add `?org_id=ID` for an organ
 Returns `can_deploy`, `slug`, `host_slug` (the hostname suffix), `quota`, `usage`, `apps` and
 `organizations` with the user's role in each. If `can_deploy` is false, stop: the user
 lacks the NyxID role `chrono-cd-user` and every other call answers `403`; a platform
-admin can grant it. If the user wants to deploy for an organization, pick its `id` and add
-`?org_id=ID` to every path below. If they are not `admin` there, stop and say so.
+admin can grant it.
+
+Then settle where the app goes, before any write:
+
+1. **Ask, do not guess.** If `organizations` is not empty and the user has not said where,
+   ask: personal, or which organization? List the organizations by name with the user's
+   role. Ask even when there is only one. NyxID's primary organization does not answer
+   this: it does not choose where chrono-cd deploys. If the answer has
+   `organizations_unavailable: true`, the list is missing, not empty: do not assume
+   personal, ask.
+2. **Name the target and wait for a yes.** Before the first write, say "I will deploy APP
+   to the organization NAME" (or "to your personal scope"). If the user is not `admin`
+   there, stop and say so.
+3. **Keep the same scope.** For an organization add its `id` to every path below, reads
+   included: `?org_id=ID`, or `&org_id=ID` when the path already has a query. For personal
+   leave it out. If a known app answers `404`, check `org_id` before creating it again.
+
+With an organization-owned key the scope is always that organization: skip the question,
+leave `org_id` out, and still name the target.
 
 ## Step 1: write the spec
 
@@ -281,6 +299,7 @@ Method and path are the same for the CLI and the proxy tool; `...` stands for
 | rotate the database password | `POST .../addons/mongodb/rotate`; no body |
 | delete | `DELETE api/v1/projects/PROJECT/apps/APP`; add `?purge=true` to drop the add-on data too |
 | live log tail of running pods | `GET .../logs?service=NAME&tail=200` |
+| the log of a pod's last crash | `GET .../logs?service=NAME&pod=POD&previous=true`; POD from `GET .../status` |
 | stored metrics and logs, any window | `GET .../telemetry/metrics`, `GET .../telemetry/logs`, see below |
 
 Deleting is irreversible: confirm with the user before the `DELETE`, and again before
@@ -288,8 +307,12 @@ Deleting is irreversible: confirm with the user before the `DELETE`, and again b
 
 ## Stored metrics and logs
 
-The `logs` route only tails pods that are running now. For anything older, for pods that
-crashed or were replaced, and for CPU, memory, restarts and network, use the telemetry
+The `logs` route tails pods that exist now. With `pod=POD&previous=true` it also reads
+the app container's previous instance in that pod, usually the one that crashed: take
+the pod name from status, where `app_restarts` above 0 means there is one. An empty
+answer carries `reason`: `no_previous_instance` (never restarted, or Kubernetes no
+longer keeps it) or `changed_during_read` (read again). For anything older, for pods
+that were replaced, and for CPU, memory, restarts and network, use the telemetry
 routes. They read the platform's stores (30 days of metrics, 90 days of logs). You never
 have to build a query from scratch: start with the schema and the presets.
 
