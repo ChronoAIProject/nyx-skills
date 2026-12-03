@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "mode": "full",
   "employeeCount": 8,
-  "version": "1.8",
+  "version": "1.10",
   "installedOn": "distinct-specialist-agents",
-  "coordinator": "owner-nyxbot",
+  "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
   "runtimeStatus": "blocked-platform-bug: NyxID#3104",
   "automaticInstallAllowedNow": false,
@@ -12,9 +12,9 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "af9b8675b253a35dd4a252ff077bc97d3f96312db088a275d8b34164b53e77d7",
+      "sha256": "730cac658e0817a6a483ce581680a5ea5992dbf7dcc53788fee543359e0ce954",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -33,9 +33,9 @@
     {
       "role": "planner",
       "root": "metacortex-employee-content-planner",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
-      "sha256": "801dcbfbfdf9aa7b0ffa397055d80fb30b9c0d6e75f143888a09aa1dd42851bb",
+      "sha256": "16ad09aaf77d79a7384a84d2df2ea1711aa00e4e353d198418e06d83b85168df",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -52,9 +52,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "11a7c70464dd5cf7e7393b0820d55fb3d61f4c043772c04fc8ad7ef0eb50568a",
+      "sha256": "1a372188c6ea09512a6994ee785e17cf938e6a32e45b6a65149ca04045272f50",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -71,9 +71,9 @@
     {
       "role": "fact-review",
       "root": "metacortex-employee-content-fact-review",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
-      "sha256": "821a0e026d40607a0e85c679488af1f8befb286b28b55c124f157cc4b0e562b5",
+      "sha256": "6f278638506861cc34f86ea3a1e72003c12af303478409b924905682bc7e9f8e",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -90,9 +90,9 @@
     {
       "role": "voice-review",
       "root": "metacortex-employee-content-voice-review",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
-      "sha256": "2d206fe582b2982b4c06653b0ebfad8de9314668d5055e360aac7e45383f3651",
+      "sha256": "d6864462d2106027f6730a24eaaa1e224777f20fd30a06ead095ee20bd9803b7",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -109,9 +109,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "cbaa2bda9f59af9e97d510167d3546b73a3906f7c656d26ded69aa405fa935c5",
+      "sha256": "1f6a6d147a712e2b9276bfbf6f299be06c526ed6474b822538ffbde147c2fed2",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -129,9 +129,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "592ff19fcf76bccd72ed52503d20119bf59287f2b02fa477435707e7cdb6cd98",
+      "sha256": "47d4e0e8ad91befd26b4d09bf795e5591e2bab3a2b68390260da8a4560681d6d",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -149,9 +149,9 @@
     {
       "role": "ledger",
       "root": "metacortex-employee-content-ledger",
-      "version": "1.8",
+      "version": "1.10",
       "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
-      "sha256": "6227a726b33763c873bc97ffaf99422ac8277fde9993d374772f3b054dbccea4",
+      "sha256": "97fd515eeeb0d9422727f46e920fb005fc335d2a0d6cfbc95179e30880db63a9",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -201,6 +201,25 @@
     "sandboxCalls": false,
     "xWrites": false,
     "record": "rehearsal-passed",
-    "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18"
+    "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18",
+    "trigger": "run_schedule_now-or-next-cycle",
+    "handoff": "sheets-state-only"
+  },
+  "coordination": "independent-scheduled-state-workers",
+  "schedulePlan": "schedule-plan.json",
+  "stateMachine": "state-machine.json",
+  "runtimeOwnerRequired": false,
+  "scheduleReconciliation": {
+    "requiredAt": [
+      "onboarding",
+      "upgrade",
+      "urgent",
+      "rehearsal"
+    ],
+    "beforeCompletion": true,
+    "beforeRequest": true,
+    "missing": "create-and-verify",
+    "fallback": "none",
+    "reference": "schedule-reconcile.md"
   }
 }
