@@ -102,7 +102,7 @@
   },
   "source": "Auto-X contract sections 3, 7, 10; adapted to Sheets and mandatory images",
   "slots": 12,
-  "idleRange": "'工作单'!A2:K13",
+  "idleRange": "ContentGate",
   "revisionChange": "invalidate reviews, increment editing revision, return revise",
   "archive": "verified copy and archive-row readback before conditional clear; preserve slot/doc_id"
 }
