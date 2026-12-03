@@ -1,8 +1,8 @@
 ---
 name: chrono-cd
-description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and an optional MongoDB add-on), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai, older apps under apps.chrono-ai.fun), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
-compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` is added to every account automatically. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential. Verified 2026-10-27 against chrono-cd on the live platform.
-version: "2.15"
+description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and an optional MongoDB add-on), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
+compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
+version: "2.16"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -13,7 +13,6 @@ metadata:
     - chrono-cd
     - nyxid
     - deploy
-    - kubernetes
     - ghcr
     - apps
 ---
@@ -22,10 +21,9 @@ metadata:
 
 chrono-cd runs container images from GitHub Packages (`ghcr.io`) on the ChronoAI cluster
 and gives each app a public hostname `https://APP-SLUG.apps.nyxid.ai`, where SLUG is
-a hash for a person and the organization's NyxID slug for an organization. Apps created
-before 2026-10-27 keep their `apps.chrono-ai.fun` hostname; always give the user the
-`url` from the app view rather than building it yourself. It is
-registered in NyxID as the service `chrono-cd`. Every call goes through NyxID, which
+a hash for a person and the organization's NyxID slug for an organization. Always
+give the user the `url` from the app view rather than building it yourself. The NyxID
+service is `chrono-cd`. Every call goes through NyxID, which
 checks the user's login and tells chrono-cd who is calling. There is no other credential
 to manage. Responses are plain JSON objects, errors are
 `{"error": "KEY", "error_code": N, "message": "..."}`.
@@ -68,9 +66,9 @@ body.
 
 | Level | What it is | Example |
 |---|---|---|
-| owner | the user, or one of their organizations; one namespace and one quota | `acme` |
-| project | a plain group of apps; exists while it has an app | `chronoai` |
-| app | one deployable application: one hostname, services, add-ons | `chrono-pod` |
+| owner | the user, or one of their organizations; one quota | `acme` |
+| project | a plain group of apps; exists while it has an app | `store` |
+| app | one deployable application: one hostname, services, add-ons | `shop` |
 | service | one container inside the app | `api`, `worker` |
 
 App names and service names are unique per owner, across projects. Services of the same
@@ -87,8 +85,7 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
 - **Private packages** need a pull credential, sent once in the `PUT` body as
   `"registry_credential": {"username": "<github login>", "token": "<token>"}`. The token
   is a GitHub personal access token (classic) with the `read:packages` scope; fine-grained
-  tokens and GitHub App tokens do not work with ghcr.io. chrono-cd stores it only as a
-  Kubernetes pull Secret and reuses it on later deploys, so it is sent once. Ask the user
+  tokens and GitHub App tokens do not work with ghcr.io. It is kept for later deploys. Ask the user
   to put it in a file or an environment variable rather than typing it into the chat.
   Public packages need nothing.
 - **Secrets never go in the spec, in chat or in logs.** Declare the names in
@@ -96,15 +93,13 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
   names.
 - **`PUT` is declarative, `PATCH` is partial.** A `PUT` body replaces the whole spec;
   anything you leave out is gone. To change one thing, such as the image tag, `PATCH`
-  with only that field: `{"services":{"web":{"image":"...:TAG"}}}`. `PATCH` is pinned to
-  the generation it read, so it never overwrites a deploy that landed in between. When
+  with only that field: `{"services":{"web":{"image":"...:TAG"}}}`. `PATCH` never overwrites a deploy that landed in between. When
   you must `PUT` an app you did not write, read it first and send `If-Match: <generation>`.
 - **A `port` is immutable** and so is a service name. To change a port, add the service
   under a new name and remove the old one.
 - **Replicas are at most 3; a service with a `pvc` volume runs 1.**
 - **Quota is per owner**: default 2 CPU, 4Gi, 10 pods, 20Gi for a person and 8 CPU, 16Gi,
-  40 pods, 80Gi for an organization, summed over all apps as replicas times requests plus
-  one surge pod. `409 quota_exceeded` says by how much. The
+  40 pods, 80Gi for an organization, summed over all apps, with room for one extra pod during a deploy. `409 quota_exceeded` says by how much. The
   user can only request more; a platform admin approves.
 - **Apps per owner are capped**: 20 for a person, 50 for an organization, shown as
   `quota.apps` (the cap) and `usage.apps` (the count) on `/account`. Every app counts,
@@ -119,9 +114,7 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
 - **Organization scope:** the user must be an `admin` of the organization to deploy;
   `member` and `viewer` can only read. Pass `org_id` on every call for that scope. A call
   without it goes to the user's personal scope and no error says so.
-- **Permissions:** every call here needs `can_deploy` on `/account` (the NyxID role
-  `chrono-cd-user`, which every user has by default). People with `can_internal` can
-  also deploy the platform's own internal apps; that is the `chrono-cd-internal` skill.
+- **Permissions:** every call here needs `can_deploy` on `/account`.
 
 ## Step 0: check the account
 
@@ -132,9 +125,8 @@ nyxid proxy request chrono-cd api/v1/account --output json
 Proxy tool: `chrono-cd`, `GET`, `/api/v1/account` (add `?org_id=ID` for an organization).
 
 Returns `can_deploy`, `slug`, `host_slug` (the hostname suffix), `quota`, `usage`, `apps` and
-`organizations` with the user's role in each. If `can_deploy` is false, stop: the user
-lacks the NyxID role `chrono-cd-user` and every other call answers `403`; a platform
-admin can grant it.
+`organizations` with the user's role in each. If `can_deploy` is false, stop: every other call
+answers `403`; tell the user to contact the platform team.
 
 Then settle where the app goes, before any write:
 
@@ -167,20 +159,19 @@ Per service:
 
 | Field | Required | Default or rule |
 |---|---|---|
-| `image` | yes | `ghcr.io/owner/package:tag` or `@sha256:...`; resolved to a digest at every apply |
+| `image` | yes | `ghcr.io/owner/package:tag` or `@sha256:...`; read again at every apply |
 | `port` | unless `expose: none` | 1-65535, immutable |
 | `routes` | for a public service | path prefixes on the app hostname, e.g. `["/"]` or `["/api", "/auth"]`; longest prefix wins; unique across the app |
 | `expose` | no | `public` when routes are given, `internal` otherwise, `none` for a worker with no port |
-| `health_path` | no | `/`; probes and the load balancer use it |
+| `health_path` | no | `/`; must answer when healthy |
 | `replicas` | no | 1, max 3 |
 | `resources` | no | `{"cpu_request": "100m", "memory_request": "128Mi", "cpu_limit": "500m", "memory_limit": "512Mi"}` |
 | `env` | no | plain variables, `{"KEY": "value"}`, 60 keys of 4 KiB, unless a platform admin set another key limit for the owner |
 | `secret_keys` | no | names of secret variables, set later; the service waits until all exist |
 | `addon_env` | no | `{"mongodb": {"uri": "MONGODB_URI", "database": "MONGODB_DATABASE"}}` |
 | `files` | no | plain config files `[{"path": "/etc/app/config.yaml", "content": "..."}]`, 16 of 64 KiB |
-| `volumes` | no | up to 4: `{"name": "data", "mount_path": "/data", "type": "pvc", "size": "5Gi"}` or `"type": "emptydir"`; a `pvc` mount is group-writable (`fsGroup` 1000), so a non-root image can write to it |
+| `volumes` | no | up to 4: `{"name": "data", "mount_path": "/data", "type": "pvc", "size": "5Gi"}` or `"type": "emptydir"`; non-root images can write to a `pvc` |
 | `egress`, `ingress_from` | no | `"none"` blocks all egress; `["api"]` lets only those sibling services in |
-| `ingress_from_namespaces` | no | `["monitoring"]` lets pods of those namespaces reach this service's port; siblings unaffected |
 | `metrics` | no | `{"port": 9090, "path": "/metrics"}` if the image serves Prometheus metrics; they then show up in the telemetry routes and `schema` |
 
 Per app, outside `services`: `addons` (`{"mongodb": {}}` gives the app one database and a
@@ -264,9 +255,8 @@ nyxid proxy request chrono-cd api/v1/projects/PROJECT/apps/APP/status --output j
 Proxy tool: `chrono-cd`, `GET`, `/api/v1/projects/PROJECT/apps/APP/status`.
 
 `phase` is `ready`, `progressing`, `degraded`, `error` or `deleting`. Poll every 15
-seconds for up to 8 minutes. `ready` means the public edge answers for the hostname:
-the pods can be up while `route.serving` is still `false`, because the load balancer
-needs a few minutes after a new hostname's route is accepted. Do not tell the user the
+seconds for up to 8 minutes. `ready` means the hostname answers; a new one
+can take a few minutes. Do not tell the user the
 app is live before `phase` is `ready`. `services.NAME.pods[].reason` carries the container's own
 words when something is wrong: `ImagePullBackOff` (image or credential),
 `CrashLoopBackOff` (read the logs), `OOMKilled` (raise `memory_limit`),
@@ -310,10 +300,9 @@ Deleting is irreversible: confirm with the user before the `DELETE`, and again b
 The `logs` route tails pods that exist now. With `pod=POD&previous=true` it also reads
 the app container's previous instance in that pod, usually the one that crashed: take
 the pod name from status, where `app_restarts` above 0 means there is one. An empty
-answer carries `reason`: `no_previous_instance` (never restarted, or Kubernetes no
-longer keeps it) or `changed_during_read` (read again). For anything older, for pods
+answer carries `reason`: `no_previous_instance` (never restarted or no longer kept) or `changed_during_read` (read again). For anything older, for pods
 that were replaced, and for CPU, memory, restarts and network, use the telemetry
-routes. They read the platform's stores (30 days of metrics, 90 days of logs). You never
+routes. They cover 30 days of metrics and 90 days of logs. You never
 have to build a query from scratch: start with the schema and the presets.
 
 ```bash
@@ -332,8 +321,7 @@ example `/api/v1/projects/PROJECT/apps/APP/telemetry/metrics?preset=memory`.
 
 Rules for writing your own query (`query=` instead of `preset=`):
 
-- You only ever see this app's pods. chrono-cd pins every query to the owner's namespace
-  and the app's pod names on the server, so do not add namespace or pod selectors yourself;
+- You only ever see this app's data; do not add namespace or pod selectors,
   group by `pod` or `container` instead.
 - Metrics are PromQL. Use the names from `schema.metrics.names`; the useful ones are
   `container_cpu_usage_seconds_total`, `container_memory_working_set_bytes`,
@@ -347,8 +335,8 @@ Rules for writing your own query (`query=` instead of `preset=`):
   `schema.logs.fields`. Lines come newest first; `truncated: true` means more matched than
   `limit` (at most 10000): narrow the window or the query.
 - Time is RFC 3339, `end` defaults to now, `start` to one hour before, the window is at
-  most 31 days. `400 query_rejected` carries the store's own message: fix the query and
-  retry. `501 telemetry_disabled` means this platform has no store.
+  most 31 days. `400 query_rejected` says why: fix the query and
+  retry. `501 telemetry_disabled` means metrics and logs are not available.
 
 Show the user numbers with units (cores, MiB, restarts) and the window you used. For a
 "why did it crash" question, combine `restarts` with `preset=errors` around the restart.
