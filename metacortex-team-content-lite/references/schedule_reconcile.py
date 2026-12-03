@@ -1,0 +1,241 @@
+"""Offline adapter reference for the skill's mandatory schedule reconciliation.
+
+call() accepts already assembled native NyxBot tool responses; no network here.
+Never substitute a message or a wait when a schedule is missing or unreadable.
+"""
+from copy import deepcopy
+
+
+class IncompleteSetup(ValueError):
+    pass
+
+
+ALLOWED = frozenset(('nyxid__list_schedules', 'nyxid__create_schedule',
+                     'nyxid__update_schedule',
+                     'sheets_get_values', 'sheets_append_values', 'sheets_update_values'))
+
+
+def invoke(call, tool, args):
+    if tool not in ALLOWED:
+        raise IncompleteSetup('unsupported setup action')
+    return call(tool, deepcopy(args))
+
+
+def inventory(call):
+    rows, seen, cursor = [], set(), None
+    while True:
+        args = {'limit': 50}
+        if cursor is not None:
+            args['cursor'] = cursor
+        page = invoke(call, 'nyxid__list_schedules', args)
+        if (not isinstance(page, dict) or page.get('ref') or page.get('truncated')
+                or 'next_cursor' not in page or not isinstance(page.get('schedules'), list)):
+            raise IncompleteSetup('assemble complete schedule pages first')
+        rows.extend(page['schedules'])
+        cursor = page['next_cursor']
+        if cursor is None:
+            break
+        key = repr(cursor)
+        if key in seen:
+            raise IncompleteSetup('repeated schedule cursor')
+        seen.add(key)
+    ids = [r.get('id') for r in rows]
+    if None in ids or len(ids) != len(set(ids)):
+        raise IncompleteSetup('ambiguous schedule inventory')
+    return rows
+
+
+def belongs(row, spec):
+    return row.get('schedule', {}).get('kind') != 'at' and (row.get('id') == spec.get('existing_id')
+            or spec['marker'] in row.get('delivery', {}).get('instruction', '').splitlines())
+
+
+def matches(row, spec):
+    d = row.get('delivery', {})
+    paused = spec.get('paused', False)
+    return (row.get('source') == 'schedule' and d.get('agent_id') == spec['agent']
+            and row.get('schedule') == spec['schedule'] and row.get('overlap') == 'skip'
+            and d.get('thread_policy') == 'dedicated'
+            and d.get('deliver_to') == spec.get('deliver_to', {'type': 'thread'})
+            and d.get('instruction') == spec['instruction']
+            and row.get('status') == ('disabled' if paused else 'active')
+            and (paused or bool(row.get('next_runs'))))
+
+
+ROLE_SETS = {'lite': {'writer', 'studio', 'reviewer', 'publisher'},
+             'full': {'scout', 'planner', 'writer', 'studio', 'fact-review', 'voice-review', 'publisher', 'ledger'},
+             'growth': {'writer', 'studio', 'reviewer', 'publisher', 'brand-watch'}}
+
+
+def reconcile(call, specs, *, mode='lite'):
+    """Repair missing/wrong worker schedules; complete readback gates success.
+
+    Specs come from the resolved company/member mapping, preserving owner choices.
+    existing_id may be used only after confirming this team's table and role.
+    Ambiguous writes raise: callers re-inventory next time, never blindly create.
+    """
+    expected = {specs[0]['role']} if mode == 'single' and len(specs) == 1 else ROLE_SETS.get(mode)
+    if expected is None or {s['role'] for s in specs} != expected:
+        raise IncompleteSetup('resolve all required team members first')
+    if (not specs or len({s['role'] for s in specs}) != len(specs)
+            or len({s['agent'] for s in specs}) != len(specs)):
+        raise IncompleteSetup('resolve distinct actual employees first')
+    for s in specs:
+        if (not s.get('agent') or s['agent'] == 'nyxbot'
+                or not s.get('marker') or s['marker'] not in s['instruction'].splitlines()):
+            raise IncompleteSetup('missing worker identity or instruction')
+    rows = inventory(call)  # Never infer absence from truncated/partial results.
+    chosen = {}
+    for spec in specs:
+        own = [r for r in rows if belongs(r, spec)]
+        own.sort(key=lambda r: (not matches(r, spec), r['id'] != spec.get('existing_id'), r['id']))
+        row = own[0] if own else None
+        for duplicate in own[1:]:
+            if duplicate.get('status') != 'disabled':
+                invoke(call, 'nyxid__update_schedule', {'id': duplicate['id'], 'paused': True})
+        args = {k: spec[k] for k in ('agent', 'label', 'instruction', 'schedule')}
+        args.update(overlap='skip', thread_policy='dedicated', deliver_to=spec.get('deliver_to', {'type': 'thread'}))
+        if row is None:
+            result = invoke(call, 'nyxid__create_schedule', args)
+            row = result.get('schedule', {})
+            if not row.get('id'):
+                raise IncompleteSetup('uncertain create; inventory before retry')
+            if spec.get('paused', False):
+                invoke(call, 'nyxid__update_schedule', {'id': row['id'], 'paused': True})
+        elif not matches(row, spec):
+            invoke(call, 'nyxid__update_schedule', dict(args, id=row['id'], paused=spec.get('paused', False)))
+        chosen[spec['role']] = row['id']
+    verified = inventory(call)
+    for spec in specs:
+        role = spec['role']
+        own = [r for r in verified if belongs(r, spec)]
+        selected = [r for r in own if r['id'] == chosen[role]]
+        if (len(selected) != 1 or not matches(selected[0], spec)
+                or any(r['status'] != 'disabled' for r in own if r['id'] != chosen[role])):
+            raise IncompleteSetup('worker schedule not fully verified')
+    return chosen
+
+
+# One-shot shifts are scoped to one immutable row context, not a runtime relay.
+from datetime import datetime, timedelta, timezone
+
+SHIFT_ROLES = {
+    'lite': ('writer', 'studio', 'reviewer', 'publisher'),
+    'full': ('scout', 'planner', 'writer', 'studio', 'fact-review', 'voice-review', 'publisher', 'ledger'),
+    'growth': ('writer', 'studio', 'reviewer', 'publisher'),
+}
+
+
+def instant(value):
+    at = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if at.tzinfo is None:
+        raise IncompleteSetup('timezone offset required')
+    return at.astimezone(timezone.utc)
+
+
+def shift_plan(specs, request, base_at, *, mode='lite'):
+    """Two finite rounds; no specialist create/update permission is invented."""
+    base = instant(base_at)
+    order = SHIFT_ROLES.get(mode)
+    if order is None:
+        if mode != 'single' or len(specs) != 1:
+            raise IncompleteSetup('unknown team mode')
+        order = (specs[0]['role'],)
+    by_role = {s['role']: s for s in specs}
+    batch = request['shift_batch_id']
+    plan = []
+    for round_ in (1, 2):
+        roles = list(enumerate(order))
+        if mode == 'growth':
+            roles.append((0, 'brand-watch'))  # Independent topic-only sidecar.
+        for index, role in roles:
+            spec = by_role[role]
+            offset = ((round_ - 1) * len(order) + index) * 5
+            at = (base + timedelta(minutes=offset)).isoformat().replace('+00:00', 'Z')
+            key = f'content-shift:{batch}:{role}:{round_}'
+            context = {k: request[k] for k in ('work_id', 'revision', 'run_id', 'run_mode', 'shift_batch_id')}
+            context.update(shift_id=key, role=role, round=round_)
+            import json
+            instruction = (key + '\n' + spec['instruction'].replace(spec['marker'] + '\n', '')
+                           + '\n限定上下文=' + json.dumps(context, ensure_ascii=False, sort_keys=True)
+                           + '\n仅处理此行；上游未就绪记waiting-upstream后结束，第二轮已预建。'
+                           + '复用已有事件，终态跳过；不建改日程、不派活、不等通知。')
+            plan.append(dict(context, offset_minutes=offset, marker=key, args={
+                'agent': spec['agent'], 'label': f"shift/{batch}/{role}/{round_}"[:128],
+                'instruction': instruction, 'schedule': {'kind': 'at', 'at': at, 'max_runs': 1, 'grace_seconds': 240},
+                'overlap': 'skip', 'thread_policy': 'dedicated', 'deliver_to': {'type': 'thread'}}))
+    return plan
+
+
+def shift_matches(row, item):
+    args = item['args'];d = row.get('delivery', {});spec = row.get('schedule', {})
+    return (row.get('source') == 'schedule' and spec.get('kind') == 'at'
+            and instant(spec['at']) == instant(args['schedule']['at'])
+            and spec.get('max_runs') == 1 and spec.get('grace_seconds') == 240
+            and d.get('agent_id') == args['agent'] and d.get('instruction') == args['instruction']
+            and d.get('thread_policy') == 'dedicated' and d.get('deliver_to') == {'type': 'thread'}
+            and row.get('overlap') == 'skip')
+
+
+def start_request(call, specs, request, *, base_at, now, mode='lite'):
+    """Repair regular schedules, append once, configure two at rounds, then exit.
+
+    Sheets arguments below are adapter operations on the company-mapped range,
+    not the native Google tool schema. schedule args use the native v0.78 schema.
+    """
+    required = ('work_id', 'revision', 'run_id', 'run_mode')
+    if any(not request.get(k) for k in required) or request['run_mode'] not in ('rehearsal', 'production'):
+        raise IncompleteSetup('resolve trusted request first')
+    regular_ids = reconcile(call, specs, mode=mode)
+    if any(s.get('paused', False) for s in specs):
+        raise IncompleteSetup('preserve owner pause')
+    existing = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
+    if existing.get('found'):
+        saved = existing['row']
+        if (any(saved.get(k) != request[k] for k in required)
+                or saved.get('dispatch_mode') != 'at-shifts'):
+            raise IncompleteSetup('request context differs')
+        base_at = saved['shift_start_at']
+    else:
+        if instant(base_at) <= instant(now):
+            raise IncompleteSetup('choose a future base before creating shifts')
+        saved = dict(request, dispatch_mode='at-shifts', shift_batch_id=request['run_id'] + '/shifts',
+                     shift_start_at=base_at, shift_status='planning')
+        plan = shift_plan(specs, saved, base_at, mode=mode)
+        saved['shift_end_at'] = (max(instant(p['args']['schedule']['at']) for p in plan)
+                                 + timedelta(minutes=5)).isoformat().replace('+00:00', 'Z')
+        saved['shift_plan_json'] = plan;saved['shift_ids_json'] = {}
+        invoke(call, 'sheets_append_values', {'valueInputOption': 'RAW', 'insertDataOption': 'INSERT_ROWS', 'row': saved})
+    actual = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
+    if not actual.get('found') or actual['row'] != saved:
+        raise IncompleteSetup('request not verified')
+    plan = shift_plan(specs, saved, base_at, mode=mode)
+    if saved['shift_plan_json'] != plan:
+        raise IncompleteSetup('do not change an existing shift plan')
+    rows = inventory(call);ids = {}
+    for item in plan:
+        own = [r for r in rows if item['marker'] in r.get('delivery', {}).get('instruction', '').splitlines()]
+        if len(own) > 1:
+            raise IncompleteSetup('ambiguous shift; no duplicate create')
+        if own:
+            if not shift_matches(own[0], item):
+                raise IncompleteSetup('existing shift differs; do not reuse')
+            row = own[0]
+        else:
+            if instant(item['args']['schedule']['at']) <= instant(now):
+                raise IncompleteSetup('uncreated slot missed; do not reset used plan')
+            response = invoke(call, 'nyxid__create_schedule', item['args']);row = response.get('schedule', {})
+            if not row.get('id'):
+                raise IncompleteSetup('uncertain shift create; inventory before retry')
+        ids[item['shift_id']] = row['id']
+    verified = inventory(call)
+    for item in plan:
+        row = [r for r in verified if r['id'] == ids[item['shift_id']]]
+        if len(row) != 1 or not shift_matches(row[0], item):
+            raise IncompleteSetup('shift readback incomplete')
+    patch = {'shift_ids_json': ids, 'shift_status': 'scheduled'}
+    invoke(call, 'sheets_update_values', {'work_id': request['work_id'], 'patch': patch, 'valueInputOption': 'RAW'})
+    check = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
+    if not check.get('found') or any(check['row'].get(k) != v for k, v in patch.items()):
+        raise IncompleteSetup('shift mapping not verified')
+    return {'scheduled': True, 'schedule_ids': regular_ids, 'shift_ids': ids, 'completed': False}
