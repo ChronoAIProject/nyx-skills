@@ -1,18 +1,18 @@
 ---
 name: metacortex-employee-data-analyst
 description: 建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.6'
+version: '1.7'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.6
-  - metacortex-company-facts-workflow@1.6
-  - metacortex-nyxid-employee-setup@1.6
-  - metacortex-employee-routine-workflow@1.6
-  - metacortex-business-analysis-workflow@1.6
+  - metacortex-employee-goal-intake@1.7
+  - metacortex-company-facts-workflow@1.7
+  - metacortex-nyxid-employee-setup@1.7
+  - metacortex-employee-routine-workflow@1.7
+  - metacortex-business-analysis-workflow@1.7
 ---
 
 ## Overview
@@ -25,7 +25,7 @@ metadata:
 
 ## Approach
 
-1. **补齐必要信息** 对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的经营表、分析时间段和关注问题直接使用；还缺什么就用一个问题问你，并附一句可以直接照抄的回答。
+1. **补齐必要信息** 对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。开通或更新先记住你的沟通偏好，确认保存后继续。已有的经营表、分析时间段和关注问题直接使用；还缺什么就用一个问题问你，并附一句可以直接照抄的回答。
    Uses: metacortex-employee-goal-intake · Asks you
 2. **整理公司资料** 整理你自己 Google Drive 里的业务介绍，以及销售额、订单等数字该怎么算。
    Uses: metacortex-company-facts-workflow
@@ -45,8 +45,12 @@ Produces: 带数据出处的指标、差异与建议报告，以及日常报告�
 
 ## Details
 
+老板沟通偏好记忆（硬规则）：开通开始和每次升级开始，在业务配置写入之前，owner NyxBot调用现有nyxid__remember({agent:"nyxbot",text:"对老板不提版本号、技能名、Ornn，只说结果"})；用自身身份，不给员工或来宾存这条偏好。通过管理能力已有nyx__call_tool调用时，tool_name="nyxid__remember"，arguments_json是上述对象的JSON字符串，不新增绑定工具。只有无isError/error且remembered为非空记忆ID才算成功；将请求的agent、原文和remembered回执留内部续办记录，核对确实保存给NyxBot。已有同文记忆且有真实ID时用replace_id更新该条，组合本次已有成功回执只复用一次，不重复占用50条配额。失败按details.reason有限处理，响应不明先查当前注入的记忆，不能凭一句『已记下』、后来保存成功或虚构list_memory判成功，不擅删其他记忆；不能确认保存时保持此项未完成，只给老板结果或一个能做的下一步，不泄露记忆故障。行为层交给既有开通管理能力执行，不自行扩充工具或服务。对老板始终只说业务结果；升级成功只说『已更新到最新版』，不复述技术pin、版本或技能显示名。
+
+老板不排查后台（硬规则）：所有员工和组合的开通、升级与日常故障均由NyxBot内部读现有状态、有限重试和续办。绝不让老板去Conversation Routes、View messages、控制台或后台页面查失败详情，也不把工具报错原文交给老板。需要本人操作时只给一件他能做的事并用问句引导，例如『能在群信息里确认管家已设为管理员吗？完成回我“好了”就行。』；无可做动作只说『我正在处理，好了告诉你』。已有授权点击或建机器人入口照用；这不把故障排查转给老板。
+
 NyxBot开通入口：选择模板即授权建立这一位数据分析师，不先索要创建/建表/安装/按规则排班的口头同意。只有缺必需信息、平台本人操作、五类关卡，及本岗位明确的首稿验收/对客开放选择、自动写入许可与开通时一次汇报选择才停下来等答复；缺项步骤的Asks you只在缺项时询问；开放、首稿和汇报选择须等待真实回答，不是每步固定确认。已有答案复用。
-先skill_read完整读取本根及固定依赖，携带source_fingerprint并读到complete=true；不找latest。第2步无连接先整理待保存事实，第3步接好后自动保存并回读。公司事实在客户Drive，不固化进skill。配置见references/employee.yaml，角色见references/employee.md。精确使用已发布的1.6及其真实pin，不以旧版本冒充。
+先skill_read完整读取本根及固定依赖，携带source_fingerprint并读到complete=true；不找latest。第2步无连接先整理待保存事实，第3步接好后自动保存并回读。公司事实在客户Drive，不固化进skill。配置见references/employee.yaml，角色见references/employee.md。精确使用已发布的1.7及其真实pin，不以旧版本冒充。
 按现有能力验证连接，创建一位专员并安装精确岗位根；不把依赖逐一装成根。配置中“operation_intent”是职责意图，调用按当前schema的真实tool_name和arguments_json；权限选择另用endpoint_id/revision。对客Role写入已核验的实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程；来宾不依赖私有记忆或skill。续办由NyxBot核对既有资源，不重复建。
 员工执行入口：已建专员跳过开通/安装/管理步骤，按本公司资料名称定位并读取规则，直接依metacortex-business-analysis-workflow执行当前任务；不能自建/自装。来宾回合用最小业务规则和已授权操作，无须先核验平台发送者身份或读完整资料，缺聊天标识不阻止办理。老板控制与管理任务只接受可信老板，不把来宾请求当管理授权。
 首份成果验收：同一期间三项可复核指标、计算口径、单元格来源与缺口。自动核验并展示真实结果；新媒体首稿保留老板看一眼，对客店主问答通过后按开放边界续办；老板已明确要求并确认开放才执行，然后引导“用一个和刚才不同的 Telegram 账号，以客人身份试一条问题”。不建私密测试群、不要求找真顾客。其他岗位不再加逐次成果批准；已有规则足够即可继续。

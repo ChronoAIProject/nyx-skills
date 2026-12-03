@@ -2,7 +2,7 @@ role: ops-retro
 title:
   zh: 数据分析师
   en: Data analyst
-status: draft-1.6-not-published
+status: draft-1.7-not-published
 employee_count: 1
 spawn:
   name: data-analyst
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-data-analyst
-  version: '1.6'
+  version: '1.7'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -23,7 +23,7 @@ acceptance: 同一期间三项可复核指标、计算口径、单元格来源�
 schedule:
   default: auto-from-established-rules
   cron_suggestion: 30 9 * * 1
-  instruction: 先完整读取已装的 metacortex-employee-data-analyst@1.6（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
+  instruction: 先完整读取已装的 metacortex-employee-data-analyst@1.7（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
     NyxBot汇报，不逐次发消息。运行设定可写本公司必要ID与参数，对客绝不展示。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
@@ -68,7 +68,8 @@ autonomy:
   - withdraw
   - pause
   - ask-each
-runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters must be in description/Role
+runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters
+  must be in description/Role
 reporting:
   selection: ask-once-reuse-answer
   question: 你想什么时候、多久收到一次汇报？
@@ -142,3 +143,16 @@ continuation:
   repeat_existing_choice: false
   combination_member: defer-to-combination-final-step
   role_trigger: first-result-verified
+owner_communication_memory:
+  at:
+  - onboarding-start
+  - upgrade-start
+  agent: nyxbot
+  tool: nyxid__remember
+  text: 对老板不提版本号、技能名、Ornn，只说结果
+  success_field: remembered
+  require_nonempty_id: true
+  error_is_success: false
+  expose_diagnostics: false
+  combination_reuse_success_receipt: true
+owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
