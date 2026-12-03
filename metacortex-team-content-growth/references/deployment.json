@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 5,
-  "version": "1.11",
+  "version": "1.12",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,9 +12,9 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.11",
+      "version": "1.12",
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "4105bb45108aadf169451169f62cdeab6b0963b96dc35f67f96c4757381101ec",
+      "sha256": "af09f2fca83ab39b90b08619ca4e4f4359eb2fbc78b6b5eeb1a28531da901c10",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -31,9 +31,9 @@
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.11",
+      "version": "1.12",
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "acf2a3607769a152eb894d06d5a1eecba457164fa62f748c85f73e09390242f1",
+      "sha256": "e685a1d9dbdf57f2e3432d54d99142b0561011a53994132f60d04593f6561254",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -50,9 +50,9 @@
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.11",
+      "version": "1.12",
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "55e10b2fd209f1790229eb9c737c1d5ae00873253b235d43dad516015871efa0",
+      "sha256": "bb5e4c97ad3d79582b8d2c2c85c9d986609c42a5339bfaba62f2b8424d1ce926",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -70,9 +70,9 @@
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.11",
+      "version": "1.12",
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "41d5bc358aac3b5317b199acb78420185c95b9d8dd883327b45d46a181ac97c6",
+      "sha256": "7bf6b6f8d1964c5f33887c4fd463e92fae2d691f7c2d12f5076272bee924956d",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -149,7 +149,8 @@
     "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18",
     "trigger": "two-rounds-at-shifts",
     "handoff": "sheets-state-only",
-    "ownerWaits": false
+    "ownerWaits": false,
+    "spacingMinutes": 10
   },
   "coordination": "independent-scheduled-state-workers",
   "schedulePlan": "schedule-plan.json",
@@ -168,5 +169,14 @@
     "fallback": "none",
     "reference": "schedule-reconcile.md",
     "oneShot": "one-shot-shifts.md"
-  }
+  },
+  "runtimeEntry": "runtime-entry.md",
+  "storage": {
+    "scheme": "D",
+    "slotCount": 12,
+    "reference": "storage-d.md",
+    "runtimeCreate": false,
+    "dailyDoc": "社媒运营｜日报"
+  },
+  "sourceContract": "fixed-doc-revisions"
 }

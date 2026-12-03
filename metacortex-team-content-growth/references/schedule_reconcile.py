@@ -136,6 +136,8 @@ def instant(value):
 def shift_plan(specs, request, base_at, *, mode='lite'):
     """Two finite rounds; no specialist create/update permission is invented."""
     base = instant(base_at)
+    if request.get('state_range')!="'工作单'!A2:K13" or request.get('slot') not in range(1,13) or not request.get('doc_id'):
+        raise IncompleteSetup('verified fixed slot required')
     order = SHIFT_ROLES.get(mode)
     if order is None:
         if mode != 'single' or len(specs) != 1:
@@ -150,16 +152,16 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
             roles.append((0, 'brand-watch'))  # Independent topic-only sidecar.
         for index, role in roles:
             spec = by_role[role]
-            offset = ((round_ - 1) * len(order) + index) * 5
+            offset = ((round_ - 1) * len(order) + index) * 10
             at = (base + timedelta(minutes=offset)).isoformat().replace('+00:00', 'Z')
             key = f'content-shift:{batch}:{role}:{round_}'
-            context = {k: request[k] for k in ('work_id', 'revision', 'run_id', 'run_mode', 'shift_batch_id')}
-            context.update(shift_id=key, role=role, round=round_)
+            context = {k: request[k] for k in ('work_id', 'revision', 'run_id', 'run_mode', 'shift_batch_id', 'slot', 'doc_id')}
+            context.update(shift_id=key, role=role, round=round_, state_range=request['state_range'])
             import json
-            instruction = (key + '\n' + spec['instruction'].replace(spec['marker'] + '\n', '')
+            instruction = ('先判断再加载：先sheets_get_values只读'+request['state_range']+'；未轮到本岗立即结束，不读references、不全表扫描、不写等待事件。\n'+key + '\n' + spec['instruction'].replace(spec['marker'] + '\n', '')
                            + '\n限定上下文=' + json.dumps(context, ensure_ascii=False, sort_keys=True)
-                           + '\n仅处理此行；上游未就绪记waiting-upstream后结束，第二轮已预建。'
-                           + '复用已有事件，终态跳过；不建改日程、不派活、不等通知。')
+                           + '\n仅处理此行；上游未就绪静默结束，不写waiting-upstream事件，第二轮已预建。'
+                           + '复用已有事件，非账房终态跳过；账房仅对已有实际结果对账。不建改日程、不派活、不等通知。')
             plan.append(dict(context, offset_minutes=offset, marker=key, args={
                 'agent': spec['agent'], 'label': f"shift/{batch}/{role}/{round_}"[:128],
                 'instruction': instruction, 'schedule': {'kind': 'at', 'at': at, 'max_runs': 1, 'grace_seconds': 240},
@@ -181,7 +183,8 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
     """Repair regular schedules, append once, configure two at rounds, then exit.
 
     Sheets arguments below are adapter operations on the company-mapped range,
-    not the native Google tool schema. schedule args use the native v0.78 schema.
+    not the native Google tool schema. The Sheets adapter derives state_range
+    from the verified fixed slot and work ID lookup; schedule args are native v0.78.
     """
     required = ('work_id', 'revision', 'run_id', 'run_mode')
     if any(not request.get(k) for k in required) or request['run_mode'] not in ('rehearsal', 'production'):
@@ -199,17 +202,29 @@ def start_request(call, specs, request, *, base_at, now, mode='lite'):
     else:
         if instant(base_at) <= instant(now):
             raise IncompleteSetup('choose a future base before creating shifts')
-        saved = dict(request, dispatch_mode='at-shifts', shift_batch_id=request['run_id'] + '/shifts',
-                     shift_start_at=base_at, shift_status='planning')
-        plan = shift_plan(specs, saved, base_at, mode=mode)
-        saved['shift_end_at'] = (max(instant(p['args']['schedule']['at']) for p in plan)
-                                 + timedelta(minutes=5)).isoformat().replace('+00:00', 'Z')
-        saved['shift_plan_json'] = plan;saved['shift_ids_json'] = {}
-        invoke(call, 'sheets_append_values', {'valueInputOption': 'RAW', 'insertDataOption': 'INSERT_ROWS', 'row': saved})
+        free=invoke(call,'sheets_get_values',{'free_slot':True})
+        if free.get('slot') not in range(1,13) or not free.get('doc_id') or free.get('state')!='free':
+            raise IncompleteSetup('no verified free slot; do not create a file or work row')
+        saved = dict(request,slot=free['slot'],doc_id=free['doc_id'],dispatch_mode='at-shifts',shift_batch_id=request['run_id']+'/shifts',
+                     shift_start_at=base_at,shift_status='planning',shift_plan_json=[],shift_ids_json={},state_range="'工作单'!A2:K13")
+        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':saved,'valueInputOption':'RAW'})
     actual = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not actual.get('found') or actual['row'] != saved:
         raise IncompleteSetup('request not verified')
+    state_range=actual.get('state_range')
+    if state_range!="'工作单'!A2:K13" or (saved.get('state_range') and state_range!=saved['state_range']):
+        raise IncompleteSetup('verify actual appended range before shift creation')
+    saved['state_range']=state_range
     plan = shift_plan(specs, saved, base_at, mode=mode)
+    if not saved['shift_plan_json']:
+        patch={'state_range':state_range,'shift_plan_json':plan,
+               'shift_end_at':(max(instant(p['args']['schedule']['at']) for p in plan)
+                               + timedelta(minutes=10)).isoformat().replace('+00:00','Z')}
+        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'patch':patch,'valueInputOption':'RAW'})
+        saved.update(patch)
+        check=invoke(call,'sheets_get_values',{'work_id':request['work_id']})
+        if not check.get('found') or check['row']!=saved:
+            raise IncompleteSetup('shift plan and actual row range not verified')
     if saved['shift_plan_json'] != plan:
         raise IncompleteSetup('do not change an existing shift plan')
     rows = inventory(call);ids = {}
