@@ -1805,7 +1805,7 @@
       "name": "metacortex-team-content-lite",
       "source": "./metacortex-team-content-lite",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1815,7 +1815,7 @@
       "name": "metacortex-team-store-reception",
       "source": "./metacortex-team-store-reception",
       "description": "按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.7",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "combination"

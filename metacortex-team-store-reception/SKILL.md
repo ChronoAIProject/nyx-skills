@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-store-reception
 description: 按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
-version: '1.7'
+version: '1.9'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-employee-front-desk@1.7
-  - metacortex-employee-community-support@1.7
+  - metacortex-employee-front-desk@1.9
+  - metacortex-employee-community-support@1.9
   - metacortex-employee-routine-workflow@1.7
 ---
 
@@ -29,9 +29,9 @@ metadata:
    Uses: metacortex-employee-goal-intake · Asks you
 2. **整理公司资料** 在你自己的 Google Drive 整理公司介绍、预约规则和常见问答，供两位员工共用。
    Uses: metacortex-company-facts-workflow
-3. **先建前台并办预约** 连接 Google 和 Telegram，先请你允许自动登记，再建立能订座和取消的前台。你提问后，按你已给的开放选择继续；已要求开放时，再确认并用不同账号试预约、重复和取消，检查预约码和余位。
+3. **先建前台并办预约** 连接 Google 和 Telegram，先请你允许自动登记，再建立能订座和取消的前台。客人试用前，先打开我给的前台资料页，将 Profile 里的『Channel progress reply』打开并保存，开好回我『开好了』就行。你提问后，按你已给的开放选择继续；已要求开放时，再确认并用不同账号试预约、重复和取消，检查预约码和余位。
    Uses: metacortex-employee-front-desk · Asks you
-4. **再建社群员工并答疑** 建好社群员工后，请把管家拉进选定的群、设为管理员，再亲自在群里 @ 它说一句“大家好”，做完回我“好了”可以吗？三步逐项检查后，按你已给的群答疑选择继续；接好后用不同账号问常见、未知和内部问题。
+4. **再建社群员工并答疑** 建好社群员工后，请把管家拉进选定的群、设为管理员，再亲自在群里 @ 它说一句“大家好”，做完回我“好了”可以吗？再打开我给的社群员工资料页，将 Profile 里的『Channel progress reply』打开并保存，开好回我『开好了』就行。逐项检查后，按你已给的群答疑选择继续；接好后用不同账号问常见、未知和内部问题。
    Uses: metacortex-employee-community-support · Asks you
 5. **安排日常与汇报** 你想什么时候、多久收到一次汇报？建议每天打烊后一次，直接回我“每天 21:00 发到这里”或“不用汇报”就行。按你的选择安排，先试发一份，确认你收到了、内容与实际记录一致，再告诉你下次汇报时间；不用汇报也照常工作。汇报时间只问这一次。
    Uses: metacortex-employee-routine-workflow · Asks you
@@ -48,7 +48,7 @@ Produces: 自动预约码与取消结果、社群答复与待办、两位员工�
 老板不排查后台（硬规则）：所有员工和组合的开通、升级与日常故障均由NyxBot内部读现有状态、有限重试和续办。绝不让老板去Conversation Routes、View messages、控制台或后台页面查失败详情，也不把工具报错原文交给老板。需要本人操作时只给一件他能做的事并用问句引导，例如『能在群信息里确认管家已设为管理员吗？完成回我“好了”就行。』；无可做动作只说『我正在处理，好了告诉你』。已有授权点击或建机器人入口照用；这不把故障排查转给老板。
 
 组合由同一NyxBot依次执行固定成员；选择组合即授权其列明岗位，不逐位问是否创建。共享本公司资料与已验证连接，不能借用他人数据。每次spawn只一位，下一位自动接续不再请示；失败有限修复后记录具体待办，独立可做的工作继续，不删除已建员工。
-专员只装各自岗位根，不装组合根；所有Uses读固定依赖闭包，不找latest。精确使用已发布的1.7及其真实pin。创建、资料与日程按成员的真实回读验证，不用另一位成功替代失败验收。
+专员只装各自岗位根，不装组合根；所有Uses读固定依赖闭包，不找latest。精确使用本根已发布的1.9及依赖各自固定版本的真实pin。创建、资料与日程按成员的真实回读验证，不用另一位成功替代失败验收。
 新媒体首稿给老板看一眼，之后审稿通过自动发；对客员工店主问答通过后按开放边界续办；老板已明确要求并确认开放才执行，再引导用和刚才不同的Telegram账号以客人身份测试，不建私密测试群、不找真顾客。前台不核验来宾平台身份，有余量即写，立刻重读人数，超额追加补偿事件，返回预约码并留业务事件；同名同场已有有效预约直接返原码，取消/改约凭码加称呼。社群规则内直接答、未知记待办并告知会跟进。舆情和数据内部报告自动做，敏感公开表态等老板。
 按各员工真实成果、账号与已有时间规则自动安排，不重复审批建表/建员工/装技能/日程；缺时区等必需信息才问。仅向老板报告已可用的服务、下次汇报时间及一件需要本人做的事，暂停与撤回只影响老板指定对象。
 对来宾绝不提文件、ID、工具、版本、来源或内部流程，只说结果和下一步；预约码可以给。对客员工的description/Role必须写入本公司的实际表格ID、具体工具名、固定参数、分页/列映射和完整办理流程；来宾必需的信息不依赖私有记忆、续办记录或skill。公司事实仍留客户Drive；开通时只投影岗位必需规则和定位，不复制整份档案。
@@ -97,3 +97,27 @@ Telegram群接入三步（硬规则）：老板私聊一次说清三件本人要
 老板每次报某步完成就恢复续办点逐项核对，最后说“好了”也必须逐项检查。①nyxid__list_channel_chats(channel_agent_id=实际机器人)找kind=group的目标群，registration_evidence=authenticated_inbound并锁定真实id/channel_agent_id；仅绑定机器人或有线程元数据不算群已登记。②管理员身份独立核对：v0.78此工具、get_channel_bot/list_channel_agents均不返回Telegram群管理员身份；不得杜撰is_admin、把health/owner_seen/收到消息等同于管理员。当前若已有已授权且实际可调用的Telegram成员读取工具，读目标群的本机器人身份确认为administrator；没有就只采用老板对『已设管理员』或上述三步全部完成的明确确认，内部注明source=owner-confirmation，绝不声称已自动读取管理员身份。不索取bot token、不新增服务、不要求后台排障。缺该项只问『能在群信息里确认管家已设为管理员吗？确认后回我“已设管理员”就行。』③再读同群owner_seen=true，false时只引导老板本人在该群@说话，不让其他成员先试，也不靠members=everyone掩盖缺项。老板自报发过话不能代替owner_seen。
 三项就绪且已有明确目标群答疑授权后，nyxid__update_channel_chat(chat_id=真实id,agent=实际员工,members="everyone",reply_mode="mention")，不扩大私聊；再list_channel_chats按同id核对agent_id、owner_seen=true、members=everyone、reply_mode=mention（既定all例外）。更新返回guest_readiness也要核对ready；setting_up则等待重读，not_ready按真实原因内部修复；ready只证明模型路线。随后不同账号在该群@触发真实答复、FAQ/待办写表并读回，才证明业务答疑启用；正常回复不需要allow_posts，不为验证重复post_to_chat。四项检查各留真实来源，缺一不宣称群答疑全部可用，失败内部处理，只给老板一件能做的事；实测通过继续第6步汇报选择。
 群内对话（硬规则）：无论发送者是老板还是会员，无论/start、@或普通消息，群内只面向会员打招呼或回答业务问题，不能说『你可以发一个会员常问的问题，试试我的回复』。对可信老板的试答引导仅限私聊；不要因为识别老板就把群当私聊。约课引用本公司已核验的前台@用户名并说『私聊前台 @实际用户名，它会直接帮你约好』，不说预约以前台确认为准；未有真实入口就记下需求并告知会联系，不猜用户名。当地客人无需时区括注，只有明确跨时区或歧义才说明。
+
+
+### 对客员工等待提示（平台本人操作，来宾试用前硬规则）
+
+
+仅用于前台、社群和门店接待中的这两位；在创建/绑定员工后、真实来宾试用之前检查。先读当前完整Profile；已为true就直接复用，不让老板重复操作。假值或缺值不当通过。每位员工分别核对，组合不能只核对其中一位。
+
+线上v0.78 / 898fdf24没有NyxBot对话工具能写channel_checking_notice；nyxid__update_subagent不接受此字段。它属于“平台要求本人操作”，不构造新工具、不用老板token代写、不绕过first-party校验。
+
+用实际员工ID生成已验证前端的相对路径 /assistant?agent=<URL编码员工ID>&details=overview，或在当前已知NyxID前端origin下形成完整直达链接。不要猜域名；nyxid__settings_link({area:"profile"})指向老板个人账户设置，不是员工Profile，不能替代。不得让老板去后台查故障。
+
+只给资料页链接与一个操作问句：
+“能打开这位员工资料的 Profile，把『Channel progress reply』打开并保存吗？客人等回复时会先收到一条提示，开好回我『开好了』就行。”
+组合一次列出两位员工各自的直达链接，明确两位都打开并保存，再回“开好了”；如一位已为true只请老板操作另一位。不给老板解释计时器、字段或实现。已有开放选择保持，不因这一项自动开放。
+
+老板回复后用nyxid__list_subagents完整结果按实际员工ID唯一匹配，要求该行含完整description、persona、channel_checking_notice且值为true。898fdf24的维护者AgentSummary含此布尔字段，使用者简略视图不算完整。遵守既有1.6完整资料规则：有ref先read_tool_result读完所有part；真正截断只在内部重试最多两次，不能把缺字段当false、缓存或“开好了”当证据。若已有合法授权的只读GET /api/v1/assistant/nyxagent/agents/{id}通道，也可读取完整agent字段；不存在的REST桥不编造成工具。仍无法完整核对只给老板一句能做的事，例如“能回我『继续』吗？我接着帮你安排好。”不说截断、核对过程或报错。未核对true不进入客人试用，不宣称这一项完成；其他已可用业务不暂停。
+
+内部平台事实：默认false；仅first-party human可PATCH /api/v1/assistant/nyxagent/agents/{id} {"channel_checking_notice":true}，由assistant_team_service::set_channel_checking_notice保存。模板与本次发布不调用这个PATCH。
+
+平台提示语固定为英文“Got it, let me check and get back to you.”，不能承诺发送中文“正在查”。开启后，仅渠道回合已启动超出skill读取/工具发现的实际外部工作、且执行至少5秒仍未结束时，平台计时检查才可能发送一次；网络投递会再延迟，不保证恰好5秒。FAQ读取或纯工具发现本身不触发；定时任务与app内对话不触发。提示由平台发送，员工不要自行复制/重发、不改Persona硬塞提示；最终业务回复仍按真人口吻。以上只放Details，对老板不展开解释。
+
+源码固定898fdf24：docs/chat/09-nyxbot-orchestrator.md:1758；backend/src/services/assistant_links.rs:113；backend/src/handlers/assistant_team.rs:1941,3758,3832；backend/src/services/assistant_team_service.rs:1820,2859,3268；frontend/src/components/assistant/nyxbot-agent-details.tsx:655,855（Overview/Profile）。
+
+内部完整规则同时见references/channel-progress-reply.md。
