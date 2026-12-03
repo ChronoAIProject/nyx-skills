@@ -86,15 +86,8 @@
   "reporting": "owner-selected-time; ledger full, publisher or owner read-only in lite",
   "overlap": "skip",
   "workerAuthority": "schedule.agent=actual-role-id",
-  "oneWorkSchedulePerRole": true,
+  "oneWorkSchedulePerRole": "one-regular-plus-scoped-at",
   "setupDoesNotWaitForWorkers": true,
-  "manualTrigger": {
-    "tool": "nyxid__run_schedule_now",
-    "arguments": [
-      "id"
-    ],
-    "waitForCompletion": false
-  },
   "schemaSource": "NyxID 898fdf24 backend/src/services/assistant_team_tools.rs schedule_schema",
   "reconcileBefore": [
     "onboarding-complete",
@@ -106,7 +99,9 @@
   "runtimeFallback": "forbidden",
   "forbiddenRuntimeTools": [
     "nyxid__message_subagent",
-    "nyxid__wait_for_subagents"
+    "nyxid__wait_for_subagents",
+    "nyxid__list_notifications",
+    "nyxid__run_schedule_now"
   ],
   "completionEvidence": [
     "complete-member-map",
@@ -115,5 +110,78 @@
     "unique-work-schedule",
     "schedule-config-and-pause",
     "control-map-readback"
-  ]
+  ],
+  "manualRequest": {
+    "tool": "nyxid__create_schedule",
+    "kind": "at",
+    "rounds": 2,
+    "spacingMinutes": 5,
+    "maxRuns": 1,
+    "graceSeconds": 240,
+    "baseLeadMinutes": 2,
+    "executor": "actual-role-agent",
+    "scope": "one-work-id-revision-run",
+    "ownerWaits": false,
+    "regularSchedulesChanged": false,
+    "employeeCanReschedule": false,
+    "notificationsPolling": false,
+    "lite": {
+      "writer": [
+        0,
+        20
+      ],
+      "studio": [
+        5,
+        25
+      ],
+      "reviewer": [
+        10,
+        30
+      ],
+      "publisher": [
+        15,
+        35
+      ]
+    },
+    "full": {
+      "scout": [
+        0,
+        40
+      ],
+      "planner": [
+        5,
+        45
+      ],
+      "writer": [
+        10,
+        50
+      ],
+      "studio": [
+        15,
+        55
+      ],
+      "fact-review": [
+        20,
+        60
+      ],
+      "voice-review": [
+        25,
+        65
+      ],
+      "publisher": [
+        30,
+        70
+      ],
+      "ledger": [
+        35,
+        75
+      ]
+    },
+    "growthSidecar": {
+      "brand-watch": [
+        0,
+        20
+      ]
+    }
+  }
 }
