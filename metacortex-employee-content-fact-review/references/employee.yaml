@@ -2,7 +2,7 @@ role: content-fact-review
 title:
   zh: 事实审稿
   en: Fact reviewer
-status: draft-1.8-not-published
+status: source-1.9
 employee_count: 1
 spawn:
   name: content-fact-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-fact-review
-  version: '1.8'
+  version: '1.9'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -22,16 +22,19 @@ actor_key: fact-review
 allowed_stages:
 - review-fact
 handoff:
-  to: 发布员或写手
+  to: 语气审稿
   artifact: 同轮事实结论、逐条证据及具体修改点
-  record: 事件
+  record: 工作单状态
   required:
   - work_id
   - revision
-  - actor_id
-  - to_role
-  - input_events
-  - input_digest
+  - state
+  - state_version
+  - claim_token
+  - event_id
+  - input_fingerprint
+  - input_snapshot
+  mechanism: sheets-state-only
 operation_intent:
   api-google-workspace:
   - sheets_get_values
@@ -55,18 +58,22 @@ schedule:
     type: thread
   execution: specialist-direct-service-calls
   ask_only_for_missing_parameters: true
-  same_schedule_probe: true
-  approval_probe: actual-scheduled-write
-  create_after: business-result-ready
+  same_schedule_probe: false
+  approval_probe: asynchronous-actual-scheduled-write
+  create_after: setup-configured
   independent_of_reporting: true
+  setup_waits_for_worker: false
+  claim_mode: reread-token-lease
+  one_work_schedule: true
+  plan: schedule-plan.json
 reporting:
   question: 你想什么时候、多久收到一次汇报？
   suggestion: 每天打烊后一次
   selection: ask-once-reuse-answer
   allow_none: true
   wait_for_owner_choice: true
-  executor: owner-nyxbot
-  agent: nyxbot
+  executor: ledger-if-full-otherwise-publisher-or-owner-readonly
+  agent: owner-selected-report-executor
   destination: owner-selected-authorized
   combination_member: defer-to-combination-final-step
   acceptance:
@@ -74,6 +81,8 @@ reporting:
   - actual-delivery
   - reconcile-work-orders
   - restore-frequency
+  setup_question: before-first-result
+  acceptance_mode: asynchronous-evidence-no-onboarding-wait
 autonomy:
   default: auto-with-chosen-reporting
   owner_gates:
@@ -114,10 +123,9 @@ continuation:
   - owner-message
   - async-result
   reporting_after:
-  - verified-first-result
-  - owner-says-done
+  - schedule-configured
   repeat_existing_choice: false
-first_role: production-only
+first_role: scheduled-state-worker
 outward: results-and-next-action
 rehearsal:
   supported: true
@@ -125,5 +133,6 @@ rehearsal:
   mode_source: verified-owner-choice
   no_sandbox: true
   no_x_writes: true
-  handoff: sheets-then-message
+  handoff: sheets-state-only
   production_ready: false
+  trigger: existing-schedule-now-or-next-cycle
