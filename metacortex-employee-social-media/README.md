@@ -1,6 +1,6 @@
 # metacortex-employee-social-media
 
-> 建立一位新媒体运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
+> 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.7`
-- Last synced: `2026-12-03T05:52:37.039Z`
+- Latest version: `1.8`
+- Last synced: `2026-12-03T06:00:14.292Z`
 
 ## Install
 

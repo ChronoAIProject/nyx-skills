@@ -1,6 +1,6 @@
 # metacortex-x-approved-publishing
 
-> 经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。
+> 经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.7`
-- Last synced: `2026-12-03T05:52:45.324Z`
+- Latest version: `1.8`
+- Last synced: `2026-12-03T06:00:22.475Z`
 
 ## Install
 

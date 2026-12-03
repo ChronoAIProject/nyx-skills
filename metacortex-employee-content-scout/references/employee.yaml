@@ -1,0 +1,136 @@
+role: content-scout
+title:
+  zh: 情报员
+  en: Content scout
+status: draft-1.8-not-published
+employee_count: 1
+spawn:
+  name: content-scout
+  description_from: employee.md#Role
+  persona_from: employee.md#Persona
+  task: null
+attach:
+- name: metacortex-employee-content-scout
+  version: '1.8'
+service_slugs:
+- api-google-workspace
+- api-tavily
+facts: customer-drive-only
+work_orders: work-orders.json
+guest_access: 'off'
+scope: 只搜集和核对公开线索
+actor_key: scout
+allowed_stages:
+- signal
+handoff:
+  to: 选题员
+  artifact: 原文链接、摘录、抓取时间、主题与重复簇
+  record: 事件
+  required:
+  - work_id
+  - revision
+  - actor_id
+  - to_role
+  - input_events
+  - input_digest
+operation_intent:
+  api-google-workspace:
+  - sheets_get_values
+  - sheets_append_values
+  - sheets_update_values
+  api-tavily:
+  - search
+  twitterapi.io:
+  - search
+write_approval:
+  stage: before-create
+  consent: owner-chat
+  set_tool: nyxid__set_approval_mode
+  read_tool: nyxid__list_approval_configs
+  approval_required: false
+  blocks_until_readback: true
+  preserve_existing_rules: true
+  scope: exact-role-operations
+schedule:
+  creator: owner-nyxbot
+  agent: <actual-scout-id>
+  thread_policy: dedicated
+  overlap: skip
+  deliver_to:
+    type: thread
+  execution: specialist-direct-service-calls
+  ask_only_for_missing_parameters: true
+  same_schedule_probe: true
+  approval_probe: actual-scheduled-write
+  create_after: business-result-ready
+  independent_of_reporting: true
+reporting:
+  question: 你想什么时候、多久收到一次汇报？
+  suggestion: 每天打烊后一次
+  selection: ask-once-reuse-answer
+  allow_none: true
+  wait_for_owner_choice: true
+  executor: owner-nyxbot
+  agent: nyxbot
+  destination: owner-selected-authorized
+  combination_member: defer-to-combination-final-step
+  acceptance:
+  - actual-trigger
+  - actual-delivery
+  - reconcile-work-orders
+  - restore-frequency
+autonomy:
+  default: auto-with-chosen-reporting
+  owner_gates:
+  - money
+  - irreversible-delete
+  - outside-rules-commitment
+  - sensitive-public-statement
+  - platform-personal-action
+  ask_only_for_missing_information: true
+  owner_controls:
+  - withdraw
+  - pause
+  - ask-each
+upgrade:
+  mode: rerender-complete-template
+  fields:
+  - description
+  - persona
+  preserve_company_facts: true
+  readback_policy: exact-id-complete-profile-only
+  max_read_retries: 2
+  partial_readback_is_success: false
+  preserve_identity_and_safety: true
+  owner_success: 已更新到最新版
+owner_communication_memory:
+  at:
+  - onboarding-start
+  - upgrade-start
+  agent: nyxbot
+  tool: nyxid__remember
+  text: 对老板不提版本号、技能名、Ornn，只说结果
+  success_field: remembered
+  require_nonempty_id: true
+  expose_diagnostics: false
+continuation:
+  record: existing-owner-onboarding-task
+  resume_on:
+  - owner-message
+  - async-result
+  reporting_after:
+  - verified-first-result
+  - owner-says-done
+  repeat_existing_choice: false
+first_role: production-only
+outward: results-and-next-action
+optional_services:
+- twitterapi.io
+rehearsal:
+  supported: true
+  runtime_field: 运行模式与编号
+  mode_source: verified-owner-choice
+  no_sandbox: true
+  no_x_writes: true
+  handoff: sheets-then-message
+  production_ready: false
