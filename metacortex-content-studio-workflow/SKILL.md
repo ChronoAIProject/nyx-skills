@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-studio-workflow
 description: 只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。
-version: '1.13'
+version: '1.14'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.13
-  - metacortex-nyxid-sandbox-media@1.13
+  - metacortex-content-handoff-workflow@1.14
+  - metacortex-nyxid-sandbox-media@1.14
 ---
 
 ## Overview
@@ -20,9 +20,9 @@ metadata:
 
 ## Approach
 
-1. **领取工作** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。读取本岗位所需内容和已有记录，缺项只追问缺项。
+1. **领取工作** 员工先判断有没有轮到自己的事，没有就结束。彩排有活只读本槽元数据和占位图清单，不读稿件或构思图片。
    Uses: metacortex-content-handoff-workflow
-2. **完成本职** 按岗位边界完成这一类事，不能把自查算作独立审稿。
+2. **完成本职** 彩排只写固定占位图回执、绑定配图记录并推进状态；正式制作另按配图规范。不能把自查算作独立审稿。
    Uses: metacortex-content-handoff-workflow
 3. **交接成果** 把成图、替代文字、核对结论与配图结果交给审稿员工，并保留已完成与未完成的结果。
    Uses: metacortex-content-handoff-workflow
@@ -40,4 +40,4 @@ owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12�
 
 先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"ContentGate"})一次。A/B固定槽/Doc，C/D工作号/轮次，E/F状态/状态序号，G:K认领/租约/次数。没轮到本岗、有有效租约或旧轮次就静默结束，不读references/Doc/整表，不写等待事件。账房仅对实际结果对账，其他岗位终态退出；短班只认instruction指定工作。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽、身份和控制。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。彩排有活只读references/studio-rehearsal.md、resource-table.md及占位图清单，不加载正式配图资料；正式有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
