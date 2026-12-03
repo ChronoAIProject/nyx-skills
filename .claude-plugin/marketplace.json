@@ -1630,6 +1630,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-content-writer",
+      "source": "./metacortex-employee-content-writer",
+      "description": "建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。",
+      "version": "1.8",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-data-analyst",
       "source": "./metacortex-employee-data-analyst",
       "description": "建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
@@ -1672,11 +1682,11 @@
     {
       "name": "metacortex-employee-social-media",
       "source": "./metacortex-employee-social-media",
-      "description": "建立一位新媒体运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.7",
+      "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
-        "employee"
+        "combination"
       ]
     },
     {
@@ -1766,6 +1776,16 @@
       "source": "./metacortex-team-business-checkup",
       "description": "按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
       "version": "1.7",
+      "keywords": [
+        "ai-employee",
+        "combination"
+      ]
+    },
+    {
+      "name": "metacortex-team-content-full",
+      "source": "./metacortex-team-content-full",
+      "description": "完整内容团队：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房，必须配图，按规则自动工作并按你的选择汇报。",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "combination"
