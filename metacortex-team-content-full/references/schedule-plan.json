@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "timezone": "owner-company-IANA",
+  "defaultTimezone": "Asia/Singapore",
+  "cycleStarts": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+  ],
+  "source": "Auto-X staggered independent schedules; studio precedes two reviews so they inspect the same image",
+  "full": {
+    "scout": {
+      "offsetMinutes": 0,
+      "kind": "cron",
+      "expression": "0 8-20/2 * * *"
+    },
+    "planner": {
+      "offsetMinutes": 10,
+      "kind": "cron",
+      "expression": "10 8-20/2 * * *"
+    },
+    "writer": {
+      "offsetMinutes": 20,
+      "kind": "cron",
+      "expression": "20 8-20/2 * * *"
+    },
+    "studio": {
+      "offsetMinutes": 30,
+      "kind": "cron",
+      "expression": "30 8-20/2 * * *"
+    },
+    "fact-review": {
+      "offsetMinutes": 45,
+      "kind": "cron",
+      "expression": "45 8-20/2 * * *"
+    },
+    "voice-review": {
+      "offsetMinutes": 60,
+      "kind": "cron",
+      "expression": "0 9-21/2 * * *"
+    },
+    "publisher": {
+      "offsetMinutes": 75,
+      "kind": "cron",
+      "expression": "15 9-21/2 * * *"
+    },
+    "ledger": {
+      "offsetMinutes": null,
+      "kind": "cron",
+      "expression": "0 21 * * *"
+    }
+  },
+  "lite": {
+    "writer": {
+      "offsetMinutes": 0,
+      "kind": "cron",
+      "expression": "0 8-20/2 * * *"
+    },
+    "studio": {
+      "offsetMinutes": 15,
+      "kind": "cron",
+      "expression": "15 8-20/2 * * *"
+    },
+    "reviewer": {
+      "offsetMinutes": 30,
+      "kind": "cron",
+      "expression": "30 8-20/2 * * *"
+    },
+    "publisher": {
+      "offsetMinutes": 45,
+      "kind": "cron",
+      "expression": "45 8-20/2 * * *"
+    }
+  },
+  "growthExtra": {
+    "brand-watch": {
+      "offsetMinutes": null,
+      "kind": "cron",
+      "expression": "5 8 * * *"
+    }
+  },
+  "reporting": "owner-selected-time; ledger full, publisher or owner read-only in lite",
+  "overlap": "skip",
+  "workerAuthority": "schedule.agent=actual-role-id",
+  "oneWorkSchedulePerRole": true,
+  "setupDoesNotWaitForWorkers": true,
+  "manualTrigger": {
+    "tool": "nyxid__run_schedule_now",
+    "arguments": [
+      "id"
+    ],
+    "waitForCompletion": false
+  },
+  "schemaSource": "NyxID 898fdf24 backend/src/services/assistant_team_tools.rs schedule_schema"
+}
