@@ -1410,116 +1410,6 @@
       ]
     },
     {
-      "name": "metacortex-content-fact-review-workflow",
-      "source": "./metacortex-content-fact-review-workflow",
-      "description": "只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-handoff-workflow",
-      "source": "./metacortex-content-handoff-workflow",
-      "description": "按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-ledger-workflow",
-      "source": "./metacortex-content-ledger-workflow",
-      "description": "只做内容工作对账和日报，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-planner-workflow",
-      "source": "./metacortex-content-planner-workflow",
-      "description": "只把线索变成可写的选题，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-publisher-workflow",
-      "source": "./metacortex-content-publisher-workflow",
-      "description": "只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-reviewer-workflow",
-      "source": "./metacortex-content-reviewer-workflow",
-      "description": "只审稿，分别检查事实和语气，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-scout-workflow",
-      "source": "./metacortex-content-scout-workflow",
-      "description": "只搜集和核对公开线索，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-studio-workflow",
-      "source": "./metacortex-content-studio-workflow",
-      "description": "只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-team-setup",
-      "source": "./metacortex-content-team-setup",
-      "description": "为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-voice-review-workflow",
-      "source": "./metacortex-content-voice-review-workflow",
-      "description": "只审读者价值、品牌语气和原创表达，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
-      "name": "metacortex-content-writer-workflow",
-      "source": "./metacortex-content-writer-workflow",
-      "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
-      "version": "1.8",
-      "keywords": [
-        "ai-employee",
-        "workflow"
-      ]
-    },
-    {
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
       "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
@@ -1664,8 +1554,8 @@
     {
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
-      "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.8",
+      "description": "首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1734,8 +1624,8 @@
     {
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
-      "description": "经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。",
-      "version": "1.8",
+      "description": "经 NyxID 将事实与语气审稿通过的常规帖子自动发到 X，真实链接并入定时汇报；敏感稿或老板逐条模式才等批准。",
+      "version": "1.7",
       "keywords": [
         "ai-employee",
         "capability"
