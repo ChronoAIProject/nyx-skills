@@ -2,7 +2,7 @@ role: content-planner
 title:
   zh: 选题员
   en: Content planner
-status: draft-1.8-not-published
+status: source-1.10
 employee_count: 1
 spawn:
   name: content-planner
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-planner
-  version: '1.8'
+  version: '1.10'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -24,14 +24,15 @@ allowed_stages:
 handoff:
   to: 写手
   artifact: 读者、问题、价值、角度、来源引用和排期
-  record: 事件
+  record: 工作单状态
   required:
   - work_id
   - revision
-  - actor_id
-  - to_role
-  - input_events
-  - input_digest
+  - state
+  - state_version
+  - claim_token
+  - event_id
+  mechanism: sheets-state-only
 operation_intent:
   api-google-workspace:
   - sheets_get_values
@@ -55,18 +56,29 @@ schedule:
     type: thread
   execution: specialist-direct-service-calls
   ask_only_for_missing_parameters: true
-  same_schedule_probe: true
-  approval_probe: actual-scheduled-write
-  create_after: business-result-ready
+  same_schedule_probe: false
+  approval_probe: asynchronous-actual-scheduled-write
+  create_after: setup-configured
   independent_of_reporting: true
+  setup_waits_for_worker: false
+  claim_mode: reread-token-lease
+  one_work_schedule: true
+  plan: schedule-plan.json
+  reconcile_on:
+  - onboarding
+  - upgrade
+  - urgent
+  - rehearsal
+  missing: create-and-readback
+  owner_relay_fallback: false
 reporting:
   question: 你想什么时候、多久收到一次汇报？
   suggestion: 每天打烊后一次
   selection: ask-once-reuse-answer
   allow_none: true
   wait_for_owner_choice: true
-  executor: owner-nyxbot
-  agent: nyxbot
+  executor: ledger-if-full-otherwise-publisher-or-owner-readonly
+  agent: owner-selected-report-executor
   destination: owner-selected-authorized
   combination_member: defer-to-combination-final-step
   acceptance:
@@ -74,6 +86,8 @@ reporting:
   - actual-delivery
   - reconcile-work-orders
   - restore-frequency
+  setup_question: before-first-result
+  acceptance_mode: asynchronous-evidence-no-onboarding-wait
 autonomy:
   default: auto-with-chosen-reporting
   owner_gates:
@@ -98,6 +112,12 @@ upgrade:
   partial_readback_is_success: false
   preserve_identity_and_safety: true
   owner_success: 已更新到最新版
+  schedule_reconciliation:
+    required: true
+    missing: create-own-schedule
+    verify: complete-readback-before-success
+    fallback: none
+    reference: schedule-reconcile.md
 owner_communication_memory:
   at:
   - onboarding-start
@@ -114,10 +134,9 @@ continuation:
   - owner-message
   - async-result
   reporting_after:
-  - verified-first-result
-  - owner-says-done
+  - schedule-configured
   repeat_existing_choice: false
-first_role: production-only
+first_role: scheduled-state-worker
 outward: results-and-next-action
 rehearsal:
   supported: true
@@ -125,5 +144,7 @@ rehearsal:
   mode_source: verified-owner-choice
   no_sandbox: true
   no_x_writes: true
-  handoff: sheets-then-message
+  handoff: sheets-state-only
   production_ready: false
+  trigger: existing-schedule-now-or-next-cycle
+  schedule_preflight: repair-and-verify-before-work-row
