@@ -1413,7 +1413,7 @@
       "name": "metacortex-content-fact-review-workflow",
       "source": "./metacortex-content-fact-review-workflow",
       "description": "只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1433,7 +1433,7 @@
       "name": "metacortex-content-ledger-workflow",
       "source": "./metacortex-content-ledger-workflow",
       "description": "只做内容工作对账和日报，按文图同轮记录交给下一位。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1443,7 +1443,7 @@
       "name": "metacortex-content-planner-workflow",
       "source": "./metacortex-content-planner-workflow",
       "description": "只把线索变成可写的选题，按文图同轮记录交给下一位。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "workflow"
