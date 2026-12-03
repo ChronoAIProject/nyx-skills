@@ -1580,6 +1580,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-content-publisher",
+      "source": "./metacortex-employee-content-publisher",
+      "description": "建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。",
+      "version": "1.8",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-data-analyst",
       "source": "./metacortex-employee-data-analyst",
       "description": "建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
