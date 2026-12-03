@@ -1510,6 +1510,16 @@
       ]
     },
     {
+      "name": "metacortex-content-writer-workflow",
+      "source": "./metacortex-content-writer-workflow",
+      "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
+      "version": "1.8",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-details-readback-workflow",
       "source": "./metacortex-details-readback-workflow",
       "description": "自动使用来宾已给的明确字段，只在缺项或歧义时短问一句，不增加固定确认关卡。",
@@ -1654,8 +1664,8 @@
     {
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
-      "description": "首稿给老板看一眼验收；此后事实核对和语气审稿通过的常规帖子自动按时发布，真实链接并入选定时间的汇报。",
-      "version": "1.7",
+      "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "workflow"
