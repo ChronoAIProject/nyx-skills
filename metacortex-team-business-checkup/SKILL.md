@@ -1,17 +1,17 @@
 ---
 name: metacortex-team-business-checkup
 description: 按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
-version: '1.6'
+version: '1.7'
 metadata:
   category: plain
   tag:
   - ai-employee
   - combination
   depends-on:
-  - metacortex-employee-goal-intake@1.6
-  - metacortex-company-facts-workflow@1.6
-  - metacortex-employee-data-analyst@1.6
-  - metacortex-employee-routine-workflow@1.6
+  - metacortex-employee-goal-intake@1.7
+  - metacortex-company-facts-workflow@1.7
+  - metacortex-employee-data-analyst@1.7
+  - metacortex-employee-routine-workflow@1.7
 ---
 
 ## Overview
@@ -24,7 +24,7 @@ metadata:
 
 ## Approach
 
-1. **补齐必要信息** 对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的经营表、分析时间段和关注问题直接使用；还缺什么就用一个问题问你，并附一句可以直接照抄的回答。
+1. **补齐必要信息** 对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。开通或更新先记住你的沟通偏好，确认保存后继续。已有的经营表、分析时间段和关注问题直接使用；还缺什么就用一个问题问你，并附一句可以直接照抄的回答。
    Uses: metacortex-employee-goal-intake · Asks you
 2. **整理公司资料** 在你自己的 Google Drive 整理业务介绍，以及销售额、订单等数字该怎么算。
    Uses: metacortex-company-facts-workflow
@@ -40,8 +40,12 @@ Produces: 一位分析师、三项可复核指标与建议报告、日常安排�
 
 ## Details
 
+老板沟通偏好记忆（硬规则）：开通开始和每次升级开始，在业务配置写入之前，owner NyxBot调用现有nyxid__remember({agent:"nyxbot",text:"对老板不提版本号、技能名、Ornn，只说结果"})；用自身身份，不给员工或来宾存这条偏好。通过管理能力已有nyx__call_tool调用时，tool_name="nyxid__remember"，arguments_json是上述对象的JSON字符串，不新增绑定工具。只有无isError/error且remembered为非空记忆ID才算成功；将请求的agent、原文和remembered回执留内部续办记录，核对确实保存给NyxBot。已有同文记忆且有真实ID时用replace_id更新该条，组合本次已有成功回执只复用一次，不重复占用50条配额。失败按details.reason有限处理，响应不明先查当前注入的记忆，不能凭一句『已记下』、后来保存成功或虚构list_memory判成功，不擅删其他记忆；不能确认保存时保持此项未完成，只给老板结果或一个能做的下一步，不泄露记忆故障。行为层交给既有开通管理能力执行，不自行扩充工具或服务。对老板始终只说业务结果；升级成功只说『已更新到最新版』，不复述技术pin、版本或技能显示名。
+
+老板不排查后台（硬规则）：所有员工和组合的开通、升级与日常故障均由NyxBot内部读现有状态、有限重试和续办。绝不让老板去Conversation Routes、View messages、控制台或后台页面查失败详情，也不把工具报错原文交给老板。需要本人操作时只给一件他能做的事并用问句引导，例如『能在群信息里确认管家已设为管理员吗？完成回我“好了”就行。』；无可做动作只说『我正在处理，好了告诉你』。已有授权点击或建机器人入口照用；这不把故障排查转给老板。
+
 组合由同一NyxBot依次执行固定成员；选择组合即授权其列明岗位，不逐位问是否创建。共享本公司资料与已验证连接，不能借用他人数据。每次spawn只一位，下一位自动接续不再请示；失败有限修复后记录具体待办，独立可做的工作继续，不删除已建员工。
-专员只装各自岗位根，不装组合根；所有Uses读固定依赖闭包，不找latest。精确使用已发布的1.6及其真实pin。创建、资料与日程按成员的真实回读验证，不用另一位成功替代失败验收。
+专员只装各自岗位根，不装组合根；所有Uses读固定依赖闭包，不找latest。精确使用已发布的1.7及其真实pin。创建、资料与日程按成员的真实回读验证，不用另一位成功替代失败验收。
 新媒体首稿给老板看一眼，之后审稿通过自动发；对客员工店主问答通过后按开放边界续办；老板已明确要求并确认开放才执行，再引导用和刚才不同的Telegram账号以客人身份测试，不建私密测试群、不找真顾客。前台不核验来宾平台身份，有余量即写，立刻重读人数，超额只撤本次新行，返回预约码并留业务事件；同名同场已有有效预约直接返原码，取消/改约凭码加称呼。社群规则内直接答、未知记待办并告知会跟进。舆情和数据内部报告自动做，敏感公开表态等老板。
 按各员工真实成果、账号与已有时间规则自动安排，不重复审批建表/建员工/装技能/日程；缺时区等必需信息才问。逐位报告真实状态、证据、下次时间和未完成项，暂停与撤回只影响老板指定对象。
 对来宾绝不提文件、ID、工具、版本、来源或内部流程，只说结果和下一步；预约码可以给。对客员工的description/Role必须写入本公司的实际表格ID、具体工具名、固定参数、分页/列映射和完整办理流程；来宾必需的信息不依赖私有记忆、续办记录或skill。公司事实仍留客户Drive；开通时只投影岗位必需规则和定位，不复制整份档案。
