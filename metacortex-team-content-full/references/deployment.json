@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "mode": "full",
+  "employeeCount": 8,
+  "version": "1.8",
+  "installedOn": "distinct-specialist-agents",
+  "coordinator": "owner-nyxbot",
+  "imageRequired": true,
+  "runtimeStatus": "blocked-platform-bug: NyxID#3104",
+  "automaticInstallAllowedNow": false,
+  "members": [
+    {
+      "role": "scout",
+      "root": "metacortex-employee-content-scout",
+      "version": "1.8",
+      "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
+      "sha256": "af9b8675b253a35dd4a252ff077bc97d3f96312db088a275d8b34164b53e77d7",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-scout-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup",
+        "metacortex-tavily-source-search",
+        "metacortex-x-public-listening"
+      ],
+      "closureCount": 9
+    },
+    {
+      "role": "planner",
+      "root": "metacortex-employee-content-planner",
+      "version": "1.8",
+      "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
+      "sha256": "801dcbfbfdf9aa7b0ffa397055d80fb30b9c0d6e75f143888a09aa1dd42851bb",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-planner-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup"
+      ],
+      "closureCount": 7
+    },
+    {
+      "role": "writer",
+      "root": "metacortex-employee-content-writer",
+      "version": "1.8",
+      "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
+      "sha256": "11a7c70464dd5cf7e7393b0820d55fb3d61f4c043772c04fc8ad7ef0eb50568a",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-content-writer-workflow",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup"
+      ],
+      "closureCount": 7
+    },
+    {
+      "role": "fact-review",
+      "root": "metacortex-employee-content-fact-review",
+      "version": "1.8",
+      "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
+      "sha256": "821a0e026d40607a0e85c679488af1f8befb286b28b55c124f157cc4b0e562b5",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-fact-review-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup"
+      ],
+      "closureCount": 7
+    },
+    {
+      "role": "voice-review",
+      "root": "metacortex-employee-content-voice-review",
+      "version": "1.8",
+      "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
+      "sha256": "2d206fe582b2982b4c06653b0ebfad8de9314668d5055e360aac7e45383f3651",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-content-voice-review-workflow",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup"
+      ],
+      "closureCount": 7
+    },
+    {
+      "role": "studio",
+      "root": "metacortex-employee-content-studio",
+      "version": "1.8",
+      "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
+      "sha256": "cbaa2bda9f59af9e97d510167d3546b73a3906f7c656d26ded69aa405fa935c5",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-studio-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup",
+        "metacortex-nyxid-sandbox-media"
+      ],
+      "closureCount": 8
+    },
+    {
+      "role": "publisher",
+      "root": "metacortex-employee-content-publisher",
+      "version": "1.8",
+      "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
+      "sha256": "592ff19fcf76bccd72ed52503d20119bf59287f2b02fa477435707e7cdb6cd98",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-publisher-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup",
+        "metacortex-x-approved-publishing"
+      ],
+      "closureCount": 8
+    },
+    {
+      "role": "ledger",
+      "root": "metacortex-employee-content-ledger",
+      "version": "1.8",
+      "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
+      "sha256": "6227a726b33763c873bc97ffaf99422ac8277fde9993d374772f3b054dbccea4",
+      "agentId": "<resolved-at-onboarding>",
+      "independentRoot": true,
+      "closure": [
+        "metacortex-company-facts-workflow",
+        "metacortex-content-handoff-workflow",
+        "metacortex-content-ledger-workflow",
+        "metacortex-content-team-setup",
+        "metacortex-employee-goal-intake",
+        "metacortex-google-workspace-records",
+        "metacortex-nyxid-employee-setup"
+      ],
+      "closureCount": 7
+    }
+  ],
+  "coordinatorRoot": "metacortex-team-content-full",
+  "coordinatorClosure": [
+    "metacortex-company-facts-workflow",
+    "metacortex-content-handoff-workflow",
+    "metacortex-content-team-setup",
+    "metacortex-employee-goal-intake",
+    "metacortex-google-workspace-records",
+    "metacortex-nyxid-employee-setup"
+  ],
+  "coordinatorClosureCount": 6,
+  "aggregateDistinctPackages": 27,
+  "aggregateIsOneInstall": false,
+  "platformBlocker": {
+    "issue": "NyxID#3104",
+    "status": "OPEN",
+    "required": "deployed-fix-and-live-post"
+  },
+  "imageRuntime": "chrono-sandbox-via-nyxid",
+  "readinessChecks": [
+    "platform-fix-deployed",
+    "sandbox-identity-and-connections",
+    "sandbox-image-ocr-visual-verified",
+    "same-account-media-upload",
+    "sheet-receipt-readback",
+    "independent-current-reviews",
+    "real-illustrated-post-readback"
+  ],
+  "rehearsal": {
+    "available": true,
+    "requires": "explicit-owner-choice",
+    "installAfterPublication": true,
+    "productionReady": false,
+    "sandboxCalls": false,
+    "xWrites": false,
+    "record": "rehearsal-passed",
+    "placeholderSha256": "21f2c19ee24680602803deed5ef2aea8e2e6d5c8bc5d50a87b16189175b66c18"
+  }
+}
