@@ -1,0 +1,635 @@
+{
+  "kind": "sheet",
+  "file_name": "社媒运营｜工作单",
+  "schemaVersion": 7,
+  "slotCount": 12,
+  "tabs": [
+    {
+      "title": "工作单",
+      "rows": [
+        [
+          "slot",
+          "doc_id",
+          "work_id",
+          "revision",
+          "state",
+          "state_version",
+          "claim_role",
+          "claim_actor",
+          "claim_token",
+          "lease_until",
+          "attempts",
+          "draft_ref",
+          "media_ref",
+          "input_binding",
+          "last_event_id",
+          "not_before"
+        ],
+        [
+          1,
+          "__SLOT_01_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          2,
+          "__SLOT_02_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          3,
+          "__SLOT_03_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          4,
+          "__SLOT_04_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          5,
+          "__SLOT_05_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          6,
+          "__SLOT_06_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          7,
+          "__SLOT_07_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          8,
+          "__SLOT_08_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          9,
+          "__SLOT_09_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          10,
+          "__SLOT_10_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          11,
+          "__SLOT_11_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          12,
+          "__SLOT_12_DOC_ID__",
+          "",
+          0,
+          "free",
+          0,
+          "",
+          "",
+          "",
+          "",
+          0,
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "title": "事件",
+      "rows": [
+        [
+          "event_id",
+          "work_id",
+          "revision",
+          "role",
+          "actor_id",
+          "stage",
+          "at",
+          "run_mode",
+          "run_id",
+          "passed",
+          "score",
+          "issue_paragraphs",
+          "advice",
+          "draft_ref",
+          "input_binding",
+          "claim_token",
+          "state_version",
+          "receipt"
+        ]
+      ]
+    },
+    {
+      "title": "控制",
+      "rows": [
+        [
+          "公司",
+          "模式",
+          "规则修订",
+          "每日期望条数",
+          "图片预算",
+          "老板汇报选择",
+          "汇报位置",
+          "成员JSON",
+          "运行模式",
+          "运行编号",
+          "日程映射JSON",
+          "状态契约",
+          "时区",
+          "最后汇报窗口"
+        ]
+      ]
+    },
+    {
+      "title": "媒体回执",
+      "rows": [
+        [
+          "任务编号",
+          "工作编号",
+          "轮次",
+          "输入摘要",
+          "沙箱执行标识",
+          "图片位置",
+          "图片hash",
+          "OCR结论",
+          "视觉结论",
+          "X账号",
+          "媒体编号",
+          "有效截止",
+          "结果",
+          "运行模式",
+          "运行编号"
+        ]
+      ]
+    },
+    {
+      "title": "归档",
+      "rows": [
+        [
+          "work_id",
+          "archive_doc_id",
+          "final_state",
+          "publish_url"
+        ]
+      ]
+    }
+  ],
+  "minimalEntry": {
+    "range": "ContentGate",
+    "noWork": "no-reference-reads-no-events"
+  },
+  "migration": "Authorized setup only: pause old workers, preserve old sheets/events, initialize new fixed rows and twelve fixed Docs; never overwrite old tables or grant runtime file creation.",
+  "bodyStorage": "fixed-google-doc-only",
+  "namedRanges": {
+    "ContentGate": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 13,
+      "startColumnIndex": 0,
+      "endColumnIndex": 11
+    },
+    "ContentControl": {
+      "tab": "控制",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 0,
+      "endColumnIndex": 14
+    },
+    "ContentMembers": {
+      "tab": "控制",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 7,
+      "endColumnIndex": 8
+    },
+    "ContentSchedules": {
+      "tab": "控制",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 10,
+      "endColumnIndex": 11
+    },
+    "ContentEvents": {
+      "tab": "事件",
+      "startRowIndex": 0,
+      "endRowIndex": null,
+      "startColumnIndex": 0,
+      "endColumnIndex": 18
+    },
+    "ContentMedia": {
+      "tab": "媒体回执",
+      "startRowIndex": 0,
+      "endRowIndex": null,
+      "startColumnIndex": 0,
+      "endColumnIndex": 15
+    },
+    "ContentArchive": {
+      "tab": "归档",
+      "startRowIndex": 0,
+      "endRowIndex": null,
+      "startColumnIndex": 0,
+      "endColumnIndex": 4
+    },
+    "ContentOrder01": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState01": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail01": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder02": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState02": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail02": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder03": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState03": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail03": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder04": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState04": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail04": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder05": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState05": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail05": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder06": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState06": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail06": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder07": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState07": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail07": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder08": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState08": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail08": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder09": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState09": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail09": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder10": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState10": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail10": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder11": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState11": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail11": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    },
+    "ContentOrder12": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "ContentOrderState12": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 2,
+      "endColumnIndex": 16
+    },
+    "ContentOrderTail12": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 11,
+      "endColumnIndex": 16
+    }
+  }
+}
