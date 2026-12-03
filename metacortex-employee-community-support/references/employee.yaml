@@ -2,7 +2,7 @@ role: community-support
 title:
   zh: 社群运营
   en: Community manager
-status: draft-1.6-not-published
+status: draft-1.7-not-published
 employee_count: 1
 spawn:
   name: community-support
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-community-support
-  version: '1.6'
+  version: '1.7'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -19,11 +19,11 @@ specs:
 - faq
 - community-ledger
 facts: customer-drive-only
-acceptance: 创建前取得老板自动记录同意并读回false；第一版正式Role。真实不同账号在Telegram目标群完成已知FAQ答复、问答append、未知待办append、补充纠正update/append与私有信息拒绝；核对会话/工具活动/表格，证据内部保留。
+acceptance: 三步接群逐项核对：真实群登记、管理员证据（无读取工具时明确老板确认）、owner_seen=true、目标群答疑范围与ready；不同账号群内已知FAQ、问答append、未知待办append、纠正update/append、私有拒绝；老板/start群内回复无试答引导，约课引导已核验前台自动预约，业务记录读回，证据内部保留。
 schedule:
   default: on-message
   cron_suggestion: null
-  instruction: 老板任务先完整读取已装岗位1.6并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
+  instruction: 老板任务先完整读取已装岗位1.7并执行员工入口。来宾回合直接按description/Role中的本公司实际表格ID、工具名、RAW/INSERT_ROWS、分页列映射和完整流程办，不依赖私有记忆或skill，不反复搜工具。仅可信老板可暂停/撤回/改逐次模式；五类关卡或真缺信息才问。结果写业务记录，由owner
     NyxBot按老板选择汇报；对客绝不提文件、ID、工具、版本、来源。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
@@ -48,7 +48,7 @@ setup:
   verify: 建员工前老板同意，正确Google连接approval_required=false；仅问答/待办本表get/append/update，删除排除
 - item: telegram-group-channel
   required: true
-  verify: 真实不同账号来宾触发已知/未知/私有问题，问答与待办append/update后回读
+  verify: 先完成并核对拉群、管理员、老板本人@发言；再核对答疑范围和真实来宾FAQ/待办写入
 workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
 guest_access:
   tool: nyxid__set_guest_access
@@ -89,6 +89,7 @@ runtime_resources:
   description_max_chars: 2048
   count_after_substitution: true
   customer_disclosure: no-internal-disclosure
+  community_rules_include: verified front-desk Telegram handle if available; never invent
 opening:
   after: owner-business-question-check
   question: 店主这边试好了。接下来用另一个 Telegram 号在群里提问试一下：回我『开放』，我就让群里的客人也能找它答疑，可以吗？
@@ -210,3 +211,37 @@ continuation:
   repeat_existing_choice: false
   combination_member: defer-to-combination-final-step
   role_trigger: real-guest-check-passed
+owner_communication_memory:
+  at:
+  - onboarding-start
+  - upgrade-start
+  agent: nyxbot
+  tool: nyxid__remember
+  text: 对老板不提版本号、技能名、Ornn，只说结果
+  success_field: remembered
+  require_nonempty_id: true
+  error_is_success: false
+  expose_diagnostics: false
+  combination_reuse_success_receipt: true
+owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
+guest_timezone: local-no-suffix; explicit cross timezone or ambiguity
+telegram_group_onboarding:
+  owner_message: 能把管家拉进群，在群信息里设成管理员，再由你在群里 @ 它说一句“大家好”吗？三步做完回我『好了』就行。
+  steps:
+  - add-bot
+  - make-bot-administrator
+  - owner-mentions-bot
+  checks:
+  - authenticated-group-registration
+  - administrator-evidence
+  - owner_seen=true
+  - members-and-real-guest-answer
+  registration_tool: nyxid__list_channel_chats
+  admin_native_read_available_v078: false
+  admin_fallback: explicit owner confirmation; record source
+  owner_speech_tool_evidence: true
+  start_command_required: false
+  group_voice: member-facing; owner or start too
+  owner_trial_guidance: private-only
+  booking_referral: verified-front-desk-handle; automatic-booking
+  never_infer_admin_from_health: true
