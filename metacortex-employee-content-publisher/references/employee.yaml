@@ -2,7 +2,7 @@ role: content-publisher
 title:
   zh: 发布员
   en: Content publisher
-status: source-1.9
+status: source-1.11
 employee_count: 1
 spawn:
   name: content-publisher
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.9'
+  version: '1.11'
 service_slugs:
 - api-google-workspace
 - api-twitter
@@ -75,6 +75,14 @@ schedule:
   claim_mode: reread-token-lease
   one_work_schedule: true
   plan: schedule-plan.json
+  reconcile_on:
+  - onboarding
+  - upgrade
+  - urgent
+  - rehearsal
+  missing: create-and-readback
+  owner_relay_fallback: false
+  one_shot_reference: one-shot-shifts.md
 reporting:
   question: 你想什么时候、多久收到一次汇报？
   suggestion: 每天打烊后一次
@@ -116,6 +124,12 @@ upgrade:
   partial_readback_is_success: false
   preserve_identity_and_safety: true
   owner_success: 已更新到最新版
+  schedule_reconciliation:
+    required: true
+    missing: create-own-schedule
+    verify: complete-readback-before-success
+    fallback: none
+    reference: schedule-reconcile.md
 owner_communication_memory:
   at:
   - onboarding-start
@@ -144,4 +158,7 @@ rehearsal:
   no_x_writes: true
   handoff: sheets-state-only
   production_ready: false
-  trigger: existing-schedule-now-or-next-cycle
+  trigger: two-rounds-at-shifts
+  schedule_preflight: repair-and-verify-before-work-row
+  owner_waits: false
+  notification_polling: false
