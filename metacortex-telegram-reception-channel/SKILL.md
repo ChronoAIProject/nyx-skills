@@ -1,7 +1,7 @@
 ---
 name: metacortex-telegram-reception-channel
 description: 经 NyxID 自动配置 Telegram 前台私聊接待，按老板明确选择配置开放，规则内回复自动完成。
-version: '1.6'
+version: '1.7'
 metadata:
   category: tool-based
   tool-list:
