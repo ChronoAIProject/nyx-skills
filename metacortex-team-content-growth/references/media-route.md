@@ -30,7 +30,7 @@ pending 只允许轮询真实状态，不重新 initialize；failed、不明、�
 
 ## 记录、检查与重试
 
-image-request 在生成前绑定 job_id、work_id、revision、draft_event 和 job_digest；沙箱运行前后由工作室重读工作单/控制，已改稿、取消、已发或暂停就丢弃旧结果。沙箱只执行工作室机械部分，不写审稿或发帖事件。工作室用自己的 Google 调用追加媒体回执（执行标识/diagnostic_id、asset、hash、OCR、视觉、账号、media_id、有效期），重读核对后追加 image 事件交审稿。若受信桥支持沙箱内写 Sheets，也只追加本表媒体回执并由工作室核对，不让沙箱冒充其他员工。
+image-request 在生成前绑定 job_id、work_id、revision、draft_ref 和 job_digest；沙箱运行前后由工作室重读工作单/控制，已改稿、取消、已发或暂停就丢弃旧结果。沙箱只执行工作室机械部分，不写审稿或发帖事件。工作室用自己的 Google 调用追加媒体回执（执行标识/diagnostic_id、asset、hash、OCR、视觉、账号、media_id、有效期），重读核对后追加 image 事件交审稿。若受信桥支持沙箱内写 Sheets，也只追加本表媒体回执并由工作室核对，不让沙箱冒充其他员工。
 
 重试先按 job_id/hash 查真实结果；不明不盲目重复付费。同字节重传不改稿件轮次，但媒体账号与有效期重新核对。发布员只消费真实同轮回执，无图不发；平台问题恢复后先做一次完整真实验收再启用日常。references/content_media.py 是沙箱内的可测传输核心，受信授权 transport 由运行时提供，不是已部署的凭据桥，也不声称本轮已实跑。
 
@@ -38,4 +38,4 @@ image-request 在生成前绑定 job_id、work_id、revision、draft_event 和 j
 
 明确run_mode=rehearsal时优先references/rehearsal.md：不调用沙箱/图片/媒体上传，核对固定占位图hash后写标记回执；不伪造media_id、OCR通过或有效期。彩排通过不能解除正式阻塞。
 
-1.9 输入绑定：job_digest 仅是兼容传输字段，填写手已存的 content_fingerprint 加本次 image_event_id 引用，不是 SHA；text_sha/sources_sha 不再必填，也不让模型计算。工作室把真实回执与完整 input_snapshot 写表，后续岗位只复制比对。图片字节和已审脚本的 SHA 由程序计算。
+1.12 输入绑定只含draft_ref={doc_id,revisionId}和媒体回执的账号/轮次/模式等小型元数据。job_digest兼容字段只填job_id等既有引用，不算正文SHA；图意从原Doc临时读取后传给沙箱，绝不保存正文或来源快照。图片字节和已审脚本的SHA由程序计算。
