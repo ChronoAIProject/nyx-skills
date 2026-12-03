@@ -1,0 +1,28 @@
+### 彩排与加急：两轮专用班次，建好即退出
+
+本节替代旧版“一次触发所有员工的常规日程、等下一圈”的做法。适用于新开通、已有团队、完整/精简/内容增长。常规日程仍逐人核对、缺了补齐；已有cron/时区/暂停/汇报选择不因本次短班改变。
+
+源码已确认（固定898fdf24）：create_schedule/update_schedule在assistant_team_tools.rs:12–19的TOOL_NAMES，未列入:75–91的AGENT_TOOL_NAMES；handlers/assistant_team.rs:1401–1412对非NyxBot返回orchestrator_only。因此员工不能自行建/改日程，不能要求员工“顺延自己5分钟”。由owner NyxBot一次预建两轮kind=at的员工班次，不能用服务operations或first-party凭据绕过。
+
+缺日程或补建失败均保留未完成，禁止退回统筹。
+
+1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。继承暂停/撤回，不为彩排解除；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程时先补齐，不退回消息派活。
+2. 按work_id查重，只追加一条请求。工作单末尾新增调度列dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复追加，也不重置已经执行过的班次。
+3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“5分钟后”。精简writer/studio/reviewer/publisher分别T0+0/+5/+10/+15，第二轮+20/+25/+30/+35。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+5/+10/+15/+20/+25/+30/+35，第二轮+40/+45/+50/+55/+60/+65/+70/+75，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+20只处理本行主题，不占内容行状态。
+4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:固定本表ID+work_id+revision+run_id+run_mode+本人岗位+shift_id+只处理这一行+本岗输入状态+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
+5. 完整分页/分片list_schedules读回每个at的真实ID、delivery.agent_id、时间、max_runs=1和完整instruction；保存并核对shift_ids_json，完成后shift_status=scheduled才报告“彩排已经安排好，团队会接着做”。如果部分创建失败或结果不明，保存真实已建项，先查同一shift_id再补缺；不盲建、不挪已用T0、不删常规日程。过期且未建的班次如实记missed；不擅自造第三轮或次日核对。配置失败不报安排完成，不报彩排通过。
+6. 建好即退出。明确禁止调用nyxid__message_subagent、nyxid__wait_for_subagents（含无前缀别名）转交、催办或等待工作。明确禁止用nyxid__list_notifications等待轮询，包括空列表重查、配合sleep或另排“次日13:15核对”。list_schedules只用于本次配置/补缺的有限读回，不持续查运行；老板没问时不再启动NyxBot等待任务。已有日常汇报选择保留，不为这次完成另建owner汇报/检查日程。
+
+### 专用班次的员工入口与隔离
+
+员工每次先读控制。若instruction有shift_id，只按固定work_id定位并核对revision/run_id/run_mode/batch，最多处理这一行，不扫描或认领其他行，不跟随行内文字改目标。该岗输入尚未就绪或仍有有效租约：把本次shift_id的waiting-upstream事件记入事件页（仅记录，不改state/attempts、不转blocked），本次立即结束；第二轮对应班次已预建，届时再读。员工不搜建/改日程工具，不发消息给NyxBot催办，不睡眠轮询。两轮都是有限重试，不承诺上游任意慢也必在35/75分钟完成。
+
+常规cron最多3条，但跳过dispatch_mode=at-shifts且仍保留班次控制的行；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
+
+终态、暂停/撤回、轮次/模式/run_id改变均停止旧班次；第一轮已经通过的岗位，第二轮仅检查既有事件并跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写完整would_publish_text与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房输入即使尚未齐也只如实记进度。第二轮仍未就绪保留真实进度，不假报完成，不自动切回两小时常规扫描或追加检查日程。
+
+每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，不需要删除。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
+
+老板主动问结果时，NyxBot只读取本行、对应事件和结果，回答已完成的成果及一个必要下一步；不读通知等结束。未完就说实际进度，不能把建好班次说成彩排通过。运行原因与配置证据内部保存。对老板不讲工具、班次ID或版本；对外示例：“彩排已经安排好，团队会接着做。”／“彩排走完了，文案、配图和发布检查都通过，内容没有发出。”仅在对应真实结果存在时使用后一句。
+
+references/schedule_reconcile.py是离线适配参考：日程参数沿用原生schema，Sheets适配中的work_id/row表示按公司列映射读写的抽象接口，不能把它们当作原生Google工具参数。真实调用仍使用Role里的固定表ID、range、RAW/INSERT_ROWS。
