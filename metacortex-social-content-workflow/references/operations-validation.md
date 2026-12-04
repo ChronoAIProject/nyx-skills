@@ -18,3 +18,8 @@ operations_validator.py校验完整工具参数；operations_preflight.py生成�
 动态检查不能离线伪造：feature enabled、agent存活及owner/org维护资格、连接grant、当前revision/端点契约、widening确认、一次性ack exact retry_arguments、contract_digest匹配、每员工≤256 scoped services、BSON编码/数据库事务及线程权限同步。离线报告明确列pendingLiveChecks；这些继续由NyxID处理，并完整分页读回确认实际保存。
 
 完整团队迁移使用migrate_team_operations：全部完整载荷先预检；成功岗保存checkpoint，任何一岗失败先读回确认前面成功的岗位，然后停、不排班、不消息派活、不报告完成。重试成功岗只读不重写，从失败岗续做；未知结果先读回，已经等于目标不重复写。全部verify_setup通过才恢复入口。对老板只说业务结果和一个下一步，内部诊断不外泄。
+
+
+### 升级调用预算
+
+遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。所有安全门禁保持，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准，按phases.md分两个回合，不在第二阶段升级。
