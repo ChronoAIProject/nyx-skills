@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-fact-review
 description: 建立一位事实审稿，只查文案和图片中的事实与承诺，自动交接成果并按你的选择汇报。
-version: '1.15'
+version: '1.16'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.15
-  - metacortex-content-fact-review-workflow@1.15
+  - metacortex-content-team-setup@1.16
+  - metacortex-content-fact-review-workflow@1.16
 ---
 
 ## Overview
