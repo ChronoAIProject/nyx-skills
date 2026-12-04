@@ -1,0 +1,12 @@
+{
+  "owner_wait": "我正在处理，好了告诉你",
+  "owner_upgrade": "已更新到最新版",
+  "owner_upgrade_wait": "我正在处理，好了告诉你",
+  "owner_upgrade_retry": "回我『继续』，我接着帮你完成更新，可以吗？",
+  "owner_reporting": "你想什么时候、多久收到一次汇报？建议每天打烊后一次，回我“每天9:00发到这里”或“不用汇报”就行。",
+  "owner_ready": "候选人接待已经可以回答候选人了，对话会记下来给招聘官参考。",
+  "owner_write_consent": "候选人接待需要把每段对话记进对话记录表，可以吗？回我『好』就行",
+  "owner_guest_trial": "能用另一个 Telegram 账号给它发一句『你好』，再问一个岗位问题吗？发完回我『发了』就行。",
+  "owner_open": "候选人问答已经试好了，要现在对候选人开放吗？回我『开放』就行。",
+  "owner_progress_reply": "能打开我发你的员工资料页，把『Channel progress reply』打开并保存吗？开好回我『开好了』就行。"
+}
