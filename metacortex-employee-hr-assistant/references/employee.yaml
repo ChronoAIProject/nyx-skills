@@ -1,0 +1,176 @@
+role: hr-assistant
+title:
+  zh: 人事专员
+  en: HR assistant
+status: draft-1.0-not-published
+employee_count: 1
+spawn:
+  name: hr-assistant
+  description_from: employee.md#Role
+  persona_from: employee.md#Persona
+  task: null
+attach:
+- name: metacortex-employee-hr-assistant
+  version: '1.0'
+service_slugs:
+- api-google-workspace
+optional_services: []
+specs:
+- hr-records
+facts: customer-drive-only
+acceptance: 用真实名单交出今天的人事事项和最近一次假期到期清单，每个数字能在人事表找到对应行；若选择汇报，日程真实触发并送达，内容与表格一致。
+schedule:
+  default: auto-from-established-rules
+  cron_suggestion: 0 9 * * 1-5
+  instruction: 先完整读取已装的 metacortex-employee-hr-assistant@1.0（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位表，按员工执行入口自动完成已定规则内任务并读回核对。发前检查暂停/撤回/逐次询问模式，只有关卡动作或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner NyxBot汇报，不逐次发消息。
+  ask_only_for_missing_parameters: true
+  create_after: business-result-ready
+  independent_of_reporting: true
+  agent: nyxbot
+  thread_policy: dedicated
+  execution: owner-direct-service-calls
+  same_schedule_probe: true
+  approval_probe: actual-scheduled-write
+review_gates:
+- source
+- exact-package-preview
+- ordinary-user-install
+- real-service-acceptance
+operation_intent:
+  api-google-workspace:
+  - drive_get_file
+  - drive_export_file
+  - drive_create_file
+  - sheets_get_values
+  - sheets_append_values
+  - sheets_update_values
+  - docs_batch_update_document
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，并只对本岗位文件的精确ID放行。解析失败停下，不放宽成全部操作。
+setup:
+- item: api-google-workspace
+  required: true
+  verify: 岗位表建好并读回表头
+workspace_creation: 选择模板即授权自动建立必要档案和工作表；管理者保存后核对，只授予专员岗位所需精确操作。
+guest_access: 'off'
+autonomy:
+  default: auto-with-chosen-reporting
+  owner_gates:
+  - money
+  - irreversible-delete
+  - outside-rules-commitment
+  - sensitive-public-statement
+  - platform-personal-action
+  ask_only_for_missing_information: true
+  owner_controls:
+  - withdraw
+  - pause
+  - ask-each
+runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters must be in description/Role
+reporting:
+  selection: ask-once-reuse-answer
+  question: 你想什么时候、多久收到一次汇报？
+  suggestion: 每天打烊后一次
+  allow_none: true
+  executor: owner-nyxbot
+  tools:
+  - nyxid__create_schedule
+  - nyxid__list_schedules
+  - nyxid__update_schedule
+  deliver_to_options:
+  - type: thread
+  - type: chat
+    chat_id: <owner-chosen-authorized-chat>
+  destination: owner-selected-authorized
+  guest_dispatch: false
+  content:
+  - 当天人事事项
+  - 假期到期与余额变动
+  - 数据问题
+  - 需要老板决定的事项
+  none:
+    create_schedule: false
+    trigger_test: false
+    blocks_work: false
+  acceptance:
+    create_after: business-result-ready
+    read_back: true
+    trigger: actual-near-term-run
+    delivery: owner-selected-destination
+    reconcile: business-records
+    restore_chosen_frequency: true
+    failure_blocks_work: false
+  agent: nyxbot
+  thread_policy: home
+  wait_for_owner_choice: true
+first_role: production-only
+outward: results-and-next-action
+test_business: same-path-mark-only
+upgrade:
+  mode: rerender-complete-template
+  fields:
+  - description
+  - persona
+  role_in: description
+  preserve_company_facts: true
+  write_tool: nyxid__update_subagent
+  read_tool: nyxid__list_subagents
+  readback_policy: exact-id-complete-profile-only
+  single_profile_rest: /api/v1/assistant/nyxagent/agents/{id}
+  native_single_profile_tool: unavailable-v078
+  native_list_filter: unavailable-v078
+  native_list_parts: unavailable-v078
+  max_read_retries: 2
+  partial_readback_is_success: false
+  owner_retry: 回我『继续』，我接着帮你完成更新，可以吗？
+  verify_exact_fields: true
+  verify_pin_separately: true
+  preserve_identity_and_safety: true
+  owner_success: 已更新到最新版
+continuation:
+  record: existing-owner-onboarding-task
+  resume_on:
+  - channel-binding-event
+  - owner-message
+  - async-result
+  reporting_after:
+  - verified-first-result
+  - owner-says-done
+  guest_evidence_not_inferred: true
+  repeat_existing_choice: false
+  combination_member: defer-to-combination-final-step
+  role_trigger: first-result-verified
+owner_communication_memory:
+  at:
+  - onboarding-start
+  - upgrade-start
+  agent: nyxbot
+  tool: nyxid__remember
+  text: 对老板不提版本号、技能名、Ornn，只说结果
+  success_field: remembered
+  require_nonempty_id: true
+  error_is_success: false
+  expose_diagnostics: false
+  combination_reuse_success_receipt: true
+owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
+write_approval:
+  route: owner-chat-consent
+  question: 人事专员需要自己更新人事表里的入职进度和提醒记录，可以吗？回我『好』就行
+  wait_for_owner_consent: true
+  set_tool: nyxid__set_approval_mode
+  read_tool: nyxid__list_approval_configs
+  approval_required: false
+  read_back_required: true
+  exclude_delete_operations: true
+  delete_requires_owner: true
+  stage: before-create
+  declined: keep-approval-and-create
+data_boundary:
+  never_read:
+  - 证件号
+  - 银行账号
+  - 病情
+  - 请假事由
+  - 薪资数字
+  - 绩效评语
+  birth_date: month-day-only
+  people_decisions: human-only

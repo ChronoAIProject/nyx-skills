@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-employee-hr-assistant",
+  "version": "1.0",
+  "description": "建立一位人事专员，管员工名单和假期这一本账：入离职步骤、转正和准证节点、假期到期、数据体检和证明草稿自动做，人事决定留给你。"
+}
