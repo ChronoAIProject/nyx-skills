@@ -15,6 +15,7 @@ except ModuleNotFoundError:
 FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我「每天三轮」或你想要的时间就行。'
 REPORTING='你想什么时候、多久收到一次汇报，发到哪里？回我「每天21点，发这里」就行，也可以回「不用汇报」。'
 READY='团队已经就绪，回我「彩排」就开始'
+BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
 
 def pending_choice(text):
     # Generic permission to finish setup never selects a work/report schedule.
@@ -52,8 +53,9 @@ class FreshSetup:
     """Turn replay with explicit stage; raw owner choices are resolved by adapter.
 
     Opening/workspace messages do not execute business actions. At workspace
-    choice, the existing resource adapter builds only fresh empty resources and
-    profiles. Here bundle contains their complete readbacks, not guessed IDs.
+    choice, the existing resource adapter builds only fresh empty resources. Consent builds idle employees with full Role/Persona and pins,
+    then ENDS. Only the next owner turn can grant/narrow. build_team must return
+    actual members, pins and complete verified profile evidence; no guessed IDs.
     authorize performs native approval consent/readback before this object's
     per-role native grant then immediate full operation narrowing.
     The resource adapter must verify idle profiles, empty pending work and no
@@ -61,10 +63,10 @@ class FreshSetup:
     schedule_specs resolves the actual saved owner
     frequency/report choice into cron specs (including ledger delivery).
     """
-    def __init__(self,state,bundle,call,*,authorize,schedule_specs,persist,mode='full',owner_agent_id):
+    def __init__(self,state,bundle,call,*,authorize,build_team,schedule_specs,persist,mode='full',owner_agent_id):
         self.state=state;self.bundle=bundle;self.call=owner_setup_guard(call,bundle['resources'])
         self.cron_call=owner_setup_guard(call,bundle['resources'],allow_regular=True)
-        self.authorize=authorize;self.schedule_specs=schedule_specs;self.persist=persist
+        self.authorize=authorize;self.build_team=build_team;self.schedule_specs=schedule_specs;self.persist=persist
         self.mode=mode;self.owner=owner_agent_id
         members=bundle['members']
         if {m['role'] for m in members}!=ROLE_SETS[mode] or len({m['subagent'] for m in members})!=len(members):
@@ -95,9 +97,39 @@ class FreshSetup:
             if not s.get('consent') and '同意' not in text:raise ValueError('automatic save requires owner consent')
             s['consent']=True
             if '彩排' in text:s['first_run_mode']='rehearsal'
-            # An operation error propagates: no alternate group/output path.
+            # This owner turn builds only: grant/narrow cannot follow creation.
+            if self.authorize(self.call) is not True:raise ValueError('automatic save not verified')
+            built=self.build_team(self.call,s.setdefault('build_checkpoint',{}))
+            if not built.get('profiles_verified'):raise ValueError('complete Role/Persona readback required')
+            members=built['members'];pins=built['pins']
+            if ({m['role'] for m in members}!=ROLE_SETS[self.mode]
+                    or len({m['subagent'] for m in members})!=len(members)
+                    or set(pins)!={m['subagent'] for m in members}
+                    or any(not m.get('root_skill_id') for m in members)):
+                raise ValueError('complete real members, root GUIDs and exact pin proofs required')
+            self.bundle.update(built)
+            s.update(stage='permissions',built_members=copy.deepcopy(members),built_pins=copy.deepcopy(pins),built_profiles=copy.deepcopy(built.get("profile_evidence",{})))
+            self._save()
+            return dict(end_turn=True,reply=BUILT)
+        if stage=='permissions':
+            if not ('继续' in text or '标准做法' in text or '权限配好' in text):
+                return dict(end_turn=True,reply=BUILT)
+            # Cross-turn pin/revision probes are one per employee. Never build
+            # again here; stale identity/pin stops before grant, no blind retry.
             try:
-                if self.authorize(self.call) is not True:raise ValueError('automatic save not verified')
+                from operations_result_parts import ResultParts
+                shared=ResultParts(self.call)
+                if self.bundle['members']!=s['built_members']:raise ValueError('built team changed')
+                for member in self.bundle['members']:
+                    from content_setup_reads import skill_proof
+                    live=skill_proof(shared('nyxid__get_agent_skills',dict(agent=member['subagent'],skill_id=member['root_skill_id'])),member['subagent'],member['root_skill_id'])
+                    expected=s['built_pins'][member['subagent']]
+                    if (live.get('complete') is not True or live.get('pin')!=expected['pin']
+                            or live.get('revision')!=expected['revision']):
+                        raise ValueError('built pin proof changed; repair creation checkpoint separately')
+                # Actual approval config is re-read by the existing adapter;
+                # already false means do not write set_approval_mode again.
+                if self.authorize(shared) is not True:raise ValueError('automatic save not verified')
                 s['resource_gates']=self._gates(bootstrap=True)
             except Exception:
                 self._save();raise
