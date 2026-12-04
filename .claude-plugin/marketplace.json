@@ -1702,8 +1702,8 @@
     {
       "name": "metacortex-employee-hr-assistant",
       "source": "./metacortex-employee-hr-assistant",
-      "description": "建立一位人事专员，管员工名单和假期这一本账：入离职步骤、转正和准证节点、假期到期、数据体检和证明草稿自动做，人事决定留给你。",
-      "version": "1.0",
+      "description": "建立一位人事档案专员，管员工档案这一本账：入职全链路、离职全流程、转正和准证节点、编制和季度报告、证明草稿，人事决定留给你。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "employee"
