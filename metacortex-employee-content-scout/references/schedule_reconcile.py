@@ -100,69 +100,50 @@ def missing_regular(rows, specs):
     return sum(not any(belongs(r, s) for r in rows) for s in specs)
 
 
-def cleanup_finished_shifts(call, specs, *, now, current_run_id, prior_runs=(), rows=None):
-    """Delete only evidenced terminal old team ats, never merely overdue tasks.
+def team_label_prefix(specs):
+    """Persisted owner team prefix, not guessed from instruction/run grammar."""
+    prefixes={s.get('team_label_prefix') for s in specs}
+    if len(prefixes)!=1 or not next(iter(prefixes)) or not next(iter(prefixes)).endswith('｜'):
+        raise IncompleteSetup('resolve one exact team label prefix from owner mapping')
+    return next(iter(prefixes))
 
-    prior_runs are trusted owner ContentSchedules records (run_id, sheet_id,
-    schedule_ids), needed for legacy instructions without an exact team marker.
-    Current-run receipts are protected so a retry never resets a consumed shift.
-    """
+
+def run_token(text, value):
     import re
-    rows = inventory(call) if rows is None else deepcopy(rows)
-    deleted = []; clock = instant(now)
-    workers = {s['agent']: s for s in specs}
-    def token(text, value):
-        return bool(value and re.search(r'(?<![A-Za-z0-9_/-])' + re.escape(value) + r'(?![A-Za-z0-9_/-])', text))
+    return bool(value and re.search(r'(?<![A-Za-z0-9_/-])'+re.escape(value)+r'(?![A-Za-z0-9_-])',text))
+
+
+def cleanup_finished_shifts(call, specs, *, now, current_run_id, prior_runs=(), rows=None, current_schedule_ids=()):
+    """Use only native list_schedules completion + employee + exact label prefix.
+
+    No historical ContentSchedules row, strict instruction marker or max_runs
+    requirement. Protect current-run receipts on retry; status=active is irrelevant.
+    """
+    rows=inventory(call) if rows is None else deepcopy(rows)
+    prefix=team_label_prefix(specs);workers={s['agent'] for s in specs}
+    deleted=[];clock=instant(now);protected=set(current_schedule_ids)
     for row in rows:
-        spec = row.get('schedule') or {}; d = row.get('delivery') or {}
-        member = workers.get(d.get('agent_id')); run = row.get('last_run') or {}
-        if (not member or row.get('source') != 'schedule' or spec.get('kind') != 'at'
-                or spec.get('max_runs') != 1 or not run.get('finished_at')
-                or run.get('outcome') not in ('completed', 'failed', 'skipped')):
+        spec=row.get('schedule') or {};d=row.get('delivery') or {};run=row.get('last_run') or {}
+        if (row.get('source')!='schedule' or spec.get('kind')!='at'
+                or d.get('agent_id') not in workers or not row.get('label','').startswith(prefix)
+                or 'next_run_at' not in row or row['next_run_at'] is not None
+                or row.get('next_runs')!=[] or not run.get('finished_at')
+                or run.get('outcome') not in ('completed','failed','skipped')):
             continue
         try:
-            if instant(spec['at']) > clock or instant(run['finished_at']) > clock:
-                continue
-            if row.get('next_run_at') and instant(row['next_run_at']) > clock:
-                continue
-            if any(instant(v) > clock for v in row.get('next_runs', [])):
-                continue
-        except (KeyError, ValueError, TypeError):
-            continue  # No inferred completion from missing/ambiguous metadata.
-        instruction = d.get('instruction', ''); text = row.get('label', '') + '\n' + instruction
-        lines = instruction.splitlines()
-        keys = [v for v in lines if v.startswith('content-shift:')]
-        if any(k.startswith('content-shift:' + current_run_id + '/shifts:') for k in keys):
-            continue
-        trusted = False
-        for key in keys if len(keys) == 1 else []:
-            try:
-                batch, role, round_ = key[len('content-shift:'):].rsplit(':', 2)
-            except ValueError:
-                continue
-            if batch == current_run_id + '/shifts':
-                trusted = False; break
-            if (member['marker'] in lines and batch.endswith('/shifts')
-                    and role == member['role'] and round_ in ('1', '2')):
-                trusted = True
-        # Legacy ownership must be cross-checked with durable owner run mapping.
-        if token(text, current_run_id):
-            continue
-        if not trusted and not keys:
-            trusted = any(r.get('run_id') != current_run_id and r.get('sheet_id')
-                          and r['sheet_id'] in instruction and token(text, r.get('run_id'))
-                          and row['id'] in r.get('schedule_ids', []) for r in prior_runs)
-        if not trusted:
-            continue
-        result = invoke(call, 'nyxid__delete_schedule', {'id': row['id']})
-        if not isinstance(result, dict) or result.get('deleted') != row['id']:
+            if instant(run['finished_at'])>clock:continue
+        except (ValueError,TypeError):continue
+        text=row.get('label','')+'\n'+d.get('instruction','')
+        if row['id'] in protected or run_token(text,current_run_id):continue
+        result=invoke(call,'nyxid__delete_schedule',{'id':row['id']})
+        if not isinstance(result,dict) or result.get('deleted')!=row['id']:
             raise IncompleteSetup('uncertain cleanup; inventory before any create')
         deleted.append(row['id'])
-    verified = inventory(call) if deleted else rows
-    remaining = {r['id'] for r in verified}
-    if remaining.intersection(deleted) or not ({r['id'] for r in rows} - set(deleted)).issubset(remaining):
+    verified=inventory(call) if deleted else rows
+    remaining={r['id'] for r in verified}
+    if remaining.intersection(deleted) or not ({r['id'] for r in rows}-set(deleted)).issubset(remaining):
         raise IncompleteSetup('cleanup readback incomplete; no creation')
-    return verified, deleted
+    return verified,deleted
 
 
 def reconcile(call, specs, *, mode='lite', owner_agent_id=None, rows=None, readback=None):
@@ -274,7 +255,7 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
                            + ('彩排工作室只加载studio-rehearsal.md及占位清单，不读Doc或正式配图资料，只写回执/绑定media_ref/推进checked。' if role == 'studio' and request['run_mode'] == 'rehearsal' else '')
                            + '不建改日程、不派活、不等通知。')
             plan.append(dict(context, offset_minutes=offset, marker=key, args={
-                'agent': spec['agent'], 'label': f"shift/{batch}/{role}/{round_}"[:128],
+                'agent': spec['agent'], 'label': f"{team_label_prefix(specs)}{batch}｜{role} {round_}"[:128],
                 'instruction': instruction, 'schedule': {'kind': 'at', 'at': at, 'max_runs': 1, 'grace_seconds': 240},
                 'overlap': 'skip', 'thread_policy': 'dedicated', 'deliver_to': {'type': 'thread'}}))
     return plan
@@ -299,6 +280,8 @@ def verify_new_at_workers(before_ids, rows, specs, expected_ids, *, owner_agent_
     workers = {s['agent'] for s in specs}
     if not workers or 'nyxbot' in workers or owner_agent_id in workers:
         raise IncompleteSetup('team member mapping contains owner')
+    new_owner = [r for r in rows if r['id'] not in before_ids and r.get('delivery',{}).get('agent_id') in ('nyxbot',owner_agent_id) and r.get('delivery',{}).get('agent_id') is not None]
+    if new_owner:raise IncompleteSetup('no new owner schedule of any kind')
     checked = [r for r in rows if r.get('schedule', {}).get('kind') == 'at'
                and (r['id'] not in before_ids or r['id'] in expected_ids)]
     for row in checked:
@@ -308,6 +291,35 @@ def verify_new_at_workers(before_ids, rows, specs, expected_ids, *, owner_agent_
     if not expected_ids.issubset({r['id'] for r in checked}):
         raise IncompleteSetup('missing planned employee shift')
     return True
+
+
+def final_schedule_fence(call,before_ids,specs,plan,ids,request,*,owner_agent_id=None):
+    """Last I/O of the action turn. Repair only evidenced current-run self checks.
+
+    Never delete pre-existing owner reports or other concurrently created work.
+    New unknown extras fail closed. All planned worker details remain mandatory.
+    """
+    rows=inventory(call);removed=[];prefix=team_label_prefix(specs)
+    for row in rows:
+        d=row.get('delivery') or {}
+        if row['id'] in before_ids or d.get('agent_id') not in (owner_agent_id,'nyxbot') or d.get('agent_id') is None:
+            continue
+        text=row.get('label','')+'\n'+d.get('instruction','')
+        if (row.get('source')=='schedule' and row.get('schedule',{}).get('kind')=='at'
+                and row.get('label','').startswith(prefix)
+                and any(run_token(text,request[k]) for k in ('run_id','work_id'))):
+            result=invoke(call,'nyxid__delete_schedule',{'id':row['id']})
+            if result.get('deleted')!=row['id']:raise IncompleteSetup('self-check removal uncertain; no success reply')
+            removed.append(row['id'])
+    if removed:
+        previous={r['id'] for r in rows};rows=inventory(call);remaining={r['id'] for r in rows}
+        if remaining.intersection(removed) or not (previous-set(removed)).issubset(remaining):
+            raise IncompleteSetup('self-check removal not verified')
+    verify_new_at_workers(before_ids,rows,specs,set(ids.values()),owner_agent_id=owner_agent_id)
+    for item in plan:
+        found=[r for r in rows if r['id']==ids[item['shift_id']]]
+        if len(found)!=1 or not shift_matches(found[0],item):raise IncompleteSetup('final employee shift differs')
+    return removed
 
 
 def verified_regular(rows,specs):
@@ -437,10 +449,19 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
         row = [r for r in verified if r['id'] == ids[item['shift_id']]]
         if len(row) != 1 or not shift_matches(row[0], item):
             raise IncompleteSetup('shift readback incomplete')
-    verify_new_at_workers(before_ids, verified, specs, set(ids.values()), owner_agent_id=owner_agent_id)
+    # All planned employees are checked above. New extras are handled only at
+    # the terminal fence, after every create and mapping write has finished.
     patch = {'shift_ids_json': ids, 'shift_status': 'scheduled'}
     invoke(call, 'sheets_update_values', {'work_id': request['work_id'], 'range': SCHEDULES_RANGE, 'owner_schedule_map': True, 'patch': patch, 'valueInputOption': 'RAW'})
     check = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not check.get('found') or any(check['row'].get(k) != v for k, v in patch.items()):
         raise IncompleteSetup('shift mapping not verified')
-    return {'scheduled': True, 'schedule_ids': regular_ids, 'shift_ids': ids, 'completed': False, 'cleanup_ids': deleted, 'capacity': capacity}
+    try:
+        removed_self_checks=final_schedule_fence(call,before_ids,specs,plan,ids,request,owner_agent_id=owner_agent_id)
+    except Exception:
+        # Do not leave a durable success receipt when the terminal gate failed.
+        invoke(call,'sheets_update_values',{'work_id':request['work_id'],'range':SCHEDULES_RANGE,'owner_schedule_map':True,'patch':{'shift_status':'incomplete'},'valueInputOption':'RAW'})
+        inventory(call)
+        raise
+    # FINAL ACTION: return/end turn. No create, remember, polling or owner report follows.
+    return {'end_turn':True,'removed_self_checks':removed_self_checks,'scheduled': True, 'schedule_ids': regular_ids, 'shift_ids': ids, 'completed': False, 'cleanup_ids': deleted, 'capacity': capacity}
