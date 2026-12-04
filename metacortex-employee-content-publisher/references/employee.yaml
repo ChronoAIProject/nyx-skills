@@ -2,7 +2,7 @@ role: content-publisher
 title:
   zh: 发布员
   en: Content publisher
-status: source-1.14
+status: draft-1.19-not-published
 employee_count: 1
 spawn:
   name: content-publisher
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.18'
+  version: '1.19'
 service_slugs:
 - api-google-workspace
 - api-twitter
