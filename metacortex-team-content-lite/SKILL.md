@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-lite
 description: 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.21'
+version: '1.23'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.21
-  - metacortex-content-handoff-workflow@1.21
+  - metacortex-content-team-setup@1.23
+  - metacortex-content-handoff-workflow@1.23
 ---
 
 ## Overview
@@ -30,16 +30,16 @@ metadata:
 2. **整理公司资料** 整理你的产品介绍、可公开素材和品牌语气，供各位同事共用。
    Uses: metacortex-company-facts-workflow
 
-3. **连接工作账号** 连接Google、X与平台配图服务；缺授权请你点击。自动保存和发布前先问你一句，等同意后再安排员工。 配图不可用时问：要先彩排一遍、只看成果不发出去吗？回我“先彩排”就行。
+3. **连接工作账号** 沿用已连接的Google、X、配图及检索账号，不另连专用Google账号；确实缺连接才请你点击。要让团队自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排；这只记录首轮模式，仍要完成全部开通安排，不立即开跑。
    Uses: metacortex-content-team-setup · Asks you
 
-4. **安排各位同事** 建立4位独立内容同事：写手、综合审稿、配图工作室、发布员。每位只负责自己的事，成果交给下一位。
+4. **安排各位同事** 建立各司其职的同事，逐岗配好并确认能在本店工作区保存成果，这个标准顺序照做，不再询问；全部完成才往下走。没有内部团队群，也不通过群聊或私信派活；NyxBot不代写稿件、审稿、彩排材料或日报。
    Uses: metacortex-content-team-setup
 
-5. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。你想用每天三轮，还是换个频率？选好再安排。接着问你想什么时候、多久收到汇报，也可不用汇报。
+5. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问：什么时候、多久收到汇报，发到哪里？回我“每天21点，发这里”，或“不用汇报”。选好后建妥每位同事的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-team-setup · Asks you
 
-6. **第二阶段：安排后结束** 开通或更新完成后，等你下一次说彩排或加急才安排；先确认团队可用，清理已完成的本团队旧安排，再排两轮工作。所有安排都交给团队成员，不给NyxBot自己另排任何核对、收尾或汇报。最后确认全部安排无误，若多排了自己的核对就撤销并确认，然后只回复『彩排已经安排好，团队会接着做，结果会写进日报』并结束；不继续安排日常或汇报，不派活、不等待。
+6. **第二阶段：安排后结束** 团队已就绪后，等你下一轮说彩排或加急才安排。确认团队可用，清理已完成的本团队旧安排，再排两轮员工工作；不给NyxBot自己另排任何核对、收尾或汇报。最后确认无误，只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不建群、不群聊或私信派活、不代写业务材料、不等待，不继续安排日常或汇报。
    Uses: metacortex-content-handoff-workflow · Asks you
 
 ## Needs and produces
@@ -49,7 +49,9 @@ Produces: 4位独立同事、首份文图、真实带图发布记录和所选汇
 
 ## Details
 
-owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+开通使用已有Google连接，不另连专用账号；新员工空闲、无任务/日程/入口时按setup-gate逐岗grant_subagent→set_agent_operations→完整读回，先授权再立即限制是标准顺序，不再询问老板。频率与汇报各问一句并等明确回答，笼统同意不能代选。
+
+owner首次开通先读references/onboarding.md，再读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
