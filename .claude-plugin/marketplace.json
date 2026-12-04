@@ -1572,7 +1572,7 @@
       "name": "metacortex-employee-content-fact-review",
       "source": "./metacortex-employee-content-fact-review",
       "description": "建立一位事实审稿，只查文案和图片中的事实与承诺，自动交接成果并按你的选择汇报。",
-      "version": "1.19",
+      "version": "1.20",
       "keywords": [
         "ai-employee",
         "employee"
