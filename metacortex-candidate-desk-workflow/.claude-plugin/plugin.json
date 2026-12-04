@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-candidate-desk-workflow",
+  "version": "1.0",
+  "description": "候选人接待的做法：先说隐私提示，再按招聘问答回答岗位问题，最后问四个初筛问题并记下对话；碰不到其他候选人的资料。"
+}
