@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-publisher-workflow
 description: 只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。
-version: '1.21'
+version: '1.22'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.21
-  - metacortex-x-approved-publishing@1.21
+  - metacortex-content-handoff-workflow@1.22
+  - metacortex-x-approved-publishing@1.22
 ---
 
 ## Overview
