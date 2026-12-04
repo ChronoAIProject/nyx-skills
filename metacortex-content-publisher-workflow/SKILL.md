@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-publisher-workflow
 description: 只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。
-version: '1.17'
+version: '1.18'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.17
-  - metacortex-x-approved-publishing@1.17
+  - metacortex-content-handoff-workflow@1.18
+  - metacortex-x-approved-publishing@1.18
 ---
 
 ## Overview
@@ -34,7 +34,7 @@ Produces: 真实帖子链接、发送状态及未发原因；交接对象与可�
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
