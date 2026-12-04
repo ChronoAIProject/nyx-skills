@@ -9,10 +9,11 @@ try:
     from content_schedules import start_request
 except ModuleNotFoundError:
     from schedule_reconcile import start_request  # Packaged reference filename.
-from operations_result_parts import ResultParts,TurnBudget
+from operations_result_parts import ResultParts
 
 ACTIONS=('rehearsal','urgent')
-BANNED=('message_subagent','wait_for_subagents','list_notifications','run_schedule_now')
+BANNED=('message_subagent','wait_for_subagents','list_notifications','run_schedule_now',
+        'create_group','post_to_group','update_group','add_group_members','post_to_chat')
 VERIFIED=('profiles','skills','operations','resources','regular_schedules','checkpoint_saved')
 
 def _digest(value):
@@ -27,30 +28,49 @@ def phase_for(*,upgrade,action=None):
     raise ValueError('no requested phase')
 
 
-def upgrade_phase(call,upgrade,*,action=None,regular_ids=(),spent_calls=0):
+def upgrade_phase(call,upgrade,*,action=None,regular_ids=(),owner_agent_id=None,worker_ids=(),onboarding=False):
     """upgrade is the existing native setup adapter, not a delegated employee.
 
     It must return complete checked evidence for all five gates; this boundary
     independently forbids any at creation/delegation even for combined intent.
     """
     phase_for(upgrade=True,action=action)
-    budget=TurnBudget(call,spent=spent_calls,fragments=8,recovery=4)
+    closed=False
     def guarded(tool,args):
+        if closed:raise ValueError('phase ended; no further tools')
+        if tool in ('nyxid__create_schedule','nyxid__update_schedule'):
+            pause_only=tool=='nyxid__update_schedule' and args.get('id') in regular_ids and set(args)<={'id','paused'}
+            actor=args.get('agent')
+            if not pause_only and (not actor or actor in ('nyxbot',owner_agent_id) or (worker_ids and actor not in worker_ids)):
+                raise ValueError('schedule executor must be an explicit team employee')
         if any(t in tool for t in BANNED):raise ValueError('no orchestration or polling')
         if tool in ('nyxid__create_schedule','nyxid__update_schedule'):
             pause_only=(tool=='nyxid__update_schedule' and args.get('id') in regular_ids
                         and set(args)<= {'id','paused'} and type(args.get('paused')) is bool)
             if args.get('schedule',{}).get('kind')!='cron' and not pause_only:
                 raise ValueError('upgrade turn cannot create or update one-shot shifts')
-        return budget(tool,args)
+        return call(tool,args)
     proof=upgrade(ResultParts(guarded))
     if any(proof.get(k) is not True for k in VERIFIED):raise ValueError('incomplete upgrade; no success reply')
     cp=proof.get('checkpoint')
     if not isinstance(cp,dict) or cp.get('passed') is not True or cp.get('phase')!=1 or not all(cp.get(k) for k in ('binding','operations','pins')):
         raise ValueError('persisted complete upgrade checkpoint required')
-    reply='已经升级好了'
+    closed=True
+    reply='团队已经就绪' if onboarding else '已经升级好了'
     if action:reply+='，回我「'+('彩排' if action=='rehearsal' else '加急')+'」就开始'
     return dict(phase='upgrade',end_turn=True,reply=reply,checkpoint=proof.get('checkpoint'))
+
+
+def onboarding_phase(call,setup,*,action=None,owner_agent_id,worker_ids):
+    """Fresh template setup uses the same complete gates and no-owner fence.
+
+    Return after setup; the first rehearsal is a new owner turn using the sealed
+    checkpoint. No temporary self-check/report schedule is created during setup.
+    """
+    result=upgrade_phase(call,setup,action=action,owner_agent_id=owner_agent_id,
+                         worker_ids=worker_ids,onboarding=True)
+    result['phase']='onboarding'
+    return result
 
 
 def seal_upgrade_checkpoint(members,resources,operations,pins,specs):
@@ -81,19 +101,23 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
         raise ValueError('需要先更新好团队，再安排这次工作')
     if latest_pins!={k:v['pin'] for k,v in checkpoint['pins'].items()}:
         raise ValueError('需要先更新好团队，再安排这次工作')
-    # Latest resolution + persisted team/checkpoint reads happen before this adapter.
-    budget=TurnBudget(call,spent=options.pop('spent_calls',4),fragments=12,recovery=7)
+    closed=False;workers={m['subagent'] for m in members};owner=options.get('owner_agent_id')
     def guarded(tool,args):
+        if closed:raise ValueError('phase ended; no further tools')
+        if tool in ('nyxid__create_schedule','nyxid__update_schedule') and (args.get('agent') not in workers or args.get('agent') in ('nyxbot',owner)):
+            raise ValueError('schedule executor must be an explicit team employee')
+        if tool.split('__')[-1]=='docs_batch_update_document':raise ValueError('owner cannot write employee business Docs')
         if any(t in tool for t in BANNED) or tool in ('nyxid__set_agent_operations','nyxid__set_agent_skills','nyxid__update_subagent'):
             raise ValueError('action turn cannot upgrade, orchestrate or poll')
         if tool in ('nyxid__create_schedule','nyxid__update_schedule') and args.get('schedule',{}).get('kind')!='at':
             raise ValueError('action turn cannot repair regular schedules')
-        return budget(tool,args)
+        return call(tool,args)
     shared=ResultParts(guarded)
     for m in members:
         saved=checkpoint['pins'][m['subagent']];live=read_pin(shared,m,saved['pin'])
         if live.get('complete') is not True or {k:live.get(k) for k in ('pin','revision')}!=saved:
             raise ValueError('需要先更新好团队，再安排这次工作')
     verify_team_checkpoint(shared,members,resources,checkpoint['operations'])
-    result=start_request(shared,specs,request,require_existing_regular=True,budget=budget,**options)
+    result=start_request(shared,specs,request,require_existing_regular=True,**options)
+    closed=True  # The final schedule fence completed; no further tool is permitted.
     return dict(result,phase='action',end_turn=True,reply='彩排已经安排好，团队会接着做，结果会写进日报' if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
