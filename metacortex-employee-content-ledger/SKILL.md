@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-ledger
 description: 建立一位内容账房，只做内容工作对账和日报，自动交接成果并按你的选择汇报。
-version: '1.14'
+version: '1.15'
 metadata:
   category: plain
   tag:
@@ -10,13 +10,13 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.14
-  - metacortex-content-ledger-workflow@1.14
+  - metacortex-content-team-setup@1.15
+  - metacortex-content-ledger-workflow@1.15
 ---
 
 ## Overview
 
-你会得到一位内容账房，只做内容工作对账和日报，交出计划与实际、已发链接、未发原因、用量和差异，由老板的汇报接着处理。适合已经有内容方向、希望把这类工作交给专人的商户；也可以单独请来接入现有团队。
+你会得到一位内容账房，只做内容工作对账和日报，交出计划与实际、已发链接、未发原因、差异，由老板的汇报接着处理。适合已经有内容方向、希望把这类工作交给专人的商户；也可以单独请来接入现有团队。
 
 适合想知道内容计划完成多少、哪些没发以及用了多少额度的商户，不做收付款、财务记账或替同事补发。看不清的数量会如实标明，不编成零；你决定是否接收日报。
 

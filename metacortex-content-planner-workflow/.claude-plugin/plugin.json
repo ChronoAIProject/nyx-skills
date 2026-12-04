@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-planner-workflow",
-  "version": "1.14",
+  "version": "1.15",
   "description": "只把线索变成可写的选题，按文图同轮记录交给下一位。"
 }

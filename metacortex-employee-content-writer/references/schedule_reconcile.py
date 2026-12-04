@@ -2,7 +2,6 @@
 
 call() accepts already assembled native NyxBot tool responses; no network here.
 Never substitute a message or a wait when a schedule is missing or unreadable.
-班次建完、读回确认后就结束；NyxBot不给自己建任何核对、收尾或汇报日程，结果由日报员写进日报。
 """
 from copy import deepcopy
 from content_resources import GATE_RANGE, SCHEDULES_RANGE
@@ -69,7 +68,7 @@ ROLE_SETS = {'lite': {'writer', 'studio', 'reviewer', 'publisher'},
              'growth': {'writer', 'studio', 'reviewer', 'publisher', 'brand-watch'}}
 
 
-def reconcile(call, specs, *, mode='lite', owner_agent_id=None):
+def reconcile(call, specs, *, mode='lite'):
     """Repair missing/wrong worker schedules; complete readback gates success.
 
     Specs come from the resolved company/member mapping, preserving owner choices.
@@ -83,7 +82,7 @@ def reconcile(call, specs, *, mode='lite', owner_agent_id=None):
             or len({s['agent'] for s in specs}) != len(specs)):
         raise IncompleteSetup('resolve distinct actual employees first')
     for s in specs:
-        if (not s.get('agent') or s['agent'] in ('nyxbot', owner_agent_id)
+        if (not s.get('agent') or s['agent'] == 'nyxbot'
                 or not s.get('marker') or s['marker'] not in s['instruction'].splitlines()):
             raise IncompleteSetup('missing worker identity or instruction')
     rows = inventory(call)  # Never infer absence from truncated/partial results.
@@ -196,27 +195,7 @@ def shift_matches(row, item):
             and row.get('overlap') == 'skip')
 
 
-def verify_new_at_workers(before_ids, rows, specs, expected_ids, *, owner_agent_id=None):
-    """Reject any new at assigned to owner/outsiders or outside this finite plan.
-
-    Owner resolves its real ID before setup; no self-check/report cleanup task.
-    Pre-existing unrelated schedules are not changed or treated as this request.
-    """
-    workers = {s['agent'] for s in specs}
-    if not workers or 'nyxbot' in workers or owner_agent_id in workers:
-        raise IncompleteSetup('team member mapping contains owner')
-    checked = [r for r in rows if r.get('schedule', {}).get('kind') == 'at'
-               and (r['id'] not in before_ids or r['id'] in expected_ids)]
-    for row in checked:
-        actor = row.get('delivery', {}).get('agent_id')
-        if actor not in workers or actor == owner_agent_id or row['id'] not in expected_ids:
-            raise IncompleteSetup('new at must be a planned team employee shift; no NyxBot check or report')
-    if not expected_ids.issubset({r['id'] for r in checked}):
-        raise IncompleteSetup('missing planned employee shift')
-    return True
-
-
-def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agent_id=None):
+def start_request(call, specs, request, *, base_at, now, mode='lite'):
     """Repair regular schedules, append once, configure two at rounds, then exit.
 
     Sheets arguments below are adapter operations on the company-mapped range,
@@ -228,8 +207,7 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     required = ('work_id', 'revision', 'run_id', 'run_mode')
     if any(not request.get(k) for k in required) or request['run_mode'] not in ('rehearsal', 'production'):
         raise IncompleteSetup('resolve trusted request first')
-    before_ids = {r['id'] for r in inventory(call)}
-    regular_ids = reconcile(call, specs, mode=mode, owner_agent_id=owner_agent_id)
+    regular_ids = reconcile(call, specs, mode=mode)
     if any(s.get('paused', False) for s in specs):
         raise IncompleteSetup('preserve owner pause')
     existing = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
@@ -291,7 +269,6 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
         row = [r for r in verified if r['id'] == ids[item['shift_id']]]
         if len(row) != 1 or not shift_matches(row[0], item):
             raise IncompleteSetup('shift readback incomplete')
-    verify_new_at_workers(before_ids, verified, specs, set(ids.values()), owner_agent_id=owner_agent_id)
     patch = {'shift_ids_json': ids, 'shift_status': 'scheduled'}
     invoke(call, 'sheets_update_values', {'work_id': request['work_id'], 'range': SCHEDULES_RANGE, 'owner_schedule_map': True, 'patch': patch, 'valueInputOption': 'RAW'})
     check = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})

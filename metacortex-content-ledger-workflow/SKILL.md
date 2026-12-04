@@ -1,19 +1,19 @@
 ---
 name: metacortex-content-ledger-workflow
 description: 只做内容工作对账和日报，按文图同轮记录交给下一位。
-version: '1.14'
+version: '1.15'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.14
+  - metacortex-content-handoff-workflow@1.15
 ---
 
 ## Overview
 
-只负责做内容工作对账和日报，把计划与实际、已发链接、未发原因、用量和差异交给老板的汇报。适合需要这类专门工作的商户，不代做其他岗位。
+只负责做内容工作对账和日报，把计划与实际、已发链接、未发原因、差异交给老板的汇报。适合需要这类专门工作的商户，不代做其他岗位。
 
 需要完整的上游资料和公司规则；成果留下记录，后续工作按既定安排继续，敏感公开内容先请你决定。
 
@@ -23,13 +23,13 @@ metadata:
    Uses: metacortex-content-handoff-workflow
 2. **完成本职** 按岗位边界完成这一类事，不能把自查算作独立审稿。
    Uses: metacortex-content-handoff-workflow
-3. **交接成果** 把计划与实际、已发链接、未发原因、用量和差异交给老板的汇报，并保留已完成与未完成的结果。
+3. **交接成果** 把计划与实际、已发链接、未发原因、差异交给老板的汇报，并保留已完成与未完成的结果。
    Uses: metacortex-content-handoff-workflow
 
 ## Needs and produces
 
 Needs: 本公司规则、工作单和当前上游产物。
-Produces: 计划与实际、已发链接、未发原因、用量和差异；交接对象与可核对记录。
+Produces: 计划与实际、已发链接、未发原因、差异；交接对象与可核对记录。
 
 ## Details
 
