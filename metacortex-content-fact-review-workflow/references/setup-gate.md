@@ -35,4 +35,4 @@
 
 ### 调用预算与证据复用
 
-升级先读call-budget.md。全部旧载荷完整预检一次，替换复用它并携带expected_revision；替换后完整读回一次；同份结果直接用于所有门禁，不逐检查重读。已成功checkpoint必须含完整核对后保存的snapshot/revision/目标规则程序指纹；三者不变才用limit=1轻量核对，旧passed-only或任何变化必须完整分页。共享已解码结果；read_tool_result每个ref/part只读一次，不重取首片、不重放源写入。profile/Persona和精确pin仍完整核对，不因预算跳过。预算目标160，实际页/片/清理数量必须计入；两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
+升级先读call-budget.md。全部旧载荷完整预检一次，替换复用它并携带expected_revision；替换后完整读回一次；同份结果直接用于所有门禁，不逐检查重读。已成功checkpoint必须含完整核对后保存的snapshot/revision/目标规则程序指纹；三者不变才用limit=1轻量核对，旧passed-only或任何变化必须完整分页。共享已解码结果；read_tool_result每个ref/part只读一次，不重取首片、不重放源写入。profile/Persona和精确pin仍完整核对，不因预算跳过。预算只按平台单次执行上限，估算须严格小于200，实际页/片/清理数量必须计入；两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。

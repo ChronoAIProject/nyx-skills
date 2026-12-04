@@ -100,7 +100,7 @@ def missing_regular(rows, specs):
     return sum(not any(belongs(r, s) for r in rows) for s in specs)
 
 
-def cleanup_finished_shifts(call, specs, *, now, current_run_id, prior_runs=(), rows=None, max_deletes=None):
+def cleanup_finished_shifts(call, specs, *, now, current_run_id, prior_runs=(), rows=None):
     """Delete only evidenced terminal old team ats, never merely overdue tasks.
 
     prior_runs are trusted owner ContentSchedules records (run_id, sheet_id,
@@ -113,10 +113,7 @@ def cleanup_finished_shifts(call, specs, *, now, current_run_id, prior_runs=(), 
     workers = {s['agent']: s for s in specs}
     def token(text, value):
         return bool(value and re.search(r'(?<![A-Za-z0-9_/-])' + re.escape(value) + r'(?![A-Za-z0-9_/-])', text))
-    if max_deletes is not None and (type(max_deletes) is not int or max_deletes<0):
-        raise IncompleteSetup('invalid bounded cleanup count')
     for row in rows:
-        if max_deletes is not None and len(deleted)>=max_deletes:break
         spec = row.get('schedule') or {}; d = row.get('delivery') or {}
         member = workers.get(d.get('agent_id')); run = row.get('last_run') or {}
         if (not member or row.get('source') != 'schedule' or spec.get('kind') != 'at'
@@ -325,7 +322,7 @@ def verified_regular(rows,specs):
     return chosen
 
 
-def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agent_id=None, prior_runs=(), require_existing_regular=False, budget=None):
+def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agent_id=None, prior_runs=(), require_existing_regular=False):
     """Legacy setup helper; the 1.19 action phase always requires existing regulars.
 
     Repair regular schedules, append once, configure two at rounds, then exit.
@@ -347,36 +344,15 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     # Stage 2 checks regulars BEFORE even deleting a finished old shift.
     initial=inventory(call) if require_existing_regular else None
     regular_ids=verified_regular(initial,specs) if require_existing_regular else None
+    rows, deleted = cleanup_finished_shifts(call, specs, now=now,
+                    current_run_id=request['run_id'], prior_runs=prior_runs, rows=initial)
+    before_ids = {r['id'] for r in rows}
     order = SHIFT_ROLES.get(mode, (specs[0]['role'],))
     if mode == 'growth': order = order + ('brand-watch',)
     keys = [f"content-shift:{request['run_id']}/shifts:{role}:{round_}"
             for round_ in (1, 2) for role in order]
-    def missing_shifts(rows):
-        return sum(not any(key in r.get('delivery', {}).get('instruction', '').splitlines()
-                           for r in rows) for key in keys)
-    max_deletes=None
-    if budget is not None:
-        # Enumerate deletion counts with full post-cleanup AND post-create pages.
-        # A partial cleanup can leave >50 records; never assume one-page results.
-        import math
-        if initial is None:raise IncompleteSetup('bounded action needs verified existing regulars')
-        used=sum(r.get('source')=='schedule' for r in initial)
-        missing=missing_shifts(initial)
-        candidates=[d for d in range(used+1) if budget.fits(
-            d + (math.ceil(max(1,len(initial)-d)/50) if d else 0)
-            + missing + 9 + math.ceil(max(1,len(initial)-d+missing)/50))]
-        if not candidates:raise IncompleteSetup('账号里的定时任务暂时排不下这次彩排，请先停掉不再需要的任务')
-        max_deletes=max(candidates)
-    rows, deleted = cleanup_finished_shifts(call, specs, now=now,
-                    current_run_id=request['run_id'], prior_runs=prior_runs, rows=initial,max_deletes=max_deletes)
-    before_ids = {r['id'] for r in rows}
-    missing_at = missing_shifts(rows)
-    if budget is not None:
-        import math
-        # Recalculate using actual fragment cost after cleanup; zero creates if
-        # the complete remaining work cannot fit, even if raw capacity is free.
-        if not budget.fits(missing_at+9+math.ceil(max(1,len(rows)+missing_at)/50)):
-            raise IncompleteSetup('账号里的定时任务暂时排不下这次彩排，请先停掉不再需要的任务')
+    missing_at = sum(not any(key in r.get('delivery', {}).get('instruction', '').splitlines()
+                            for r in rows) for key in keys)
     # Include regular repairs before ANY create; paused/finished schedules count.
     capacity = require_capacity(rows, missing_regular(rows, specs) + missing_at)
     if not require_existing_regular:
@@ -425,10 +401,6 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     ids = {}
     require_capacity(rows, sum(not any(item['marker'] in r.get('delivery', {}).get('instruction', '').splitlines()
                                       for r in rows) for item in plan))
-    if budget is not None:
-        import math
-        if not budget.fits(missing_at+2+math.ceil(max(1,len(rows)+missing_at)/50)):
-            raise IncompleteSetup('账号里的定时任务暂时排不下这次彩排，请先停掉不再需要的任务')
     try:
         for item in plan:
             own = [r for r in rows if item['marker'] in r.get('delivery', {}).get('instruction', '').splitlines()]
@@ -448,7 +420,6 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     except Exception as error:
         # A tool may have committed before timing out. Re-inventory once, keep
         # original T0/shift IDs, save only verified receipts, then stop; no relay.
-        if budget is not None:budget.recovering=True
         try:
             partial = inventory(call)
             known = {}
