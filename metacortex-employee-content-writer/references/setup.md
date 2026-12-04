@@ -1,3 +1,18 @@
+### 新员工授权的唯一顺序（平台机制，不再询问老板）
+
+使用老板已经连接好的Google Workspace连接ID。不要要求另连“专用Google账号”，不发connect链接作为绕行；只有现有连接确实失效才按实际缺项处理。“按标准做法配好”不等于选了工作频率或汇报时间，这两项仍各问一句并等回答。
+
+NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报existing service grant；grant_subagent和REST set_agent_grants都不能原子携带owner operations。不要尝试未支持字段，不现场读平台源码或为此停下来问老板。
+
+1. 创建时services=[]、不传task，保存原生idle回执；在授权前复用完整员工资料、班次和接入清单，确认本团队无运行/排队任务、无日程、无群或频道入口。尚未就绪不能叫员工工作。已在运行的旧团队走暂停入口后的升级路径。
+2. 老板已经同意自动保存，按现有连接set_approval_mode(false)并list_approval_configs读回false。逐岗（不是先授全部人）：nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false}) → nyxid__get_agent_operations完整取得目录和revision → 本岗完整12槽selection离线预检 → nyxid__set_agent_operations携expected_revision，all_operations=false → 完整分页读回并逐项资源门禁。目录和结果分片只读一次、复用证据。本岗限定核实后才给下一岗grant；成功岗checkpoint续做只探测、不重新授权。
+3. 这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。授权与限制是两个调用，短暂有较宽的服务权限，但grant只更新授权，不创建运行；无任务/日程/入口就不会由本流程触发访问。它不是原子或零风险保证，不声称平台自动暂停。若限制实际失败则维持无入口、无任务、无日程，保存断点并有限重试；平台要求的action card照常处理，不能绕过。全部岗位通过前绝不排班或派活。
+4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“每天21点，发这里”或“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程、读回、就绪并结束。
+
+离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.23.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
+
+> 从零开通先读onboarding.md，严格按“同意→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
+
 > 入口必须先读phases.md：更新和彩排分属两个老板回合，第一阶段结束后不能继续；第二阶段变更即结束，不迁移或补常规日程。
 
 # 开通、升级与排班
@@ -10,7 +25,7 @@ owner先读storage-d.md、operations-d.json、schedule-reconcile.md及本角色e
 
 开通常规日程先问：“团队先每天9点、13点、17点各工作一轮，每天大约消耗的额度区间：按实测更新。你想先用每天三轮，还是换个频率？回我『每天三轮』或你想要的时间就行。”记录work_frequency_choice，等回答后才建cron；已有明确选择沿用，账房每天一次。仅第一阶段/初次开通问汇报时间与位置，可不用汇报，reporting_choice保存后沿用。第二阶段不进入本节，不为彩排另建汇报。真实异步运行证据再判断能工作，不等员工跑完；正式须#3104修复上线并真实带图发帖。内容员工没有来宾，不让老板去Conversation Routes或后台排查。
 
-只保留五类关卡；审批、测试或其他故障只说结果和一个可做的下一步，不说技术名词。彩排采用两轮专用班次，完整/精简/增长按排班表；建好即退出，不等待、不轮询，老板问时读工作单。精简未配账房时，保留已有日报安排和owner在老板主动询问时的归档/日报操作，维护权限不交给发布员；首次开通及彩排不另建owner维护、核对或汇报日程。
+只保留五类关卡；审批、测试或其他故障只说结果和一个可做的下一步，不说技术名词。彩排采用两轮专用班次，完整/精简/增长按排班表；建好即退出，不等待、不轮询，老板问时读工作单。精简未配账房时沿用发布员结果记录，owner在老板主动询问时只读回答，不代写日报/归档业务结果，维护权限不交给发布员；首次开通及彩排不另建owner维护、核对或汇报日程。
 
 
 升级到本模板先暂停本团队运行入口，owner把旧N中的完整shift_plan_json/shift_ids_json按work_id/run_id搬到ContentSchedules并读回，N只留请求绑定；保留真实已建日程ID及时间，不重新建已用短班。owner修改同名ContentOrderStateNN的真实范围为E:F，补建其余两格范围；用expected_revision替换旧selection（不叠加），逐岗完整读回通过新门禁后，恢复原暂停/频率选择。只授本表及固定12槽，既有业务数据保留。
