@@ -15,6 +15,11 @@ ARCHIVE_RANGE = 'ContentArchive'
 # All employee PUTs span two cells; none crosses owner-only N.
 WORKER_PARTS = {'identity': (2, 4), 'state': (4, 6), 'claim': (6, 8),
                 'lease': (8, 10), 'attempts': (9, 11), 'refs': (11, 13), 'outcome': (14, 16)}
+# Native one_of: 1..100 per value rule; reserve ten values for growth.
+NATIVE_ONE_OF_LIMIT = 100
+RULE_HEADROOM = 10
+RULE_VALUE_BUDGET = NATIVE_ONE_OF_LIMIT - RULE_HEADROOM
+LOG_RANGES = (EVENTS_RANGE, MEDIA_RANGE, ARCHIVE_RANGE)
 OWNER_ONLY_RANGES = (CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE)
 ENDPOINTS = {
     'sheets_get_values': ('GET', '/v4/spreadsheets/{spreadsheetId}/values/{range}'),
@@ -65,7 +70,7 @@ def named_range_requests(sheet_ids):
 def ranges_for(role, tool):
     if tool == 'sheets_get_values':
         return [GATE_RANGE, CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE, EVENTS_RANGE, MEDIA_RANGE] + [
-            slot_range(s, part) for s in range(1, 13) for part in ('order', 'tail', *WORKER_PARTS)
+            slot_range(s) for s in range(1, 13)
         ] + ([ARCHIVE_RANGE] if role == 'ledger' else [])
     if tool == 'sheets_update_values':
         # A/B and N are owner-only; precise two-cell writes only.
@@ -73,6 +78,29 @@ def ranges_for(role, tool):
     if tool == 'sheets_append_values':
         return [EVENTS_RANGE] + ([MEDIA_RANGE] if role == 'studio' else []) + ([ARCHIVE_RANGE] if role == 'ledger' else [])
     raise ValueError('not a Sheets operation')
+
+
+def check_input_budget(rules):
+    """Check every native value rule, not a per-employee summed allowance."""
+    largest = 0
+    def walk(value):
+        nonlocal largest
+        if isinstance(value, dict):
+            if value.get('type') == 'one_of':
+                values = value.get('values')
+                if not isinstance(values, list) or not 1 <= len(values) <= RULE_VALUE_BUDGET:
+                    raise ValueError('one_of exceeds 90-value project budget (native 100, reserve 10)')
+                if len({repr(v) for v in values}) != len(values):
+                    raise ValueError('duplicate one_of values')
+                largest = max(largest, len(values))
+            elif value.get('type') == 'exact':
+                if 'value' not in value: raise ValueError('exact requires one literal value')
+                largest = max(largest, 1)
+            for child in value.values(): walk(child)
+        elif isinstance(value, list):
+            for child in value: walk(child)
+    walk(rules)
+    return {'nativeLimit': NATIVE_ONE_OF_LIMIT, 'reserved': RULE_HEADROOM, 'budget': RULE_VALUE_BUDGET, 'largest': largest}
 
 
 def validate_resources(resources):
@@ -152,6 +180,7 @@ def runtime_calls(role, resources):
 def check_coverage(role, resources, actual_rules):
     from content_docs import operation_inputs
     expected = operation_inputs(role, resources)
+    budget = check_input_budget(actual_rules)
     check_worker_writes(role, resources, actual_rules)
     calls = runtime_calls(role, resources)
     errors = [f'{c["tool"]}:{c["path"]}' for c in calls if c['tool'] not in actual_rules or not matches_input(actual_rules[c['tool']], c)]
@@ -159,7 +188,7 @@ def check_coverage(role, resources, actual_rules):
     # closed scopes too; extra/absent constraints and broad paths fail setup.
     if actual_rules != expected: errors.append('readback differs from generated exact role selection')
     if errors: raise ValueError('operations coverage failed: ' + '; '.join(errors[:5]))
-    return {'role': role, 'callsChecked': len(calls), 'passed': True, 'mode': 'operations-readback-simulation'}
+    return {'role': role, 'callsChecked': len(calls), 'passed': True, 'mode': 'operations-readback-simulation', 'valueBudget': budget}
 
 
 def check_worker_writes(role, resources, rules):
@@ -233,7 +262,7 @@ def selected_rules(selection):
     return result
 
 
-def verify_setup(role, resources, actual_rules, gate_rows, named_ranges, sheet_ids, documents):
+def verify_setup(role, resources, actual_rules, gate_rows, named_ranges, sheet_ids, documents, sheet_row_counts=None):
     """Read-only setup gate. Inputs must be complete owner readbacks.
 
     No native impersonation tool exists at 898fdf24. This fallback checks exact
@@ -246,8 +275,20 @@ def verify_setup(role, resources, actual_rules, gate_rows, named_ranges, sheet_i
             raise ValueError('fixed slot mapping mismatch')
     expected = {r['addNamedRange']['namedRange']['name']: r['addNamedRange']['namedRange']['range'] for r in named_range_requests(sheet_ids)}
     actual = {r['name']: r['range'] for r in named_ranges}
-    if len(actual) != len(named_ranges) or any(actual.get(n) != grid for n, grid in expected.items()):
-        raise ValueError('named range missing, shifted or aliases not canonical')
+    if len(actual) != len(named_ranges): raise ValueError('duplicate named ranges')
+    # Sheets can return an explicit current grid end for a whole-column name.
+    # Preserve exact sheet/columns and slot rows; only log ends use grid semantics.
+    for name, grid in expected.items():
+        got = dict(actual.get(name, {}))
+        if name in LOG_RANGES and 'endRowIndex' in got:
+            rows = (sheet_row_counts or {}).get(range_table()[name]['tab'])
+            if type(rows) is not int or rows < 1 or got['endRowIndex'] != rows:
+                raise ValueError('log range does not cover verified current grid')
+            got.pop('endRowIndex')
+        # Omitted zero starts are equivalent under Google GridRange semantics.
+        for key in ('startRowIndex', 'startColumnIndex'):
+            if grid.get(key) == 0: got.setdefault(key, 0)
+        if got != grid: raise ValueError('named range missing, shifted or aliases not canonical: ' + name)
     for did in resources['slot_doc_ids'] + ([resources['daily_doc_id']] if role == 'ledger' else []):
         doc = documents.get(did, {})
         if doc.get('documentId') != did or not doc.get('revisionId') or doc.get('truncated'):
@@ -309,3 +350,30 @@ def read_operation_pages(call, subagent, service_id):
         cursor = page.get('next_cursor')
         if not cursor or cursor in seen: raise ValueError('incomplete/repeated cursor')
         seen.add(cursor)
+
+
+def migrate_operations(call, role, resources, subagent, service_id):
+    """Replace one Google selection in one revision-checked write, then prove it.
+
+    Never edit another service, append the current slot, or union legacy widths.
+    No schedule may be built until every member has passed the setup gate too.
+    """
+    from content_docs import operation_inputs
+    expected = operation_inputs(role, resources)
+    check_input_budget(expected)
+    old = read_operation_pages(call, subagent, service_id)
+    try:
+        if selected_rules(old) == expected:
+            return check_coverage(role, resources, selected_rules(old))
+    except (ValueError, KeyError):
+        pass
+    catalog = {(op['method'], op['path']): op['endpoint_id'] for op in old['operations']}
+    if any(ENDPOINTS[name] not in catalog for name in expected):
+        raise ValueError('required endpoint missing from complete catalog; no partial migration')
+    inputs = {catalog[ENDPOINTS[name]]: rule for name, rule in expected.items()}
+    call('nyxid__set_agent_operations', {'subagent': subagent, 'service_id': service_id,
+         'selection': {'expected_revision': old['revision'], 'all_operations': False,
+                       'endpoint_ids': list(inputs), 'rules': [], 'inputs': inputs}})
+    fresh = read_operation_pages(call, subagent, service_id)
+    if fresh['revision'] != old['revision'] + 1: raise ValueError('migration revision changed; stop and reread')
+    return check_coverage(role, resources, selected_rules(fresh))
