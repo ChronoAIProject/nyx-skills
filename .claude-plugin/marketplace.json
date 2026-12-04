@@ -1389,6 +1389,16 @@
       ]
     },
     {
+      "name": "metacortex-candidate-desk-workflow",
+      "source": "./metacortex-candidate-desk-workflow",
+      "description": "候选人接待的做法：先说隐私提示，再按招聘问答回答岗位问题，最后问四个初筛问题并记下对话；碰不到其他候选人的资料。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-community-workflow",
       "source": "./metacortex-community-workflow",
       "description": "规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。",
@@ -1539,6 +1549,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-candidate-desk",
+      "source": "./metacortex-employee-candidate-desk",
+      "description": "建立一位候选人接待，在 Telegram 上回答候选人的岗位问题，问四个初筛问题并记下对话；碰不到其他候选人的资料，薪资和录用留给你。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-community-support",
       "source": "./metacortex-employee-community-support",
       "description": "建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
@@ -1622,7 +1642,7 @@
       "name": "metacortex-employee-content-voice-review",
       "source": "./metacortex-employee-content-voice-review",
       "description": "建立一位语气审稿，只审读者价值、品牌语气和原创表达，自动交接成果并按你的选择汇报。",
-      "version": "1.14",
+      "version": "1.15",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1680,6 +1700,26 @@
       ]
     },
     {
+      "name": "metacortex-employee-hr-assistant",
+      "source": "./metacortex-employee-hr-assistant",
+      "description": "建立一位人事专员，管员工名单和假期这一本账：入离职步骤、转正和准证节点、假期到期、数据体检和证明草稿自动做，人事决定留给你。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
+      "name": "metacortex-employee-recruiter",
+      "source": "./metacortex-employee-recruiter",
+      "description": "建立一位招聘官，只为你工作：按岗位说明给候选人打分写依据，整理初筛回答，面试前出摘要；约谁、录谁由你定。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-routine-workflow",
       "source": "./metacortex-employee-routine-workflow",
       "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。",
@@ -1707,6 +1747,16 @@
       "keywords": [
         "ai-employee",
         "capability"
+      ]
+    },
+    {
+      "name": "metacortex-hr-records-workflow",
+      "source": "./metacortex-hr-records-workflow",
+      "description": "人事档案的日常做法：入离职清单、假期余额与到期、转正与准证节点、数据体检和证明草稿，只按公司制度算，不替人做人事决定。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
       ]
     },
     {
@@ -1756,6 +1806,16 @@
       "source": "./metacortex-reception-workflow",
       "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。",
       "version": "1.7",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
+      "name": "metacortex-recruiting-workflow",
+      "source": "./metacortex-recruiting-workflow",
+      "description": "招聘官的做法：按岗位说明给候选人打五项分、写依据和建议，整理候选人接待收回的初筛回答，面试前出摘要；录用由人决定。",
+      "version": "1.0",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1816,6 +1876,16 @@
       "source": "./metacortex-team-content-lite",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
       "version": "1.14",
+      "keywords": [
+        "ai-employee",
+        "combination"
+      ]
+    },
+    {
+      "name": "metacortex-team-hr",
+      "source": "./metacortex-team-hr",
+      "description": "一句话开通人事团队：人事专员管员工名单和假期，招聘官给候选人打分，候选人接待回答候选人提问；人事决定留给你。",
+      "version": "1.0",
       "keywords": [
         "ai-employee",
         "combination"
