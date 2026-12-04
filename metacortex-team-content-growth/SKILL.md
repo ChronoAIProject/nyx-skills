@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-growth
 description: 内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.16'
+version: '1.17'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.16
-  - metacortex-content-handoff-workflow@1.16
+  - metacortex-content-team-setup@1.17
+  - metacortex-content-handoff-workflow@1.17
   - metacortex-employee-brand-watch@1.7
 ---
 
