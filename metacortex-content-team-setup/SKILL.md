@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.21'
+version: '1.22'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.21
+  - metacortex-content-handoff-workflow@1.22
 ---
 
 ## Overview
@@ -22,11 +22,11 @@ metadata:
 
 1. **确认已有安排** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有公司资料、称呼、发布范围与节奏直接沿用，缺项只问一次。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分两次对话；只要求更新就只回复已更新，同时要求彩排或加急就请你下一句再说，然后结束这次对话。
    Uses: metacortex-nyxid-employee-setup · Asks you
-2. **接好自动工作** 配图不可用时问你要不要先彩排。彩排只请你同意自动保存、核对Google和X账号，照常建员工，不发出内容。
+2. **接好自动工作** 连接Google、X和配图账号；要自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排，但只记录首轮模式，仍须完整开通，不能直接开跑。
    Uses: metacortex-nyxid-employee-setup · Asks you
-3. **安排各位同事** 首次开通就建好独立员工和各自的日常工作；更新时保留本店资料，换新全部设定并核对。所有工作安排都交给团队成员，不给NyxBot自己另排任何核对、收尾或汇报。
+3. **安排各位同事** 建好独立员工后，逐岗配齐并确认本店完整工作权限，失败先停下处理，不跳步。全部通过才问日常节奏和汇报。不建群、不群聊或私信派活，不代写稿件、审稿、彩排材料或日报，不给NyxBot自己安排核对。
    Uses: metacortex-nyxid-employee-setup
-4. **选好日常与汇报** 沿用你的节奏和汇报选择，缺项问一次。安排并确认后本轮结束，只说团队已经准备好；已选彩排就请你下一句回“彩排”。首份文图之后再请你看一眼，合适后才正式自动发布，不等员工交稿。
+4. **选好日常与汇报** 缺选择先问：每天三轮先这样安排吗？回我“每天三轮”或你想要的时间。等回答再问：想什么时候收到汇报，发哪里？回我“每天21点，发这里”或“不用汇报”。随后建好各员工自己的日常安排并确认，只回“团队已经就绪，回我『彩排』就开始”，结束本轮，不等交稿。
    Uses: metacortex-content-handoff-workflow · Asks you
 5. **第二阶段：安排后结束** 开通或更新完成后，等你下一次说彩排或加急才安排。先确认团队可用，清理本团队已完成旧班并核容量，不够就一个不建。排好两轮员工班次后最后核对，误建的本轮自己核对须撤销并确认；只回“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不继续安排日常或汇报，不派活、不等待。
    Uses: metacortex-content-handoff-workflow
@@ -38,7 +38,7 @@ Produces: 各自独立的岗位员工、真实首份成果和所选汇报安排�
 
 ## Details
 
-owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner首次开通先读references/onboarding.md，再读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
