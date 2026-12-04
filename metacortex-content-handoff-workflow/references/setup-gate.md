@@ -1,3 +1,16 @@
+### 新员工授权的唯一顺序（平台机制，不再询问老板）
+
+使用老板已经连接好的Google Workspace连接ID。不要要求另连“专用Google账号”，不发connect链接作为绕行；只有现有连接确实失效才按实际缺项处理。“按标准做法配好”不等于选了工作频率或汇报时间，这两项仍各问一句并等回答。
+
+NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报existing service grant；grant_subagent和REST set_agent_grants都不能原子携带owner operations。不要尝试未支持字段，不现场读平台源码或为此停下来问老板。
+
+1. 创建时services=[]、不传task，保存原生idle回执；在授权前复用完整员工资料、班次和接入清单，确认本团队无运行/排队任务、无日程、无群或频道入口。尚未就绪不能叫员工工作。已在运行的旧团队走暂停入口后的升级路径。
+2. 老板已经同意自动保存，按现有连接set_approval_mode(false)并list_approval_configs读回false。逐岗（不是先授全部人）：nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false}) → nyxid__get_agent_operations完整取得目录和revision → 本岗完整12槽selection离线预检 → nyxid__set_agent_operations携expected_revision，all_operations=false → 完整分页读回并逐项资源门禁。目录和结果分片只读一次、复用证据。本岗限定核实后才给下一岗grant；成功岗checkpoint续做只探测、不重新授权。
+3. 这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。授权与限制是两个调用，短暂有较宽的服务权限，但grant只更新授权，不创建运行；无任务/日程/入口就不会由本流程触发访问。它不是原子或零风险保证，不声称平台自动暂停。若限制实际失败则维持无入口、无任务、无日程，保存断点并有限重试；平台要求的action card照常处理，不能绕过。全部岗位通过前绝不排班或派活。
+4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“每天21点，发这里”或“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程、读回、就绪并结束。
+
+离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.23.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
+
 > 从零开通先读onboarding.md，严格按“同意→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
 > 入口必须先读phases.md：更新和彩排分属两个老板回合，第一阶段结束后不能继续；第二阶段变更即结束，不迁移或补常规日程。
@@ -32,7 +45,7 @@
 
 先读operations-validation.md、operations-limits.json和content-bounds.md。不是只看one_of值数：开通和升级时，逐岗用operations_validator.build_payload把实际员工ID、连接ID、当前revision、完整目录endpoint ID、12槽/日报/归档真实ID填成完整nyxid__set_agent_operations参数。以全部path/query/body和逐字段依据运行validate_payload；9岗模板（完整8岗+精简reviewer）的开通/升级离线样本均须通过。新增其他服务的selection也须用同一校验器检查；已有其他服务不重写。当前真实grant/维护权/服务可用性/contract_digest与owner确认仍由NyxID核实，离线通过不冒充已授权。
 
-使用content_resources.migrate_team_operations：先为全部成员预检完整载荷，再按序逐岗替换。每岗需要替换时成功后完整分页读回一次，逐项核对并保存内部checkpoint；无需替换时复用本次完整核对。某岗拒绝、冲突、结果不明或读回失败，先按call-budget.md核对前面已经成功岗位的snapshot/revision；变化才完整读回，然后停下，保持入口暂停，不排任何班次、不派活、不等待员工、不报告更新完成。重试先只读确认checkpoint的成功岗位，不重复set；从失败那一岗继续。失败岗若实际已经保存但响应丢失，重读等于目标就视为已完成，不盲目再写；所有人通过verify_setup才能继续。对老板只说结果和一个能做的动作，不讲规则、字符上限或内部错误。
+已有服务grant的升级使用content_resources.migrate_team_operations：先为全部成员预检完整载荷，再按序逐岗替换；从零开通按本节最前的bootstrap顺序逐岗grant后立即限定。每岗需要替换时成功后完整分页读回一次，逐项核对并保存内部checkpoint；无需替换时复用本次完整核对。某岗拒绝、冲突、结果不明或读回失败，先按call-budget.md核对前面已经成功岗位的snapshot/revision；变化才完整读回，然后停下，保持入口暂停，不排任何班次、不派活、不等待员工、不报告更新完成。重试先只读确认checkpoint的成功岗位，不重复set；从失败那一岗继续。失败岗若实际已经保存但响应丢失，重读等于目标就视为已完成，不盲目再写；所有人通过verify_setup才能继续。对老板只说结果和一个能做的动作，不讲规则、字符上限或内部错误。
 
 
 ### 调用预算与证据复用
