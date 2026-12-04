@@ -1,14 +1,14 @@
 ---
 name: metacortex-social-content-workflow
 description: 旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。
-version: '1.23'
+version: '1.24'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-team-setup@1.23
+  - metacortex-content-team-setup@1.24
 ---
 
 ## Overview
