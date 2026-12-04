@@ -1712,8 +1712,8 @@
     {
       "name": "metacortex-employee-recruiter",
       "source": "./metacortex-employee-recruiter",
-      "description": "建立一位招聘官，只为你工作：按岗位说明给候选人打分写依据，整理初筛回答，面试前出摘要；约谁、录谁由你定。",
-      "version": "1.0",
+      "description": "建立一位招聘官，只为你和面试官工作：按岗位说明给候选人打分写依据，面试前发摘要、面试后收结论，发 offer 前逐项核对，卡住的候选人每周催；约谁、录谁由你定。",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "employee"
