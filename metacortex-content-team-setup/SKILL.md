@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.20'
+version: '1.21'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.20
+  - metacortex-content-handoff-workflow@1.21
 ---
 
 ## Overview
@@ -24,12 +24,12 @@ metadata:
    Uses: metacortex-nyxid-employee-setup · Asks you
 2. **接好自动工作** 配图不可用时问你要不要先彩排。彩排只请你同意自动保存、核对Google和X账号，照常建员工，不发出内容。
    Uses: metacortex-nyxid-employee-setup · Asks you
-3. **安排各位同事** 更新时按名单建好不同的员工和日常工作时间，然后结束这次对话。等你下一次说彩排或加急、确认安排仍有效，才为这次内容安排两轮短班，约每10分钟接着做；安排好就交给他们。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。 建班前清理本团队已完成旧班并核容量；不够就一个不建，补不齐就结束，禁止消息派活或等待员工。
+3. **安排各位同事** 首次开通就建好独立员工和各自的日常工作；更新时保留本店资料，换新全部设定并核对。所有工作安排都交给团队成员，不给NyxBot自己另排任何核对、收尾或汇报。
+   Uses: metacortex-nyxid-employee-setup
+4. **选好日常与汇报** 沿用你的节奏和汇报选择，缺项问一次。安排并确认后本轮结束，只说团队已经准备好；已选彩排就请你下一句回“彩排”。首份文图之后再请你看一眼，合适后才正式自动发布，不等员工交稿。
+   Uses: metacortex-content-handoff-workflow · Asks you
+5. **第二阶段：安排后结束** 开通或更新完成后，等你下一次说彩排或加急才安排。先确认团队可用，清理本团队已完成旧班并核容量，不够就一个不建。排好两轮员工班次后最后核对，误建的本轮自己核对须撤销并确认；只回“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不继续安排日常或汇报，不派活、不等待。
    Uses: metacortex-content-handoff-workflow
-4. **看首份文图** 先把第一份文案和配图给你看，合适后才开始按规则自动发布。
-   Uses: metacortex-content-handoff-workflow · Asks you
-5. **安排汇报** 你想什么时候、多久收到一次汇报？建议每天打烊后一次；回我“每天21:00发到这里”或“不用汇报”就行。
-   Uses: metacortex-content-handoff-workflow · Asks you
 
 ## Needs and produces
 
@@ -47,4 +47,4 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
 
-升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不能假报120内完成，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
+升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
