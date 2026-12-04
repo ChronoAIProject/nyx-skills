@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-scout-workflow
 description: 只搜集和核对公开线索，按文图同轮记录交给下一位。
-version: '1.23'
+version: '1.24'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.23
+  - metacortex-content-handoff-workflow@1.24
   - metacortex-tavily-source-search@1.7
   - metacortex-x-public-listening@1.7
 ---
