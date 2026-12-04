@@ -148,4 +148,6 @@ def operation_inputs(role,resources):
             bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name')},'body':obj({'name':text()})}
         elif tool=='drive_copy_file':
             bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name,parents,webViewLink')},'body':obj({'name':text(),'parents':exact([resources['archive_folder_id']])})}
+    from content_resources import check_input_budget
+    check_input_budget(bound)
     return bound
