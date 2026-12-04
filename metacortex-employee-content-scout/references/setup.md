@@ -16,3 +16,7 @@ owner先读storage-d.md、operations-d.json、schedule-reconcile.md及本角色e
 owner写N的请求绑定必须包含work_id；请求与班次映射分别按work_id/run_id存，完整班次只在ContentSchedules。员工不为常规单初始化而写N。
 
 班次建完、完整读回确认后立即结束。NyxBot不给自己建任何核对、收尾或汇报日程，当天、次日都不例外；结果由日报员写进日报。精简团队沿用已有的发布员结果记录和已选日报安排，不为本次新增owner日程。
+
+### 十二槽授权固定，不随彩排切槽
+
+开通、升级与本次彩排前都逐岗运行上述门禁。所有角色的Sheets GET/PUT必须一次保存ranges_for(role,tool)生成的12槽完整集合；Doc/Drive按operation_inputs对应岗位保存12个固定Doc及必要的日报/归档限制。不能因本次只用03槽而把operations缩成ContentOrder*03，不能按轮次临时切换权限。需要修复时先完整分页合并旧selection，按本岗完整生成集合一次替换并读回，保留其他已授权服务；不是只append当前槽或只修情报员。逐岗核全部range/documentId/fileId，缺任何槽或必需端点都不建班、不报完成。实际处理仍只写当前认领槽，不能把12槽授权理解为可改控制/成员/排班。

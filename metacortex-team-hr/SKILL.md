@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-hr
 description: 一句话开通人事运营团队：人事档案、假期考勤、薪酬、福利保险四位专员加一位员工服务台，各管一本账；人事决定和打款留给你。
-version: '1.1'
+version: '1.2'
 metadata:
   category: plain
   tag:
@@ -12,7 +12,7 @@ metadata:
   - metacortex-company-facts-workflow@1.7
   - metacortex-employee-hr-assistant@1.1
   - metacortex-employee-leave-officer@1.0
-  - metacortex-employee-payroll-officer@1.0
+  - metacortex-employee-payroll-officer@1.1
   - metacortex-employee-benefits-officer@1.0
   - metacortex-employee-staff-desk@1.0
   - metacortex-employee-routine-workflow@1.7
