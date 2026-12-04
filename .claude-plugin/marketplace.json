@@ -1875,7 +1875,7 @@
       "name": "metacortex-team-content-lite",
       "source": "./metacortex-team-content-lite",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.14",
+      "version": "1.15",
       "keywords": [
         "ai-employee",
         "combination"
