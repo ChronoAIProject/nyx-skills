@@ -1,0 +1,129 @@
+"""Offline fresh-onboarding adapter: ordered owner turns, never employee work.
+
+Not a native NyxID tool or an installed enforcement layer. The owner follows
+onboarding.md and adapters must supply complete real API readbacks. State is
+persisted by the existing owner control-record adapter between owner turns.
+"""
+import copy
+from content_phases import BANNED,VERIFIED,onboarding_phase,seal_upgrade_checkpoint
+from content_resources import migrate_team_operations,bootstrap_team_operations,verify_setup
+try:
+    from content_schedules import reconcile,ROLE_SETS
+except ModuleNotFoundError:
+    from schedule_reconcile import reconcile,ROLE_SETS
+
+FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我「每天三轮」或你想要的时间就行。'
+REPORTING='你想什么时候、多久收到一次汇报，发到哪里？回我「每天21点，发这里」就行，也可以回「不用汇报」。'
+READY='团队已经就绪，回我「彩排」就开始'
+
+def pending_choice(text):
+    # Generic permission to finish setup never selects a work/report schedule.
+    return ('标准做法' in text or text.strip() in ('彩排','先彩排','先做内部彩排','加急','好了','好','继续','同意','同意自动保存'))
+
+def owner_setup_guard(call,resources,*,initializing=False,allow_regular=False):
+    """Allow structure/control only; no employee outputs, even during failure.
+
+    During initial creation only the exact read-only header may enter an empty
+    slot Doc. Sheet initial headers/IDs use the adapter's initialization scope;
+    after consent only the three owner control ranges may be updated. Review,
+    media, archive/event appends and manuscript/daily Doc writes are forbidden.
+    """
+    from content_docs import HEADER
+    def guarded(tool,args):
+        name=tool.split('__')[-1]
+        if name in ('create_schedule','update_schedule') and not allow_regular:
+            raise ValueError('wait for all authorization and owner choices before cron')
+        if any(b in tool for b in BANNED):raise ValueError('no groups, relay or polling')
+        if name=='docs_batch_update_document':
+            body=args.get('body',args)
+            header=[{'insertText':{'location':{'index':1},'text':HEADER}}]
+            doc=args.get('documentId',args.get('path',{}).get('documentId'))
+            if not (initializing and doc in resources['slot_doc_ids'] and body.get('requests')==header):
+                raise ValueError('owner cannot write employee business Docs')
+        if name in ('sheets_update_values','sheets_append_values'):
+            if initializing:raise ValueError('initialize headers through a separately scoped resource adapter')
+            path=args.get('path',args)
+            if name!='sheets_update_values' or path.get('spreadsheetId')!=resources['sheet_id'] or path.get('range') not in ('ContentControl','ContentMembers','ContentSchedules'):
+                raise ValueError('owner cannot write employee business rows')
+        return call(tool,args)
+    return guarded
+
+class FreshSetup:
+    """Turn replay with explicit stage; raw owner choices are resolved by adapter.
+
+    Opening/workspace messages do not execute business actions. At workspace
+    choice, the existing resource adapter builds only fresh empty resources and
+    profiles. Here bundle contains their complete readbacks, not guessed IDs.
+    authorize performs native approval consent/readback before this object's
+    per-role native grant then immediate full operation narrowing.
+    The resource adapter must verify idle profiles, empty pending work and no
+    schedules/channels before bootstrap; the local guard is not a server lock.
+    schedule_specs resolves the actual saved owner
+    frequency/report choice into cron specs (including ledger delivery).
+    """
+    def __init__(self,state,bundle,call,*,authorize,schedule_specs,persist,mode='full',owner_agent_id):
+        self.state=state;self.bundle=bundle;self.call=owner_setup_guard(call,bundle['resources'])
+        self.cron_call=owner_setup_guard(call,bundle['resources'],allow_regular=True)
+        self.authorize=authorize;self.schedule_specs=schedule_specs;self.persist=persist
+        self.mode=mode;self.owner=owner_agent_id
+        members=bundle['members']
+        if {m['role'] for m in members}!=ROLE_SETS[mode] or len({m['subagent'] for m in members})!=len(members):
+            raise ValueError('complete distinct team required')
+        state.setdefault('stage','opening');state.setdefault('operations',{})
+    def _save(self):self.persist(copy.deepcopy(self.state))
+    def _gates(self,*,bootstrap=False):
+        b=self.bundle;s=self.state
+        migrate=bootstrap_team_operations if bootstrap else migrate_team_operations
+        evidence=migrate(self.call,b['members'],b['resources'],s['operations'])
+        gates={}
+        for member in b['members']:
+            args=dict(b['resource_readback'],role=member['role'],resources=b['resources'],
+                      actual_rules=evidence['operationsEvidence'][member['subagent']]['rules'])
+            gates[member['subagent']]=verify_setup(**args)
+        return gates
+    def handle(self,text):
+        s=self.state;stage=s['stage']
+        if stage=='ready':raise ValueError('setup ended; next owner turn uses action_phase')
+        if stage=='opening':
+            s['stage']='workspace';self._save()
+            return dict(end_turn=True,reply='沿用公司资料，用新的工作单从零组建团队吗？回我「沿用品牌，新建工作单」就行。')
+        if stage=='workspace':
+            if not ('新' in text and ('沿用' in text or '从零' in text)):raise ValueError('explicit fresh workspace choice required')
+            s.update(stage='consent',workspace_choice=text);self._save()
+            return dict(end_turn=True,reply='要让团队自动保存工作成果吗？回我「同意自动保存」就行。')
+        if stage=='consent':
+            if not s.get('consent') and '同意' not in text:raise ValueError('automatic save requires owner consent')
+            s['consent']=True
+            if '彩排' in text:s['first_run_mode']='rehearsal'
+            # An operation error propagates: no alternate group/output path.
+            try:
+                if self.authorize(self.call) is not True:raise ValueError('automatic save not verified')
+                s['resource_gates']=self._gates(bootstrap=True)
+            except Exception:
+                self._save();raise
+            s['stage']='frequency';self._save()
+            return dict(end_turn=True,reply=FREQUENCY)
+        if stage=='frequency':
+            if pending_choice(text):return dict(end_turn=True,reply=FREQUENCY)
+            if not text.strip():raise ValueError('wait for frequency answer')
+            s.update(work_frequency_choice=text,stage='reporting');self._save()
+            return dict(end_turn=True,reply=REPORTING)
+        if stage!='reporting':raise ValueError('unknown setup stage')
+        if pending_choice(text):return dict(end_turn=True,reply=REPORTING)
+        if not text.strip():raise ValueError('wait for reporting answer')
+        s['reporting_choice']=text
+        # Across owner turns verify prior success using live snapshot; changed
+        # scopes are fully repaired/read before any cron, never trusted blindly.
+        s['resource_gates']=self._gates()
+        specs=self.schedule_specs(s['work_frequency_choice'],s['reporting_choice'])
+        b=self.bundle
+        def setup(shared):
+            ids=reconcile(shared,specs,mode=self.mode,owner_agent_id=self.owner)
+            s['regular_schedule_ids']=ids
+            cp=seal_upgrade_checkpoint(b['members'],b['resources'],s['operations'],b['pins'],specs)
+            s.update(checkpoint=cp,stage='ready');self._save()
+            return dict(dict.fromkeys(VERIFIED,True),checkpoint=cp)
+        result=onboarding_phase(self.cron_call,setup,action='rehearsal',owner_agent_id=self.owner,
+                                worker_ids={m['subagent'] for m in b['members']})
+        result['reply']=READY
+        return result

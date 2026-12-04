@@ -12,7 +12,8 @@ except ModuleNotFoundError:
 from operations_result_parts import ResultParts
 
 ACTIONS=('rehearsal','urgent')
-BANNED=('message_subagent','wait_for_subagents','list_notifications','run_schedule_now')
+BANNED=('message_subagent','wait_for_subagents','list_notifications','run_schedule_now',
+        'create_group','post_to_group','update_group','add_group_members','post_to_chat')
 VERIFIED=('profiles','skills','operations','resources','regular_schedules','checkpoint_saved')
 
 def _digest(value):
@@ -55,7 +56,7 @@ def upgrade_phase(call,upgrade,*,action=None,regular_ids=(),owner_agent_id=None,
     if not isinstance(cp,dict) or cp.get('passed') is not True or cp.get('phase')!=1 or not all(cp.get(k) for k in ('binding','operations','pins')):
         raise ValueError('persisted complete upgrade checkpoint required')
     closed=True
-    reply='团队已经准备好' if onboarding else '已经升级好了'
+    reply='团队已经就绪' if onboarding else '已经升级好了'
     if action:reply+='，回我「'+('彩排' if action=='rehearsal' else '加急')+'」就开始'
     return dict(phase='upgrade',end_turn=True,reply=reply,checkpoint=proof.get('checkpoint'))
 
@@ -105,6 +106,7 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
         if closed:raise ValueError('phase ended; no further tools')
         if tool in ('nyxid__create_schedule','nyxid__update_schedule') and (args.get('agent') not in workers or args.get('agent') in ('nyxbot',owner)):
             raise ValueError('schedule executor must be an explicit team employee')
+        if tool.split('__')[-1]=='docs_batch_update_document':raise ValueError('owner cannot write employee business Docs')
         if any(t in tool for t in BANNED) or tool in ('nyxid__set_agent_operations','nyxid__set_agent_skills','nyxid__update_subagent'):
             raise ValueError('action turn cannot upgrade, orchestrate or poll')
         if tool in ('nyxid__create_schedule','nyxid__update_schedule') and args.get('schedule',{}).get('kind')!='at':
