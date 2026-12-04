@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-full
 description: 完整内容团队：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.14'
+version: '1.15'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.14
-  - metacortex-content-handoff-workflow@1.14
+  - metacortex-content-team-setup@1.15
+  - metacortex-content-handoff-workflow@1.15
 ---
 
 ## Overview
@@ -32,7 +32,7 @@ metadata:
    Uses: metacortex-content-team-setup · Asks you
 4. **安排各位同事** 建立8位独立内容同事：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房。每位只负责自己的事，成果交给下一位。
    Uses: metacortex-content-team-setup
-5. **安排第一项内容** 先确认各位都能自己按时工作，缺了先补好。彩排或加急另排两轮短班，约每10分钟接着做；安排好就交给他们。彩排交完整正文，内容不发出去。正式首份文图会先给你看。
+5. **安排第一项内容** 先确认各位都能自己按时工作，缺了先补好。彩排或加急另排两轮短班，约每10分钟接着做；安排好就交给他们。彩排交完整正文，内容不发出去。正式首份文图会先给你看。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。
    Uses: metacortex-content-handoff-workflow · Asks you
 6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。你想用每天三轮，还是换个频率？选好再安排。接着问你想什么时候、多久收到汇报，也可不用汇报。
    Uses: metacortex-content-team-setup · Asks you

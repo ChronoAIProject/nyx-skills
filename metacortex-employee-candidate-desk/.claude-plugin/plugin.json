@@ -1,0 +1,5 @@
+{
+  "name": "metacortex-employee-candidate-desk",
+  "version": "1.0",
+  "description": "建立一位候选人接待，在 Telegram 上回答候选人的岗位问题，问四个初筛问题并记下对话；碰不到其他候选人的资料，薪资和录用留给你。"
+}

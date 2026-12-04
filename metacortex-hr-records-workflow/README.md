@@ -1,6 +1,6 @@
 # metacortex-hr-records-workflow
 
-> 人事档案的日常做法：入离职清单、假期余额与到期、转正与准证节点、数据体检和证明草稿，只按公司制度算，不替人做人事决定。
+> 人事档案的做法：入职全链路、离职全流程、转正和准证节点、编制和季度报告、证明草稿，只按公司制度做，不替人做人事决定。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.0`
-- Last synced: `2026-12-04T05:11:57.618Z`
+- Latest version: `1.1`
+- Last synced: `2026-12-04T06:00:02.937Z`
 
 ## Install
 

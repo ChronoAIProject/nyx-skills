@@ -12,7 +12,7 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.14",
+      "version": "1.15",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -26,12 +26,12 @@
       ],
       "closureCount": 7,
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "dd718636819c047e48d3c5464a240c4842fa32415bfd8f169a4fc1c907283677"
+      "sha256": "5034023489e4947ec2934aa1040e295ad0d30165a149e6ad2b3194d4e7ef6b21"
     },
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.14",
+      "version": "1.15",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -45,12 +45,12 @@
       ],
       "closureCount": 7,
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "7dc67e4f1b707979055595e97e7f9a463974a345ede0e4a04b200536f4270b55"
+      "sha256": "44ef20b4f0518a6f2bdcf2db714777a708307d3ed7814ba15dfc6b99fdf6fcb0"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.14",
+      "version": "1.15",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -65,12 +65,12 @@
       ],
       "closureCount": 8,
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "05c76599f0da42ce6e57d33c2e442a4c6dd98919aa8ef34d5f7c79b9da05f84a"
+      "sha256": "e18277b803283d72bdaad858226896f054f4eba646bf137bce239bb4b174fae0"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.14",
+      "version": "1.15",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,7 +85,7 @@
       ],
       "closureCount": 8,
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "269ded58c0e4f2b367ab4efe103f724b9f05334776939d4eb98a9e25d74805d5"
+      "sha256": "f75d0d48cc4911cbd8a27b9ae51ff2ffb7c3ad2b9adaf4aee07858dfc7753d04"
     },
     {
       "role": "brand-watch",
