@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.16'
+version: '1.18'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.16
+  - metacortex-content-handoff-workflow@1.18
 ---
 
 ## Overview
@@ -38,7 +38,7 @@ Produces: 各自独立的岗位员工、真实首份成果和所选汇报安排�
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 

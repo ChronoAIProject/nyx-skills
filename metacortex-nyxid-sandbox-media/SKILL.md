@@ -1,7 +1,7 @@
 ---
 name: metacortex-nyxid-sandbox-media
 description: 经 NyxID 托管沙箱生成和检查商户配图、上传 X 媒体并返回真实回执。
-version: '1.16'
+version: '1.18'
 metadata:
   category: tool-based
   tag: [ai-employee, capability]
@@ -29,7 +29,7 @@ Produces: 合格成图、真实媒体回执，或明确的未完成结果。
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 

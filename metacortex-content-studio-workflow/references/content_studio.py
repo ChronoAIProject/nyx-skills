@@ -14,12 +14,18 @@ def rehearsal_studio(call, item, *, owns, advance):
         media_id=None, expires_at=None, ocr='not-run-rehearsal', visual='not-run-rehearsal', draft_ref=ref)
     import json
     media = [eid, item['work_id'], str(item['revision']), json.dumps(ref), 'not-run-rehearsal', receipt['asset'], REHEARSAL_SHA, 'not-run-rehearsal', 'not-run-rehearsal', item['account'], '', '', 'rehearsal-placeholder', 'rehearsal', item['run_id']]
-    event = [eid, item['work_id'], str(item['revision']), 'studio', item['actor_id'], 'image', str(item.get('at','')), 'rehearsal', item['run_id'], '', '', '', '', json.dumps(ref), '', item['claim_token'], str(item.get('state_version','')), json.dumps(receipt)]
+    event = [eid, item['work_id'], str(item['revision']), 'studio', item['actor_id'], 'image', str(item.get('at','')), 'rehearsal', item['run_id'], '', '', '', '', json.dumps(ref), '', item['claim_token'], str(item.get('state_version','')), json.dumps({'media_ref':eid,'rehearsal':True})]
     def read_rows(rng):
         result = call('sheets_get_values', {'spreadsheetId': item['spreadsheetId'], 'range': rng})
         if not isinstance(result, dict) or result.get('truncated') or result.get('ref') or not isinstance(result.get('values', []), list):
             raise ValueError('complete receipt readback required')
         return result.get('values', [])
+    from content_limits import validate_call
+    from operations_validator import guard_request
+    # Validate both complete rows before either append, so a compact event can
+    # never fail after its media receipt solely because of a known size limit.
+    for row in (media,event):
+        validate_call('studio','sheets_append_values',{'values':[row]})
     for rng, row in ((MEDIA_RANGE, media), (EVENTS_RANGE, event)):
         saved = read_rows(rng)
         previous = [r for r in saved if r and r[0] == eid]
@@ -29,8 +35,10 @@ def rehearsal_studio(call, item, *, owns, advance):
             if any(len(previous[0]) <= i or previous[0][i] != row[i] for i in stable): raise ValueError('conflicting media/event receipt')
         if not previous:
             if not owns(): raise ValueError('claim lost')
-            call('sheets_append_values', {'spreadsheetId': item['spreadsheetId'], 'range': rng,
-                'valueInputOption': 'RAW', 'insertDataOption': 'INSERT_ROWS', 'majorDimension': 'ROWS', 'values': [row]})
+            args={'spreadsheetId': item['spreadsheetId'], 'range': rng,
+                'valueInputOption': 'RAW', 'insertDataOption': 'INSERT_ROWS', 'majorDimension': 'ROWS', 'values': [row]}
+            guard_request('sheets_append_values',args)
+            call('sheets_append_values',args)
             saved = read_rows(rng)
             if [r for r in saved if r and r[0] == eid] != [row]: raise ValueError('receipt not verified')
     if not owns(): raise ValueError('claim lost before state')

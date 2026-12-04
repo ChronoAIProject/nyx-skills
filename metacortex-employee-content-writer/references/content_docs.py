@@ -20,6 +20,10 @@ def invoke(call,role,tool,args):
     if role=='publisher' and tool=='docs_batch_update_document':
         if not args.get('requests') or any(set(r)!={'createNamedRange'} or r['createNamedRange'].get('range')!={'startIndex':1,'endIndex':2} for r in args['requests']):
             raise ValueError('publisher may only mark intent, never edit prose')
+    from operations_validator import guard_request
+    from content_limits import validate_call
+    validate_call(role,tool,args)
+    guard_request(tool,args)
     return call(tool,args)
 
 def draft_ref(item):
@@ -46,7 +50,8 @@ def write_draft(call,item,prose,sources,brief,image_link=''):
     if before.get('revisionId')!=rev or not content(before).startswith(HEADER):raise ValueError('header or document changed; stop for repair')
     start=1+len(HEADER.encode('utf-16-le'))//2
     if end-1<start:raise ValueError('fixed header missing; stop for setup repair')
-    text='正文\n'+prose+'\n来源\n'+sources+'\n图意\n'+brief+'\n配图链接\n'+image_link+'\n'
+    text=writer_text(prose,sources,brief,image_link)
+    if end>SLOT_INDEX_MAX:raise ValueError('slot exceeds content contract; simplify before rewrite')
     requests=[]
     if end-1>start:requests.append({'deleteContentRange':{'range':{'startIndex':start,'endIndex':end-1}}})
     requests.append({'insertText':{'location':{'index':start},'text':text}})
@@ -57,6 +62,19 @@ def write_draft(call,item,prose,sources,brief,image_link=''):
     if fresh.get('revisionId')!=new:raise ValueError('concurrent edit; new round, never overwrite')
     invoke(call,'writer','drive_update_file',{'fileId':item['doc_id'],'fields':'id,name','name':'社媒运营｜稿件｜'+item['work_id']+'｜'+item['title']})
     return {'doc_id':item['doc_id'],'revisionId':new}
+
+# Content-quality limits, not transport maxima. Detailed derivations and
+# machine-readable per-field annotations live in content_limits.py.
+from content_limits import (LIMITS, SLOT_INDEX_MAX, WRITER_TEXT_MAX, DAILY_TEXT_MAX,
+                            writer_text, daily_text)
+
+
+def write_daily(call,doc_id,revision,sections):
+    text=daily_text(sections)  # One period, four sections; no chunking to evade bounds.
+    return invoke(call,'ledger','docs_batch_update_document',{'documentId':doc_id,
+        'writeControl':{'requiredRevisionId':revision},
+        'requests':[{'insertText':{'location':{'index':1},'text':text}}]})
+
 
 def review(call,item,role,passed,score,issues,advice):
     if role not in ('fact-review','voice-review','reviewer'):raise ValueError('not independent reviewer')
@@ -99,6 +117,7 @@ def archive_slot(call,item,folder_id):
     # Preserve warning. Deleting an old named range is metadata cleanup only.
     requests=[{'deleteNamedRange':{'namedRangeId':r['namedRangeId']}} for v in doc.get('namedRanges',{}).values() for r in v.get('namedRanges',[])]
     start=1+len(HEADER.encode('utf-16-le'))//2
+    if end>SLOT_INDEX_MAX or len(requests)>1:raise ValueError('unexpected slot size or multiple intents; keep slot blocked')
     if end-1>start:requests.append({'deleteContentRange':{'range':{'startIndex':start,'endIndex':end-1}}})
     if requests:invoke(call,'ledger','docs_batch_update_document',{'documentId':item['doc_id'],'writeControl':{'requiredRevisionId':rev},'requests':requests})
     fresh=invoke(call,'ledger','docs_get_document',{'documentId':item['doc_id'],'fields':READ_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
@@ -106,7 +125,7 @@ def archive_slot(call,item,folder_id):
     invoke(call,'ledger','drive_update_file',{'fileId':item['doc_id'],'fields':'id,name','name':f'社媒运营｜稿件｜槽{item["slot"]:02d}（空）'})
     return {'archive_doc_id':copied['id'],'slot_doc_id':item['doc_id'],'can_mark_free':True}
 
-def operation_inputs(role,resources):
+def operation_inputs(role,resources,_bounds=None):
     """Native NyxID InputRules keyed by operation name; owner resolves endpoint IDs.
 
     No wildcard paths or runtime-discovered resource IDs are ever included.
@@ -118,7 +137,11 @@ def operation_inputs(role,resources):
     if len(slots)!=12 or len(set(slots))!=12 or not all(slots):raise ValueError('twelve distinct fixed slots required')
     def exact(v):return {'type':'exact','value':v}
     def one(v):return {'type':'one_of','values':v}
-    def text(n=256):return {'type':'string','max_length':n}
+    labels={}
+    def text(key):
+        spec=LIMITS[key];shape={'type':'string','max_length':spec['max_length']}
+        labels[id(shape)]=spec
+        return shape
     def obj(props,required=None):return {'type':'object','properties':props,'required':list(props) if required is None else required}
     def array(items,n):return {'type':'array','max_items':n,'items':items}
     def qp(v):return {'required':True,'rule':exact(v)}
@@ -131,23 +154,40 @@ def operation_inputs(role,resources):
                 rule['query']['valueInputOption']=qp('RAW')
                 if tool=='sheets_append_values':rule['query']['insertDataOption']=qp('INSERT_ROWS')
                 # Encode scalar cells as strings. Readers parse numeric state values.
-                rule['body']=obj({'values':array(array(text(12000),2 if tool=='sheets_update_values' else 18),1),'majorDimension':exact('ROWS')},['values'])
+                rule['body']=obj({'values':array(array(text('state_cell' if tool=='sheets_update_values' else 'index_cell'),2 if tool=='sheets_update_values' else 18),1),'majorDimension':exact('ROWS')},['values'])
             bound[tool]=rule
         elif tool=='docs_get_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
             bound[tool]={'path':{'documentId':one(ids)},'query':{'fields':{'required':True,'rule':one([META_FIELDS,READ_FIELDS,REV_FIELDS])},'suggestionsViewMode':{'required':False,'rule':exact('SUGGESTIONS_INLINE')}}}
         elif tool=='docs_batch_update_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
-            if role=='publisher':edits={'createNamedRange':obj({'name':text(),'range':exact({'startIndex':1,'endIndex':2})})};required=['createNamedRange']
+            if role=='publisher':edits={'createNamedRange':obj({'name':text('intent_name'),'range':exact({'startIndex':1,'endIndex':2})})};required=['createNamedRange']
             else:
-                position={'type':'integer','minimum':1,'maximum':1000000}
-                edits={'insertText':obj({'location':obj({'index':position}),'text':text(200000)}),'deleteContentRange':obj({'range':obj({'startIndex':position,'endIndex':position})})};required=[]
-                if role=='ledger':edits['deleteNamedRange']=obj({'namedRangeId':text()})
-            bound[tool]={'path':{'documentId':one(ids)},'query':{},'body':obj({'requests':array(obj(edits,required),1 if role=='publisher' else 32),'writeControl':obj({'requiredRevisionId':text()})})}
+                # At most 4096 draft scalars -> 8192 UTF-16 units, plus header/end.
+                position={'type':'integer','minimum':1,'maximum':SLOT_INDEX_MAX}
+                edits={'insertText':obj({'location':obj({'index':exact(1) if role=='ledger' else position}),'text':text('daily_period' if role=='ledger' else 'writer_document')}),'deleteContentRange':obj({'range':obj({'startIndex':position,'endIndex':position})})};required=[]
+                if role=='ledger':edits['deleteNamedRange']=obj({'namedRangeId':text('named_range_id')})
+            bound[tool]={'path':{'documentId':one(ids)},'query':{},'body':obj({'requests':array(obj(edits,required),1 if role=='publisher' else 2),'writeControl':obj({'requiredRevisionId':text('revision_id')})})}
         elif tool=='drive_update_file':
-            bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name')},'body':obj({'name':text()})}
+            bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name')},'body':obj({'name':text('file_name')})}
         elif tool=='drive_copy_file':
-            bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name,parents,webViewLink')},'body':obj({'name':text(),'parents':exact([resources['archive_folder_id']])})}
+            bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name,parents,webViewLink')},'body':obj({'name':text('file_name'),'parents':exact([resources['archive_folder_id']])})}
     from content_resources import check_input_budget
     check_input_budget(bound)
+    annotations={}
+    def annotate(node,path,out):
+        if isinstance(node,dict):
+            if node.get('type')=='string':out[path]=dict(labels[id(node)])
+            for k,v in node.items():annotate(v,path+'.'+k,out)
+        elif isinstance(node,list):
+            for i,v in enumerate(node):annotate(v,path+'['+str(i)+']',out)
+    for name,rule in bound.items():
+        annotations[name]={};annotate(rule,'inputs',annotations[name])
+    from operations_validator import input_rules,template_variables,audit_rule_bounds
+    from content_resources import ENDPOINTS
+    for name,rule in bound.items():
+        method,path=ENDPOINTS[name]
+        input_rules(rule,method,template_variables(path),name)
+        audit_rule_bounds(rule,annotations[name])
+    if _bounds is not None:_bounds.update(annotations)
     return bound

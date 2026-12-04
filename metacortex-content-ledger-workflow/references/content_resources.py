@@ -15,6 +15,11 @@ ARCHIVE_RANGE = 'ContentArchive'
 # All employee PUTs span two cells; none crosses owner-only N.
 WORKER_PARTS = {'identity': (2, 4), 'state': (4, 6), 'claim': (6, 8),
                 'lease': (8, 10), 'attempts': (9, 11), 'refs': (11, 13), 'outcome': (14, 16)}
+# Native one_of: 1..100 per value rule; reserve ten values for growth.
+NATIVE_ONE_OF_LIMIT = 100
+RULE_HEADROOM = 10
+RULE_VALUE_BUDGET = NATIVE_ONE_OF_LIMIT - RULE_HEADROOM
+LOG_RANGES = (EVENTS_RANGE, MEDIA_RANGE, ARCHIVE_RANGE)
 OWNER_ONLY_RANGES = (CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE)
 ENDPOINTS = {
     'sheets_get_values': ('GET', '/v4/spreadsheets/{spreadsheetId}/values/{range}'),
@@ -65,7 +70,7 @@ def named_range_requests(sheet_ids):
 def ranges_for(role, tool):
     if tool == 'sheets_get_values':
         return [GATE_RANGE, CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE, EVENTS_RANGE, MEDIA_RANGE] + [
-            slot_range(s, part) for s in range(1, 13) for part in ('order', 'tail', *WORKER_PARTS)
+            slot_range(s) for s in range(1, 13)
         ] + ([ARCHIVE_RANGE] if role == 'ledger' else [])
     if tool == 'sheets_update_values':
         # A/B and N are owner-only; precise two-cell writes only.
@@ -75,10 +80,33 @@ def ranges_for(role, tool):
     raise ValueError('not a Sheets operation')
 
 
+def check_input_budget(rules):
+    """Check every native value rule, not a per-employee summed allowance."""
+    largest = 0
+    def walk(value):
+        nonlocal largest
+        if isinstance(value, dict):
+            if value.get('type') == 'one_of':
+                values = value.get('values')
+                if not isinstance(values, list) or not 1 <= len(values) <= RULE_VALUE_BUDGET:
+                    raise ValueError('one_of exceeds 90-value project budget (native 100, reserve 10)')
+                if len({repr(v) for v in values}) != len(values):
+                    raise ValueError('duplicate one_of values')
+                largest = max(largest, len(values))
+            elif value.get('type') == 'exact':
+                if 'value' not in value: raise ValueError('exact requires one literal value')
+                largest = max(largest, 1)
+            for child in value.values(): walk(child)
+        elif isinstance(value, list):
+            for child in value: walk(child)
+    walk(rules)
+    return {'nativeLimit': NATIVE_ONE_OF_LIMIT, 'reserved': RULE_HEADROOM, 'budget': RULE_VALUE_BUDGET, 'largest': largest}
+
+
 def validate_resources(resources):
     slots = resources.get('slot_doc_ids', [])
     ids = slots + [resources.get('daily_doc_id'), resources.get('archive_folder_id'), resources.get('sheet_id')]
-    if len(slots) != 12 or len(set(ids)) != 15 or not all(isinstance(v, str) and v and '{{' not in v for v in ids):
+    if len(slots) != 12 or len(set(ids)) != 15 or not all(isinstance(v, str) and v and len(v)<=128 and '{{' not in v for v in ids):
         raise ValueError('twelve distinct real slots, daily Doc, folder and Sheet required')
 
 
@@ -137,8 +165,7 @@ def runtime_calls(role, resources):
                 if role == 'publisher':
                     edits = [{'createNamedRange': {'name': 'publish-intent/work/r1/token', 'range': {'startIndex': 1, 'endIndex': 2}}}]
                 else:
-                    edits = [{'deleteContentRange': {'range': {'startIndex': 12, 'endIndex': 14}}}, {'insertText': {'location': {'index': 12}, 'text': '正文\n'}}]
-                    if role == 'ledger': edits.append({'deleteNamedRange': {'namedRangeId': 'old-intent'}})
+                    edits = ([{'deleteContentRange': {'range': {'startIndex': 12, 'endIndex': 14}}}, {'deleteNamedRange': {'namedRangeId': 'old-intent'}}] if role=='ledger' else [{'deleteContentRange': {'range': {'startIndex': 12, 'endIndex': 14}}}, {'insertText': {'location': {'index': 12}, 'text': '正文\n'}}])
                 add(tool, {'documentId': doc}, body={'requests': edits, 'writeControl': {'requiredRevisionId': 'native-revision'}})
         elif tool == 'drive_update_file':
             for doc in resources['slot_doc_ids']:
@@ -152,6 +179,7 @@ def runtime_calls(role, resources):
 def check_coverage(role, resources, actual_rules):
     from content_docs import operation_inputs
     expected = operation_inputs(role, resources)
+    budget = check_input_budget(actual_rules)
     check_worker_writes(role, resources, actual_rules)
     calls = runtime_calls(role, resources)
     errors = [f'{c["tool"]}:{c["path"]}' for c in calls if c['tool'] not in actual_rules or not matches_input(actual_rules[c['tool']], c)]
@@ -159,7 +187,7 @@ def check_coverage(role, resources, actual_rules):
     # closed scopes too; extra/absent constraints and broad paths fail setup.
     if actual_rules != expected: errors.append('readback differs from generated exact role selection')
     if errors: raise ValueError('operations coverage failed: ' + '; '.join(errors[:5]))
-    return {'role': role, 'callsChecked': len(calls), 'passed': True, 'mode': 'operations-readback-simulation'}
+    return {'role': role, 'callsChecked': len(calls), 'passed': True, 'mode': 'operations-readback-simulation', 'valueBudget': budget}
 
 
 def check_worker_writes(role, resources, rules):
@@ -197,6 +225,8 @@ def write_slot_pairs(call, resources, slot, expected, desired, *, held, read_cur
     not a transaction. No side effect before the complete claim is verified.
     """
     validate_resources(resources);slot_range(slot)
+    from content_limits import LIMITS
+    if any(len(str(v))>LIMITS['state_cell']['max_length'] for v in desired[2:]):raise ValueError('index cell exceeds content contract; simplify before any pair write')
     if len(expected) != 16 or len(desired) != 16 or not held(slot): raise ValueError('no verified slot ownership')
     if any(expected[i] != desired[i] for i in (0, 1, 13)):
         raise ValueError('employee cannot change fixed IDs or owner input_binding')
@@ -233,7 +263,7 @@ def selected_rules(selection):
     return result
 
 
-def verify_setup(role, resources, actual_rules, gate_rows, named_ranges, sheet_ids, documents):
+def verify_setup(role, resources, actual_rules, gate_rows, named_ranges, sheet_ids, documents, sheet_row_counts=None):
     """Read-only setup gate. Inputs must be complete owner readbacks.
 
     No native impersonation tool exists at 898fdf24. This fallback checks exact
@@ -246,8 +276,20 @@ def verify_setup(role, resources, actual_rules, gate_rows, named_ranges, sheet_i
             raise ValueError('fixed slot mapping mismatch')
     expected = {r['addNamedRange']['namedRange']['name']: r['addNamedRange']['namedRange']['range'] for r in named_range_requests(sheet_ids)}
     actual = {r['name']: r['range'] for r in named_ranges}
-    if len(actual) != len(named_ranges) or any(actual.get(n) != grid for n, grid in expected.items()):
-        raise ValueError('named range missing, shifted or aliases not canonical')
+    if len(actual) != len(named_ranges): raise ValueError('duplicate named ranges')
+    # Sheets can return an explicit current grid end for a whole-column name.
+    # Preserve exact sheet/columns and slot rows; only log ends use grid semantics.
+    for name, grid in expected.items():
+        got = dict(actual.get(name, {}))
+        if name in LOG_RANGES and 'endRowIndex' in got:
+            rows = (sheet_row_counts or {}).get(range_table()[name]['tab'])
+            if type(rows) is not int or rows < 1 or got['endRowIndex'] != rows:
+                raise ValueError('log range does not cover verified current grid')
+            got.pop('endRowIndex')
+        # Omitted zero starts are equivalent under Google GridRange semantics.
+        for key in ('startRowIndex', 'startColumnIndex'):
+            if grid.get(key) == 0: got.setdefault(key, 0)
+        if got != grid: raise ValueError('named range missing, shifted or aliases not canonical: ' + name)
     for did in resources['slot_doc_ids'] + ([resources['daily_doc_id']] if role == 'ledger' else []):
         doc = documents.get(did, {})
         if doc.get('documentId') != did or not doc.get('revisionId') or doc.get('truncated'):
@@ -309,3 +351,83 @@ def read_operation_pages(call, subagent, service_id):
         cursor = page.get('next_cursor')
         if not cursor or cursor in seen: raise ValueError('incomplete/repeated cursor')
         seen.add(cursor)
+
+
+def migrate_operations(call, role, resources, subagent, service_id):
+    """Replace one Google selection in one revision-checked write, then prove it.
+
+    Never edit another service, append the current slot, or union legacy widths.
+    No schedule may be built until every member has passed the setup gate too.
+    """
+    from content_docs import operation_inputs
+    expected = operation_inputs(role, resources)
+    check_input_budget(expected)
+    old = read_operation_pages(call, subagent, service_id)
+    try:
+        if selected_rules(old) == expected:
+            return check_coverage(role, resources, selected_rules(old))
+    except (ValueError, KeyError):
+        pass
+    catalog = {(op['method'], op['path']): op['endpoint_id'] for op in old['operations']}
+    if any(ENDPOINTS[name] not in catalog for name in expected):
+        raise ValueError('required endpoint missing from complete catalog; no partial migration')
+    from operations_validator import build_payload
+    native_catalog = [dict(op,service_id=service_id,is_active=True) for op in old['operations']]
+    payload = build_payload(role,resources,subagent,service_id,old['revision'],native_catalog)
+    call('nyxid__set_agent_operations',payload)
+    fresh = read_operation_pages(call, subagent, service_id)
+    if fresh['revision'] != old['revision'] + 1: raise ValueError('migration revision changed; stop and reread')
+    return check_coverage(role, resources, selected_rules(fresh))
+
+
+class MigrationStopped(ValueError):
+    """Internal checkpoint only. Do not expose IDs/errors to merchant replies."""
+    def __init__(self,failed,completed,reason):
+        super().__init__('operations migration stopped; no schedules: '+str(reason))
+        self.failed=failed;self.completed=list(completed)
+
+
+def migrate_team_operations(call,members,resources,checkpoint=None):
+    """Preflight every complete payload before writes; stop/resume per member.
+
+    Persist checkpoint internally across retries. A saved success is reread,
+    not rewritten. Never schedules work, delegates it, or silently skips a role.
+    The caller retains paused entries until verify_setup passes for every role.
+    """
+    from operations_validator import build_payload
+    from content_docs import operation_inputs
+    checkpoint={} if checkpoint is None else checkpoint
+    completed=[]
+    def verify(member):
+        saved=read_operation_pages(call,member['subagent'],member['service_id'])
+        return check_coverage(member['role'],resources,selected_rules(saved))
+    try:
+        # Validate all pending full submissions before the first mutation. Actual
+        # current revisions are reread immediately before each replacement too.
+        for member in members:
+            key=member['subagent']
+            if checkpoint.get(key,{}).get('passed'):
+                verify(member);completed.append(key);continue
+            old=read_operation_pages(call,key,member['service_id'])
+            native=[dict(op,service_id=member['service_id'],is_active=True) for op in old['operations']]
+            build_payload(member['role'],resources,key,member['service_id'],old['revision'],native)
+        for member in members:
+            key=member['subagent']
+            if key in completed:continue
+            result=migrate_operations(call,member['role'],resources,key,member['service_id'])
+            checkpoint[key]={'passed':True,'coverage':result}
+            completed.append(key)
+    except Exception as error:
+        failed=member['subagent']
+        # Even a later failure must not hide an earlier successful replacement.
+        # Verify *all* previous successes; preserve internal verification errors.
+        readback_errors=[]
+        for prior in members:
+            if prior['subagent'] in completed:
+                try:verify(prior)
+                except Exception as e:readback_errors.append(str(e));checkpoint[prior['subagent']]={'passed':False}
+        checkpoint['failed']=failed
+        checkpoint['readback_errors']=readback_errors
+        raise MigrationStopped(failed,completed,error) from error
+    checkpoint.pop('failed',None);checkpoint.pop('readback_errors',None)
+    return {'passed':True,'members':completed,'schedulesCreated':0}

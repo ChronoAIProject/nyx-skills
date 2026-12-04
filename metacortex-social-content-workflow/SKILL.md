@@ -1,14 +1,14 @@
 ---
 name: metacortex-social-content-workflow
 description: 旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。
-version: '1.17'
+version: '1.18'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-team-setup@1.17
+  - metacortex-content-team-setup@1.18
 ---
 
 ## Overview
@@ -33,7 +33,7 @@ Produces: 保留记录的分工迁移安排，不执行单人发布。
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
