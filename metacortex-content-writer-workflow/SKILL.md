@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-writer-workflow
 description: 只写有依据的文案和配图说明，按文图同轮记录交给下一位。
-version: '1.14'
+version: '1.15'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.14
+  - metacortex-content-handoff-workflow@1.15
 ---
 
 ## Overview
