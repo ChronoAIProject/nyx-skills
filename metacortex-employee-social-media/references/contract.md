@@ -14,7 +14,7 @@
 
 员工运行先且只sheets_get_values({spreadsheetId:本表ID,range:"ContentGate"})一次。12槽各占固定第2–13行，列A:K是slot/doc_id/work_id/revision/state/state_version/claim_role/claim_actor/claim_token/lease_until/attempts。无本岗候选、有有效认领、旧轮次或非账房终态，立即静默结束；不加载references、不读Doc或整表、不写waiting-upstream/空班/空日报事件，不读通知或sleep。平台仍可能自动加载根文件，不能声称消除固定成本。
 
-有活才加载references/runtime.md和storage-d.md，再读ContentOrderTailNN、必要控制与对应Doc，按固定slot→doc_id映射重核work_id、revision、run_mode/run_id、暂停、not_before及认领。短班只处理instruction限定工作，常规跳过仍由at-shifts保留的行；state_range固定为ContentGate，不是正文定位。Sheets认领只做乐观重读/有限租约/读回，不声称原子锁。只有实际处理过一行才追加事件。首岗仅在本公司已选频率的计划到期且预算允许时取空槽，不擅自加产量；无空槽立即结束，不新建文件。
+有活才加载references/runtime.md和storage-d.md，再读ContentOrderNN、必要控制与对应Doc，按固定slot→doc_id映射重核work_id、revision、run_mode/run_id、暂停、not_before及认领。短班只处理instruction限定工作，常规跳过仍由at-shifts保留的行；state_range固定为ContentGate，不是正文定位。Sheets认领只做乐观重读/有限租约/读回，不声称原子锁。只有实际处理过一行才追加事件。首岗仅在本公司已选频率的计划到期且预算允许时取空槽，不擅自加产量；无空槽立即结束，不新建文件。
 
 # 方案 D：固定稿件位，正文只存 Doc
 
@@ -120,3 +120,8 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 ## 日报边界
 
 日报和回复只写四项：计划与实际、已发链接、未发原因、差异。只依据工作单和事件写已知结果，不增加计费栏目、待核实提示或查账建议。按references/daily-report.md的四项组织日报；精简发布员结果和既有日报安排同样遵守。
+
+
+## 内容质量和完整授权预检
+
+有活后读content-bounds.md：写手整稿4096、日报一期3072，超长先精简后一次重写，禁止拆写规避；Sheet仅短索引。开通/升级按setup-gate.md运行operations_validator完整载荷校验（含每个上限依据及最坏JSON≤64KiB），不能只核one_of。某岗替换失败先完整读回确认已成功岗位，保存checkpoint后停下、不排班；重试只读确认前面成功岗，从失败岗续做，不重复写。
