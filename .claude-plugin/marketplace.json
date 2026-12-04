@@ -1885,7 +1885,7 @@
       "name": "metacortex-team-hr",
       "source": "./metacortex-team-hr",
       "description": "一句话开通人事运营团队：人事档案、假期考勤、薪酬、福利保险四位专员加一位员工服务台，各管一本账；人事决定和打款留给你。",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "ai-employee",
         "combination"
