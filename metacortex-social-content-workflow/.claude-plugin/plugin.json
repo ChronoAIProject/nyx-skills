@@ -1,5 +1,5 @@
 {
   "name": "metacortex-social-content-workflow",
-  "version": "1.22",
+  "version": "1.23",
   "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。"
 }
