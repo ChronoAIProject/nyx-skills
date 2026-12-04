@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-social-media
 description: 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.23'
+version: '1.24'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.23
-  - metacortex-content-handoff-workflow@1.23
+  - metacortex-content-team-setup@1.24
+  - metacortex-content-handoff-workflow@1.24
 ---
 
 ## Overview
@@ -33,7 +33,7 @@ metadata:
 3. **连接工作账号** 沿用已连接的Google、X、配图及检索账号，不另连专用Google账号；确实缺连接才请你点击。要让团队自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排；这只记录首轮模式，仍要完成全部开通安排，不立即开跑。
    Uses: metacortex-content-team-setup · Asks you
 
-4. **安排各位同事** 建立各司其职的同事，逐岗配好并确认能在本店工作区保存成果，这个标准顺序照做，不再询问；全部完成才往下走。没有内部团队群，也不通过群聊或私信派活；NyxBot不代写稿件、审稿、彩排材料或日报。
+4. **安排各位同事** 老板同意后，这轮只建好各位同事，并确认各自负责的事。只回“团队已经建好，回我『继续』我把大家的工作安排好”，本轮结束。等下一轮“继续”才把大家接下来的工作准备好；全部完成才问日常节奏和汇报。不建群、不群聊或私信派活，不代写业务材料，不给NyxBot自己安排核对。
    Uses: metacortex-content-team-setup
 
 5. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问：什么时候、多久收到汇报，发到哪里？回我“每天21点，发这里”，或“不用汇报”。选好后建妥每位同事的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
@@ -48,6 +48,8 @@ Needs: 公司资料、自有Google/X、平台配图服务、内容方向与节�
 Produces: 4位独立同事、首份文图、真实带图发布记录和所选汇报。
 
 ## Details
+
+开通严格分建队/下一轮授权两个回合，先读references/onboarding.md和call-budget.md；同意后只创建/设定/装技能并结束，老板回“继续”才授权，禁止合并。已知根preview与岗位材料只读一次，技能revision写前/后各核一次，不重复搜索工具。
 
 开通使用已有Google连接，不另连专用账号；新员工空闲、无任务/日程/入口时按setup-gate逐岗grant_subagent→set_agent_operations→完整读回，先授权再立即限制是标准顺序，不再询问老板。频率与汇报各问一句并等明确回答，笼统同意不能代选。
 

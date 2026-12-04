@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "lite",
   "employeeCount": 5,
-  "version": "1.23",
+  "version": "1.24",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,7 +12,7 @@
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.23",
+      "version": "1.24",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -26,12 +26,12 @@
       ],
       "closureCount": 7,
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "e053c4ee86880e92095e9caff9ce68daeda0e31d6dfaa869d47b5ea724c1e152"
+      "sha256": "561e96f066a085ed242ea7acd495c944dcb60b83c3b4e51a7b0ddb951c69ca98"
     },
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.23",
+      "version": "1.24",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -45,12 +45,12 @@
       ],
       "closureCount": 7,
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "0cc44b11ac8011956fc80cc7b96cadfbb6e07c4119d12ba901feb9822d807ac6"
+      "sha256": "6fef965e7256f57855c17d3ed9a96a468b28195450635695cd266614ec3cd9ca"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.23",
+      "version": "1.24",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -65,12 +65,12 @@
       ],
       "closureCount": 8,
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "46cacd87e43eb61f06ddda212e05e456ea7535706acba32af0bf7030dd792976"
+      "sha256": "cd0e87cad2bbf340e20ebd809e1f1527b537331c3ea785520d73a714639d0417"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.23",
+      "version": "1.24",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,7 +85,7 @@
       ],
       "closureCount": 8,
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "c1cae5925e4a9037d1c72dd333ba24562919c356e253611aed9b88e1ade70750"
+      "sha256": "67e7b0898f30d9d4ea67b28a40b786fb62f04a70b9146077090a6d7d34fc4da2"
     },
     {
       "role": "brand-watch",
