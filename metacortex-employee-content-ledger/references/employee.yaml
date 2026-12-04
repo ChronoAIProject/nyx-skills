@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-ledger
-  version: '1.14'
+  version: '1.15'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -23,7 +23,7 @@ allowed_stages:
 - report
 handoff:
   to: 老板所选汇报
-  artifact: 计划与实际、已发链接、未发原因、用量和差异
+  artifact: 计划与实际、已发链接、未发原因、差异
   record: 工作单状态
   required:
   - slot
