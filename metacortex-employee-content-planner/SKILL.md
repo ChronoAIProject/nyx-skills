@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-planner
 description: 建立一位选题员，只把线索变成可写的选题，自动交接成果并按你的选择汇报。
-version: '1.18'
+version: '1.20'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.18
-  - metacortex-content-planner-workflow@1.18
+  - metacortex-content-team-setup@1.20
+  - metacortex-content-planner-workflow@1.20
 ---
 
 ## Overview
@@ -37,7 +37,7 @@ Produces: 本岗位成果与可接续的工作记录。
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
