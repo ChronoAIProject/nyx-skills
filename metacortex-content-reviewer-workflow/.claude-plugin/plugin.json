@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-reviewer-workflow",
-  "version": "1.18",
+  "version": "1.20",
   "description": "只审稿，分别检查事实和语气，按文图同轮记录交给下一位。"
 }

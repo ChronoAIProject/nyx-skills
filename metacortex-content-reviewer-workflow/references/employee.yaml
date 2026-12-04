@@ -2,7 +2,7 @@ role: content-reviewer
 title:
   zh: 综合审稿
   en: Content reviewer
-status: source-1.14
+status: draft-1.20-not-published
 employee_count: 1
 spawn:
   name: content-reviewer
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-reviewer
-  version: '1.18'
+  version: '1.20'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
