@@ -1652,7 +1652,7 @@
       "name": "metacortex-employee-finance-lead",
       "source": "./metacortex-employee-finance-lead",
       "description": "建立一位财务主管：收据和发票发给它就记进你自己的 Google 表格账本，快到期的付款提前提醒，工作日按你选的时间把要你处理的事发给你；只起草，不付款。",
-      "version": "0.1",
+      "version": "0.2",
       "keywords": [
         "ai-employee",
         "employee",
