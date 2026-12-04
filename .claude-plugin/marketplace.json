@@ -1422,7 +1422,7 @@
       "name": "metacortex-content-fact-review-workflow",
       "source": "./metacortex-content-fact-review-workflow",
       "description": "只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。",
-      "version": "1.21",
+      "version": "1.22",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1442,7 +1442,7 @@
       "name": "metacortex-content-ledger-workflow",
       "source": "./metacortex-content-ledger-workflow",
       "description": "只做内容工作对账和日报，按文图同轮记录交给下一位。",
-      "version": "1.21",
+      "version": "1.22",
       "keywords": [
         "ai-employee",
         "workflow"
