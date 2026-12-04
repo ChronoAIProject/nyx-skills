@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-social-media
 description: 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.18'
+version: '1.22'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.18
-  - metacortex-content-handoff-workflow@1.18
+  - metacortex-content-team-setup@1.22
+  - metacortex-content-handoff-workflow@1.22
 ---
 
 ## Overview
@@ -24,18 +24,23 @@ metadata:
 
 ## Approach
 
-1. **确认内容目标** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的方向、素材和节奏直接沿用，真缺信息才问：你想先发什么内容？回我“这周介绍新品，每天一条”就行。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。
+1. **确认内容目标** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的方向、素材和节奏直接沿用，真缺信息才问：你想先发什么内容？回我“这周介绍新品，每天一条”就行。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分开；只更新就回复已更新。团队已开通时，彩排或加急直接执行最后一步，不再走开通或日常安排。
    Uses: metacortex-employee-goal-intake · Asks you
+
 2. **整理公司资料** 整理你的产品介绍、可公开素材和品牌语气，供各位同事共用。
    Uses: metacortex-company-facts-workflow
-3. **连接工作账号** 连接Google、X与平台配图服务；缺授权请你点击。自动保存和发布前先问你一句，等同意后再安排员工。 配图不可用时问：要先彩排一遍、只看成果不发出去吗？回我“先彩排”就行。
+
+3. **连接工作账号** 连接Google、X与配图及检索账号，缺授权请你点击。要让团队自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排；这只记录首轮模式，仍要完成全部开通安排，不立即开跑。
    Uses: metacortex-content-team-setup · Asks you
-4. **安排各位同事** 建立4位独立内容同事：写手、综合审稿、配图工作室、发布员。每位只负责自己的事，成果交给下一位。
+
+4. **安排各位同事** 建立各司其职的同事，逐一确认都能在本店工作区保存成果，全部完成才往下走。没有内部团队群，也不通过群聊或私信派活；NyxBot不代写稿件、审稿、彩排材料或日报。
    Uses: metacortex-content-team-setup
-5. **安排第一项内容** 先确认各位都能自己按时工作，缺了先补好。彩排或加急另排两轮短班，约每10分钟接着做；安排好就交给他们。彩排交完整正文，内容不发出去。正式首份文图会先给你看。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。 建班前清理本团队已完成旧班并核容量；不够就一个不建，补不齐就结束，禁止消息派活或等待员工。
-   Uses: metacortex-content-handoff-workflow · Asks you
-6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。你想用每天三轮，还是换个频率？选好再安排。接着问你想什么时候、多久收到汇报，也可不用汇报。
+
+5. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问：什么时候、多久收到汇报，发到哪里？回我“每天21点，发这里”，或“不用汇报”。选好后建妥每位同事的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-team-setup · Asks you
+
+6. **第二阶段：安排后结束** 团队已就绪后，等你下一轮说彩排或加急才安排。确认团队可用，清理已完成的本团队旧安排，再排两轮员工工作；不给NyxBot自己另排任何核对、收尾或汇报。最后确认无误，只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不建群、不群聊或私信派活、不代写业务材料、不等待，不继续安排日常或汇报。
+   Uses: metacortex-content-handoff-workflow · Asks you
 
 ## Needs and produces
 
@@ -44,7 +49,7 @@ Produces: 4位独立同事、首份文图、真实带图发布记录和所选汇
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner首次开通先读references/onboarding.md，再读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
