@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.21`
-- Last synced: `2026-12-04T14:00:07.835Z`
+- Latest version: `1.23`
+- Last synced: `2026-12-04T15:00:08.182Z`
 
 ## Install
 

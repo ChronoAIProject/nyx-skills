@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.22'
+version: '1.23'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.22
+  - metacortex-content-handoff-workflow@1.23
 ---
 
 ## Overview
@@ -22,9 +22,9 @@ metadata:
 
 1. **确认已有安排** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有公司资料、称呼、发布范围与节奏直接沿用，缺项只问一次。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分两次对话；只要求更新就只回复已更新，同时要求彩排或加急就请你下一句再说，然后结束这次对话。
    Uses: metacortex-nyxid-employee-setup · Asks you
-2. **接好自动工作** 连接Google、X和配图账号；要自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排，但只记录首轮模式，仍须完整开通，不能直接开跑。
+2. **接好自动工作** 沿用已连接的Google、X和配图账号，不另连专用Google账号；要自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排，但只记录首轮模式，仍须完整开通，不能直接开跑。
    Uses: metacortex-nyxid-employee-setup · Asks you
-3. **安排各位同事** 建好独立员工后，逐岗配齐并确认本店完整工作权限，失败先停下处理，不跳步。全部通过才问日常节奏和汇报。不建群、不群聊或私信派活，不代写稿件、审稿、彩排材料或日报，不给NyxBot自己安排核对。
+3. **安排各位同事** 建好独立员工后，逐岗配好并确认本店完整工作权限，这个标准顺序照做，不再询问；实际失败才停，不跳步。全部通过才问日常节奏和汇报。不建群、不群聊或私信派活，不代写稿件、审稿、彩排材料或日报，不给NyxBot自己安排核对。
    Uses: metacortex-nyxid-employee-setup
 4. **选好日常与汇报** 缺选择先问：每天三轮先这样安排吗？回我“每天三轮”或你想要的时间。等回答再问：想什么时候收到汇报，发哪里？回我“每天21点，发这里”或“不用汇报”。随后建好各员工自己的日常安排并确认，只回“团队已经就绪，回我『彩排』就开始”，结束本轮，不等交稿。
    Uses: metacortex-content-handoff-workflow · Asks you
@@ -37,6 +37,8 @@ Needs: 公司资料、独立岗位名单、自有账号与配图安排。
 Produces: 各自独立的岗位员工、真实首份成果和所选汇报安排。
 
 ## Details
+
+开通使用已有Google连接，不另连专用账号；新员工空闲、无任务/日程/入口时按setup-gate逐岗grant_subagent→set_agent_operations→完整读回，先授权再立即限制是标准顺序，不再询问老板。频率与汇报各问一句并等明确回答，笼统同意不能代选。
 
 owner首次开通先读references/onboarding.md，再读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
