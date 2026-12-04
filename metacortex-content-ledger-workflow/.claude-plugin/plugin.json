@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-ledger-workflow",
-  "version": "1.22",
+  "version": "1.23",
   "description": "只做内容工作对账和日报，按文图同轮记录交给下一位。"
 }
