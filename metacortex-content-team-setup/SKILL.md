@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.15'
+version: '1.16'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.15
+  - metacortex-content-handoff-workflow@1.16
 ---
 
 ## Overview
@@ -24,7 +24,7 @@ metadata:
    Uses: metacortex-nyxid-employee-setup · Asks you
 2. **接好自动工作** 配图不可用时问你要不要先彩排。彩排只请你同意自动保存、核对Google和X账号，照常建员工，不发出内容。
    Uses: metacortex-nyxid-employee-setup · Asks you
-3. **安排各位同事** 按名单建好不同的员工和日常工作时间。彩排或加急再为这次内容安排两轮短班，约每10分钟接着做；安排好就交给他们。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。
+3. **安排各位同事** 按名单建好不同的员工和日常工作时间。彩排或加急再为这次内容安排两轮短班，约每10分钟接着做；安排好就交给他们。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。 建班前清理本团队已完成旧班并核容量；不够就一个不建，补不齐就结束，禁止消息派活或等待员工。
    Uses: metacortex-content-handoff-workflow
 4. **看首份文图** 先把第一份文案和配图给你看，合适后才开始按规则自动发布。
    Uses: metacortex-content-handoff-workflow · Asks you
