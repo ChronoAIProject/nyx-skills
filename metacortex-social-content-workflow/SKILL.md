@@ -1,14 +1,14 @@
 ---
 name: metacortex-social-content-workflow
 description: 旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。
-version: '1.18'
+version: '1.19'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-team-setup@1.18
+  - metacortex-content-team-setup@1.19
 ---
 
 ## Overview
@@ -19,7 +19,7 @@ metadata:
 
 ## Approach
 
-1. **说明新的分工** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。只说明可以换成四位或八位各司其职的同事，先保留现有内容记录。
+1. **说明新的分工** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。只说明可以换成四位或八位各司其职的同事，先保留现有内容记录。更新和安排彩排分两次对话；更新好先结束，下一次说彩排再安排。
    Uses: metacortex-content-team-setup
 2. **等你选择** 你想用四位同事还是完整八位团队？直接回我“四位”或“八位”就行。
    Uses: metacortex-content-team-setup · Asks you
@@ -33,7 +33,7 @@ Produces: 保留记录的分工迁移安排，不执行单人发布。
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
