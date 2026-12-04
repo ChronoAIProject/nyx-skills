@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-handoff-workflow
 description: 按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。
-version: '1.16'
+version: '1.18'
 metadata:
   category: plain
   tag:
@@ -30,7 +30,7 @@ Produces: 可追踪的交接成果、当前进度与未完成原因。
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
