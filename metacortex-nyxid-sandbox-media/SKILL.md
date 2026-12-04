@@ -1,7 +1,7 @@
 ---
 name: metacortex-nyxid-sandbox-media
 description: 经 NyxID 托管沙箱生成和检查商户配图、上传 X 媒体并返回真实回执。
-version: '1.23'
+version: '1.24'
 metadata:
   category: tool-based
   tag: [ai-employee, capability]
