@@ -109,7 +109,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -271,7 +271,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -314,7 +314,7 @@
           "properties": {
             "requests": {
               "type": "array",
-              "max_items": 32,
+              "max_items": 2,
               "items": {
                 "type": "object",
                 "properties": {
@@ -325,9 +325,8 @@
                         "type": "object",
                         "properties": {
                           "index": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 1000000
+                            "type": "exact",
+                            "value": 1
                           }
                         },
                         "required": [
@@ -336,7 +335,7 @@
                       },
                       "text": {
                         "type": "string",
-                        "max_length": 200000
+                        "max_length": 3072
                       }
                     },
                     "required": [
@@ -353,12 +352,12 @@
                           "startIndex": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 1000000
+                            "maximum": 8203
                           },
                           "endIndex": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 1000000
+                            "maximum": 8203
                           }
                         },
                         "required": [
@@ -376,7 +375,7 @@
                     "properties": {
                       "namedRangeId": {
                         "type": "string",
-                        "max_length": 256
+                        "max_length": 128
                       }
                     },
                     "required": [
@@ -482,7 +481,7 @@
           "properties": {
             "name": {
               "type": "string",
-              "max_length": 256
+              "max_length": 160
             },
             "parents": {
               "type": "exact",
@@ -531,7 +530,7 @@
           "properties": {
             "name": {
               "type": "string",
-              "max_length": 256
+              "max_length": 160
             }
           },
           "required": [
@@ -580,7 +579,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -743,7 +742,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -840,7 +839,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -1002,7 +1001,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -1053,7 +1052,7 @@
                     "properties": {
                       "name": {
                         "type": "string",
-                        "max_length": 256
+                        "max_length": 160
                       },
                       "range": {
                         "type": "exact",
@@ -1174,7 +1173,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -1336,7 +1335,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -1433,7 +1432,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -1595,7 +1594,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -1692,7 +1691,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -1854,7 +1853,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -1952,7 +1951,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -2114,7 +2113,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -2211,7 +2210,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -2373,7 +2372,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
@@ -2415,7 +2414,7 @@
           "properties": {
             "requests": {
               "type": "array",
-              "max_items": 32,
+              "max_items": 2,
               "items": {
                 "type": "object",
                 "properties": {
@@ -2428,7 +2427,7 @@
                           "index": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 1000000
+                            "maximum": 8203
                           }
                         },
                         "required": [
@@ -2437,7 +2436,7 @@
                       },
                       "text": {
                         "type": "string",
-                        "max_length": 200000
+                        "max_length": 4096
                       }
                     },
                     "required": [
@@ -2454,12 +2453,12 @@
                           "startIndex": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 1000000
+                            "maximum": 8203
                           },
                           "endIndex": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": 1000000
+                            "maximum": 8203
                           }
                         },
                         "required": [
@@ -2570,7 +2569,7 @@
           "properties": {
             "name": {
               "type": "string",
-              "max_length": 256
+              "max_length": 160
             }
           },
           "required": [
@@ -2618,7 +2617,7 @@
                 "max_items": 18,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 512
                 }
               }
             },
@@ -2780,7 +2779,7 @@
                 "max_items": 2,
                 "items": {
                   "type": "string",
-                  "max_length": 12000
+                  "max_length": 768
                 }
               }
             },
