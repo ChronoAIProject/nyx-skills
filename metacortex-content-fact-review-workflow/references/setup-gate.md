@@ -22,3 +22,10 @@
 升级先暂停本团队运行入口，完整分页读取各员工本Google连接的旧selection和revision。用migrate_operations按rulesByRole生成12槽完整集合，一次set_agent_operations(selection.expected_revision=刚读revision,all_operations=false,endpoint_ids=本岗全部必需端点,rules=[],inputs=完整生成值)替换；不与旧值取并集，不按当前03槽修补，不只修情报员。其他服务不动，旧Doc和业务记录不动。完整分页读回必须逐项等于生成值，包括全部range/documentId/fileId/query/body，并核对新revision；缺端点先补齐目录发现再整组提交，截断、冲突、部分保存或缺槽均不建班、不报完成。所有员工通过verify_setup后才恢复入口和安排班次。授权确认问句沿用已有流程。
 
 日志门禁只读同一次sheets_get_spreadsheet的namedRanges及sheets.properties(sheetId,title,gridProperties(rowCount))，将标题→rowCount传verify_setup.sheet_row_counts。三处日志仅限本表对应分页A:R/A:O/A:D，追加仍RAW+INSERT_ROWS一行，追加后用同名范围GET按事件ID核对；不把返回updatedRange改作员工调用路径。已有有限行尾只要等于当前整页就是合法，不为表示差异写Google；短于整页、错页、错列或重复名必须拒绝，不以保护规则或网络问题猜测通过。
+
+
+### 完整载荷离线预检与失败续做（必须）
+
+先读operations-validation.md、operations-limits.json和content-bounds.md。不是只看one_of值数：开通和升级时，逐岗用operations_validator.build_payload把实际员工ID、连接ID、当前revision、完整目录endpoint ID、12槽/日报/归档真实ID填成完整nyxid__set_agent_operations参数。以全部path/query/body和逐字段依据运行validate_payload；9岗模板（完整8岗+精简reviewer）的开通/升级离线样本均须通过。新增其他服务的selection也须用同一校验器检查；已有其他服务不重写。当前真实grant/维护权/服务可用性/contract_digest与owner确认仍由NyxID核实，离线通过不冒充已授权。
+
+使用content_resources.migrate_team_operations：先为全部成员预检完整载荷，再按序逐岗替换。每岗成功后完整分页读回，逐项核对并保存内部checkpoint。某岗拒绝、冲突、结果不明或读回失败，先完整读回确认前面已经成功的岗位，然后停下，保持入口暂停，不排任何班次、不派活、不等待员工、不报告更新完成。重试先只读确认checkpoint的成功岗位，不重复set；从失败那一岗继续。失败岗若实际已经保存但响应丢失，重读等于目标就视为已完成，不盲目再写；所有人通过verify_setup才能继续。对老板只说结果和一个能做的动作，不讲规则、字符上限或内部错误。
