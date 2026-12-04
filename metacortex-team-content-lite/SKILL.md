@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-lite
 description: 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.18'
+version: '1.20'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.18
-  - metacortex-content-handoff-workflow@1.18
+  - metacortex-content-team-setup@1.20
+  - metacortex-content-handoff-workflow@1.20
 ---
 
 ## Overview
@@ -24,7 +24,7 @@ metadata:
 
 ## Approach
 
-1. **确认内容目标** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的方向、素材和节奏直接沿用，真缺信息才问：你想先发什么内容？回我“这周介绍新品，每天一条”就行。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。
+1. **确认内容目标** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的方向、素材和节奏直接沿用，真缺信息才问：你想先发什么内容？回我“这周介绍新品，每天一条”就行。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分两次对话；只要求更新就只回复已更新，同时要求彩排或加急就请你下一句再说，然后结束这次对话。
    Uses: metacortex-employee-goal-intake · Asks you
 2. **整理公司资料** 整理你的产品介绍、可公开素材和品牌语气，供各位同事共用。
    Uses: metacortex-company-facts-workflow
@@ -32,7 +32,7 @@ metadata:
    Uses: metacortex-content-team-setup · Asks you
 4. **安排各位同事** 建立4位独立内容同事：写手、综合审稿、配图工作室、发布员。每位只负责自己的事，成果交给下一位。
    Uses: metacortex-content-team-setup
-5. **安排第一项内容** 先确认各位都能自己按时工作，缺了先补好。彩排或加急另排两轮短班，约每10分钟接着做；安排好就交给他们。彩排交完整正文，内容不发出去。正式首份文图会先给你看。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。 建班前清理本团队已完成旧班并核容量；不够就一个不建，补不齐就结束，禁止消息派活或等待员工。
+5. **安排第一项内容** 更新好后，等你下一次说彩排或加急才安排；先确认之前的安排仍然有效，有变先请你更新，不在这次重新更新。彩排或加急另排两轮短班，约每10分钟接着做；安排好就交给他们。彩排交完整正文，内容不发出去。正式首份文图会先给你看。 安排并确认后就结束，不给NyxBot自己另排任何核对、收尾或汇报；结果写进日报。 建班前清理本团队已完成旧班并核容量；不够就一个不建，补不齐就结束，禁止消息派活或等待员工。
    Uses: metacortex-content-handoff-workflow · Asks you
 6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。你想用每天三轮，还是换个频率？选好再安排。接着问你想什么时候、多久收到汇报，也可不用汇报。
    Uses: metacortex-content-team-setup · Asks you
@@ -44,7 +44,7 @@ Produces: 4位独立同事、首份文图、真实带图发布记录和所选汇
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
