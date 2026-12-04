@@ -6,7 +6,7 @@ persisted by the existing owner control-record adapter between owner turns.
 """
 import copy
 from content_phases import BANNED,VERIFIED,onboarding_phase,seal_upgrade_checkpoint
-from content_resources import migrate_team_operations,verify_setup
+from content_resources import migrate_team_operations,bootstrap_team_operations,verify_setup
 try:
     from content_schedules import reconcile,ROLE_SETS
 except ModuleNotFoundError:
@@ -15,6 +15,10 @@ except ModuleNotFoundError:
 FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我「每天三轮」或你想要的时间就行。'
 REPORTING='你想什么时候、多久收到一次汇报，发到哪里？回我「每天21点，发这里」就行，也可以回「不用汇报」。'
 READY='团队已经就绪，回我「彩排」就开始'
+
+def pending_choice(text):
+    # Generic permission to finish setup never selects a work/report schedule.
+    return ('标准做法' in text or text.strip() in ('彩排','先彩排','先做内部彩排','加急','好了','好','继续','同意','同意自动保存'))
 
 def owner_setup_guard(call,resources,*,initializing=False,allow_regular=False):
     """Allow structure/control only; no employee outputs, even during failure.
@@ -51,7 +55,10 @@ class FreshSetup:
     choice, the existing resource adapter builds only fresh empty resources and
     profiles. Here bundle contains their complete readbacks, not guessed IDs.
     authorize performs native approval consent/readback before this object's
-    full operation migration. schedule_specs resolves the actual saved owner
+    per-role native grant then immediate full operation narrowing.
+    The resource adapter must verify idle profiles, empty pending work and no
+    schedules/channels before bootstrap; the local guard is not a server lock.
+    schedule_specs resolves the actual saved owner
     frequency/report choice into cron specs (including ledger delivery).
     """
     def __init__(self,state,bundle,call,*,authorize,schedule_specs,persist,mode='full',owner_agent_id):
@@ -64,9 +71,10 @@ class FreshSetup:
             raise ValueError('complete distinct team required')
         state.setdefault('stage','opening');state.setdefault('operations',{})
     def _save(self):self.persist(copy.deepcopy(self.state))
-    def _gates(self):
+    def _gates(self,*,bootstrap=False):
         b=self.bundle;s=self.state
-        evidence=migrate_team_operations(self.call,b['members'],b['resources'],s['operations'])
+        migrate=bootstrap_team_operations if bootstrap else migrate_team_operations
+        evidence=migrate(self.call,b['members'],b['resources'],s['operations'])
         gates={}
         for member in b['members']:
             args=dict(b['resource_readback'],role=member['role'],resources=b['resources'],
@@ -90,18 +98,18 @@ class FreshSetup:
             # An operation error propagates: no alternate group/output path.
             try:
                 if self.authorize(self.call) is not True:raise ValueError('automatic save not verified')
-                s['resource_gates']=self._gates()
+                s['resource_gates']=self._gates(bootstrap=True)
             except Exception:
                 self._save();raise
             s['stage']='frequency';self._save()
             return dict(end_turn=True,reply=FREQUENCY)
         if stage=='frequency':
-            if text.strip() in ('彩排','先彩排','先做内部彩排','加急'):return dict(end_turn=True,reply=FREQUENCY)
+            if pending_choice(text):return dict(end_turn=True,reply=FREQUENCY)
             if not text.strip():raise ValueError('wait for frequency answer')
             s.update(work_frequency_choice=text,stage='reporting');self._save()
             return dict(end_turn=True,reply=REPORTING)
         if stage!='reporting':raise ValueError('unknown setup stage')
-        if text.strip() in ('彩排','先彩排','先做内部彩排','加急'):return dict(end_turn=True,reply=REPORTING)
+        if pending_choice(text):return dict(end_turn=True,reply=REPORTING)
         if not text.strip():raise ValueError('wait for reporting answer')
         s['reporting_choice']=text
         # Across owner turns verify prior success using live snapshot; changed
