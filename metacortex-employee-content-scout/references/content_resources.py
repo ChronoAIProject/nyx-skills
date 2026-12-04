@@ -313,14 +313,15 @@ def setup_then_schedule(readbacks, schedule):
     return {'gates': reports, 'schedules': schedule()}
 
 
-def read_operation_pages(call, subagent, service_id):
+def read_operation_pages(call, subagent, service_id, first_page=None):
     """Native get_agent_operations cursor pages; never treat partial as absent."""
     selected, seen, cursor, revision = None, set(), None, None
     snapshot, offset, total = None, 0, None
     while True:
-        args = {'subagent': subagent, 'service_id': service_id, 'limit': 20}
+        args = {'subagent': subagent, 'service_id': service_id, 'limit': 50}
         if cursor: args['cursor'] = cursor
-        page = call('nyxid__get_agent_operations', args)
+        page = first_page if first_page is not None else call('nyxid__get_agent_operations', args)
+        first_page = None
         if not isinstance(page, dict) or page.get('ref') or type(page.get('complete')) is not bool:
             raise ValueError('complete operations readback required')
         # Native discovery deliberately sets truncated=!complete on valid pages.
@@ -331,7 +332,7 @@ def read_operation_pages(call, subagent, service_id):
             raise ValueError('scope snapshot changed; restart readback')
         snapshot, total = page['snapshot'], page.get('total')
         offset += page['count']
-        if type(total) is not int or page['count'] < 0 or offset > total:
+        if type(total) is not int or page['count'] <= 0 or offset > total:
             raise ValueError('invalid page size')
         for service in page.get('services', []):
             if service['service_id'] != service_id: raise ValueError('wrong connection')
@@ -347,37 +348,116 @@ def read_operation_pages(call, subagent, service_id):
         if page['complete'] is True:
             if page.get('next_cursor') or page.get('truncated') or offset != total or selected is None:
                 raise ValueError('invalid final operations page')
+            selected['_discovery']={'snapshot':snapshot,'revision':revision,'total':total}
             return selected
         cursor = page.get('next_cursor')
         if not cursor or cursor in seen: raise ValueError('incomplete/repeated cursor')
         seen.add(cursor)
 
 
-def migrate_operations(call, role, resources, subagent, service_id):
-    """Replace one Google selection in one revision-checked write, then prove it.
-
-    Never edit another service, append the current slot, or union legacy widths.
-    No schedule may be built until every member has passed the setup gate too.
-    """
+def _migrate_from_readback(call, role, resources, subagent, service_id, old):
+    """Reuse the one fully read preflight view; expected_revision fences changes."""
     from content_docs import operation_inputs
-    expected = operation_inputs(role, resources)
-    check_input_budget(expected)
-    old = read_operation_pages(call, subagent, service_id)
+    expected=operation_inputs(role,resources)
     try:
-        if selected_rules(old) == expected:
-            return check_coverage(role, resources, selected_rules(old))
-    except (ValueError, KeyError):
+        if selected_rules(old)==expected:
+            return old,check_coverage(role,resources,selected_rules(old))
+    except (ValueError,KeyError):
         pass
-    catalog = {(op['method'], op['path']): op['endpoint_id'] for op in old['operations']}
+    catalog={(op['method'],op['path']):op['endpoint_id'] for op in old['operations']}
     if any(ENDPOINTS[name] not in catalog for name in expected):
         raise ValueError('required endpoint missing from complete catalog; no partial migration')
     from operations_validator import build_payload
-    native_catalog = [dict(op,service_id=service_id,is_active=True) for op in old['operations']]
-    payload = build_payload(role,resources,subagent,service_id,old['revision'],native_catalog)
-    call('nyxid__set_agent_operations',payload)
-    fresh = read_operation_pages(call, subagent, service_id)
-    if fresh['revision'] != old['revision'] + 1: raise ValueError('migration revision changed; stop and reread')
-    return check_coverage(role, resources, selected_rules(fresh))
+    native=[dict(op,service_id=service_id,is_active=True) for op in old['operations']]
+    payload=build_payload(role,resources,subagent,service_id,old['revision'],native)
+    receipt=call('nyxid__set_agent_operations',payload)
+    # Native success only returns actor/service/revision; never infer saved inputs
+    # from the submitted payload. One complete post-write read remains mandatory.
+    if receipt and (receipt.get('agent_id')!=subagent or receipt.get('service_id')!=service_id
+                    or receipt.get('revision')!=old['revision']+1):
+        raise ValueError('operation replacement refused or receipt identity/revision differs')
+    fresh=read_operation_pages(call,subagent,service_id)
+    if fresh['revision']!=old['revision']+1:raise ValueError('migration revision changed; stop and reread')
+    return fresh,check_coverage(role,resources,selected_rules(fresh))
+
+
+def migrate_operations(call, role, resources, subagent, service_id):
+    """Standalone one-read preflight, one revision-checked replace, one readback."""
+    from operations_result_parts import ResultParts
+    call=call if isinstance(call,ResultParts) else ResultParts(call)
+    old=read_operation_pages(call,subagent,service_id)
+    return _migrate_from_readback(call,role,resources,subagent,service_id,old)[1]
+
+
+def _target_digest(role,resources):
+    # Computed by Python from the permission contract, never by the model and
+    # never from manuscript text. Detect changed role/resources/limits on resume.
+    import hashlib,json
+    from content_docs import operation_inputs
+    return hashlib.sha256(json.dumps(operation_inputs(role,resources),sort_keys=True,
+                                    ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+
+
+def _save_checkpoint(member,resources,saved,report):
+    meta=saved.get('_discovery',{})
+    return {'passed':True,'proof_version':1,'role':member['role'],
+            'service_id':member['service_id'],'revision':saved['revision'],
+            'snapshot':meta.get('snapshot'),'target':_target_digest(member['role'],resources),
+            'coverage':report}
+
+
+def _valid_checkpoint(member,resources,checkpoint):
+    return (checkpoint.get('passed') is True and checkpoint.get('proof_version')==1
+            and checkpoint.get('role')==member['role'] and checkpoint.get('service_id')==member['service_id']
+            and checkpoint.get('target')==_target_digest(member['role'],resources)
+            and isinstance(checkpoint.get('coverage'),dict) and checkpoint['coverage'].get('passed') is True
+            and isinstance(checkpoint.get('snapshot'),str) and bool(checkpoint['snapshot']))
+
+
+def _probe_matches(page,member,checkpoint):
+    services=page.get('services',[]) if isinstance(page,dict) else []
+    return (isinstance(page,dict) and page.get('snapshot')==checkpoint['snapshot']
+            and page.get('offset')==0 and page.get('count')==1
+            and type(page.get('total')) is int and page['total']>=1
+            and type(page.get('complete')) is bool
+            and page.get('complete')==(page['total']==1)
+            and page.get('truncated')==(page['total']!=1)
+            and bool(page.get('next_cursor'))==(page['total']!=1)
+            and len(services)==1 and services[0].get('service_id')==member['service_id']
+            and services[0].get('revision')==checkpoint['revision'])
+
+
+def _probe(call,member):
+    return call('nyxid__get_agent_operations',{'subagent':member['subagent'],
+                'service_id':member['service_id'],'limit':1})
+
+
+def verify_team_checkpoint(call,members,resources,checkpoint):
+    """Stage 2 is light-only: any stale proof stops, never pages or migrates.
+
+    The native full-view snapshot is bound to caller/key/thread/catalog/scopes;
+    exact equality reuses only a previously COMPLETE Stage-1 proof. A different
+    caller/thread must upgrade again, not silently transfer that proof.
+    """
+    from operations_result_parts import ResultParts
+    call=call if isinstance(call,ResultParts) else ResultParts(call)
+    if any(not _valid_checkpoint(m,resources,checkpoint.get(m['subagent'],{})) for m in members):
+        raise ValueError('upgrade checkpoint missing or target changed; upgrade in another turn')
+    for member in members:
+        saved=checkpoint[member['subagent']]
+        if not _probe_matches(_probe(call,member),member,saved):
+            raise ValueError('upgrade checkpoint changed; upgrade in another turn')
+    return True
+
+
+def _read_checkpoint(call,member,resources,checkpoint):
+    """Stage 1 may fall back to full paging; reuse the changed first page."""
+    if not _valid_checkpoint(member,resources,checkpoint):
+        return read_operation_pages(call,member['subagent'],member['service_id']),None
+    page=_probe(call,member)
+    if _probe_matches(page,member,checkpoint):
+        return None,dict(checkpoint['coverage'],verification='unchanged-full-native-snapshot')
+    return read_operation_pages(call,member['subagent'],member['service_id'],first_page=page),None
 
 
 class MigrationStopped(ValueError):
@@ -388,46 +468,58 @@ class MigrationStopped(ValueError):
 
 
 def migrate_team_operations(call,members,resources,checkpoint=None):
-    """Preflight every complete payload before writes; stop/resume per member.
+    """Preflight once per member, replace from it, verify once, checkpoint safely.
 
-    Persist checkpoint internally across retries. A saved success is reread,
-    not rewritten. Never schedules work, delegates it, or silently skips a role.
-    The caller retains paused entries until verify_setup passes for every role.
+    Tool-result fragments are consumed once per ref/part in this turn. A previous
+    complete success gets one live snapshot+revision probe, not another full scan.
+    All writes remain revision-fenced; changed snapshots are fully revalidated.
     """
     from operations_validator import build_payload
-    from content_docs import operation_inputs
+    from operations_result_parts import ResultParts
+    call=call if isinstance(call,ResultParts) else ResultParts(call)
     checkpoint={} if checkpoint is None else checkpoint
-    completed=[]
+    completed=[];pending={}
     def verify(member):
-        saved=read_operation_pages(call,member['subagent'],member['service_id'])
-        return check_coverage(member['role'],resources,selected_rules(saved))
+        key=member['subagent']
+        saved,light=_read_checkpoint(call,member,resources,checkpoint.get(key,{}))
+        if light:return light
+        report=check_coverage(member['role'],resources,selected_rules(saved))
+        checkpoint[key]=_save_checkpoint(member,resources,saved,report)
+        return report
     try:
-        # Validate all pending full submissions before the first mutation. Actual
-        # current revisions are reread immediately before each replacement too.
+        # All complete payloads are checked before any replacement. The exact
+        # preflight view is reused; no second full old-scope scan before set.
         for member in members:
             key=member['subagent']
-            if checkpoint.get(key,{}).get('passed'):
-                verify(member);completed.append(key);continue
-            old=read_operation_pages(call,key,member['service_id'])
+            old,light=_read_checkpoint(call,member,resources,checkpoint.get(key,{}))
+            if light:
+                completed.append(key);continue
             native=[dict(op,service_id=member['service_id'],is_active=True) for op in old['operations']]
             build_payload(member['role'],resources,key,member['service_id'],old['revision'],native)
+            pending[key]=old
         for member in members:
             key=member['subagent']
             if key in completed:continue
-            result=migrate_operations(call,member['role'],resources,key,member['service_id'])
-            checkpoint[key]={'passed':True,'coverage':result}
+            saved,result=_migrate_from_readback(call,member['role'],resources,key,member['service_id'],pending[key])
+            checkpoint[key]=_save_checkpoint(member,resources,saved,result)
             completed.append(key)
     except Exception as error:
-        failed=member['subagent']
-        # Even a later failure must not hide an earlier successful replacement.
-        # Verify *all* previous successes; preserve internal verification errors.
-        readback_errors=[]
+        failed=member['subagent'];readback_errors=[]
         for prior in members:
             if prior['subagent'] in completed:
                 try:verify(prior)
                 except Exception as e:readback_errors.append(str(e));checkpoint[prior['subagent']]={'passed':False}
-        checkpoint['failed']=failed
-        checkpoint['readback_errors']=readback_errors
+        checkpoint['failed']=failed;checkpoint['readback_errors']=readback_errors
         raise MigrationStopped(failed,completed,error) from error
     checkpoint.pop('failed',None);checkpoint.pop('readback_errors',None)
-    return {'passed':True,'members':completed,'schedulesCreated':0}
+    # Expose the exact rule sets for verify_setup without a second tool read.
+    # Reconstructing the target is justified only AFTER this call proved native
+    # full readback equality, or matched a trusted full-view snapshot live.
+    # This is not an echo of an unverified set payload. Resource GETs remain live.
+    from content_docs import operation_inputs
+    evidence={m['subagent']:{'rules':operation_inputs(m['role'],resources),
+                            'snapshot':checkpoint[m['subagent']]['snapshot'],
+                            'revision':checkpoint[m['subagent']]['revision'],
+                            'target':checkpoint[m['subagent']]['target'],
+                            'mode':'native-proof'} for m in members}
+    return {'passed':True,'members':completed,'schedulesCreated':0,'operationsEvidence':evidence}
