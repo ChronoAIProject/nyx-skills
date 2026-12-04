@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-scout-workflow",
-  "version": "1.18",
+  "version": "1.19",
   "description": "只搜集和核对公开线索，按文图同轮记录交给下一位。"
 }

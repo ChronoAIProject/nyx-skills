@@ -32,6 +32,8 @@ def _length(value,limit,label):
 
 
 def writer_text(prose,sources,brief,image_link=''):
+    from content_output import human_values
+    human_values((prose,sources,brief,image_link))
     for key,val in zip(WRITER_PARTS,(prose,sources,brief,image_link)):_length(val,WRITER_PARTS[key],key)
     import re
     if any(len(url)>256 for url in re.findall(r'https?://[^\s]+',sources)):raise ValueError('source URL exceeds compact reference contract; use canonical URL, never truncate')
@@ -42,6 +44,8 @@ def writer_text(prose,sources,brief,image_link=''):
 
 
 def daily_text(sections):
+    from content_output import human_values
+    human_values(sections)
     if set(sections)!=set(DAILY_PARTS):raise ValueError('daily report needs exactly the four business sections')
     result='内容日报\n'+''.join(k+'\n'+_length(sections[k],v,k)+'\n' for k,v in DAILY_PARTS.items())
     return _length(result,DAILY_TEXT_MAX,'daily period')
@@ -49,12 +53,16 @@ def daily_text(sections):
 
 def validate_call(role,tool,args):
     """Enforce business form before any mutation; no truncation or chunk fallback."""
+    from content_output import human_values
     if tool in ('sheets_update_values','sheets_append_values'):
+        human_values(args.get('values',[]))
         key='state_cell' if tool=='sheets_update_values' else 'index_cell'
         rows=args.get('values',[]);cols=2 if tool=='sheets_update_values' else 18
         if len(rows)!=1 or not rows[0] or len(rows[0])>cols:raise ValueError('one bounded index row required')
         for cell in rows[0]:_length(cell,LIMITS[key]['max_length'],key)
-    elif tool in ('drive_update_file','drive_copy_file'):_length(args.get('name'),LIMITS['file_name']['max_length'],'file name')
+    elif tool in ('drive_update_file','drive_copy_file'):
+        human_values(args.get('name'))
+        _length(args.get('name'),LIMITS['file_name']['max_length'],'file name')
     elif tool=='docs_batch_update_document':
         req=args.get('requests',[])
         _length(args.get('writeControl',{}).get('requiredRevisionId'),LIMITS['revision_id']['max_length'],'revision token')
@@ -63,7 +71,9 @@ def validate_call(role,tool,args):
         if sum('insertText' in r for r in req)>1:raise ValueError('single complete draft/report insert; never chunk')
         for edit in req:
             if 'insertText' in edit:
-                row=edit['insertText'];limit=DAILY_TEXT_MAX if role=='ledger' else WRITER_TEXT_MAX
+                row=edit['insertText']
+                human_values(row['text'])
+                limit=DAILY_TEXT_MAX if role=='ledger' else WRITER_TEXT_MAX
                 _length(row['text'],limit,'daily period' if role=='ledger' else 'writer document')
                 index=row.get('location',{}).get('index')
                 if type(index) is not int or not 1<=index<=SLOT_INDEX_MAX or (role=='ledger' and index!=1):raise ValueError('position outside actual edit contract')
