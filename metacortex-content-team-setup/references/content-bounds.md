@@ -11,3 +11,9 @@
 content_limits.py注释、operations-limits.json的每字段依据与operations-d.json同源生成。operations_validator.audit_rule_bounds对每个max_length核对路径、精确上限和非空依据；缺注释/旧注释均失败。最坏JSON按每字符6字节转义、所有可选键同时出现、最大数组计算，不按正常中文3字节估算。当前最大：Sheet append55388，PUT9260，写手Docs50983，账房Docs40303，发布占位2622，均≤65536。实际调用仍先校内容契约和UTF-8 JSON字节；不因实测稿件很短而跳过最坏证明。
 
 保留1.13的12槽一致命名范围/完整资源覆盖、1.14的控制/成员/排班只读、1.17的每条one_of≤90及日志整页表示门禁。不能增加宽权限来绕写入护栏。
+
+## 回复与写入：普通来源，不带工具标记
+
+所有内容岗位（含scout、planner、writer、studio、fact-review、voice-review、reviewer、publisher、ledger）的运行回复、稿件、选题、来源、审稿意见、媒体说明、事件、日报和发帖正文，都禁止工具引用标记：cite、turn…view…（以及search/fetch/file/image变体）、【…†…】或工具专用符号。保存或发送前检查；来源用普通网址或文字名称。不要把工具返回里的引用格式原样拼到句尾，也不向老板解释清理过程。
+
+用content_output.require_plain检查待发文字；writer、日报和索引写入已接内容护栏。发现污染应先改写为普通来源再完整保存；不能删去必要来源。审稿员/发布员若在原Doc发现标记，拒绝该轮并交写手新一轮修改，不能自己改Doc、复制正文或写快照，也不能在没核对的情况下直接发布。opaque ID/revision不改写，正常URL保留。
