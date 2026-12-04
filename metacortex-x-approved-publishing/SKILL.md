@@ -1,7 +1,7 @@
 ---
 name: metacortex-x-approved-publishing
 description: 经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。
-version: '1.18'
+version: '1.20'
 metadata:
   category: tool-based
   tag:
@@ -34,7 +34,7 @@ Produces: 真实带图帖子链接及核对状态，或未发原因。
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
