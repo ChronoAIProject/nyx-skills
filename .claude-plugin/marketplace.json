@@ -1549,6 +1549,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-candidate-desk",
+      "source": "./metacortex-employee-candidate-desk",
+      "description": "建立一位候选人接待，在 Telegram 上回答候选人的岗位问题，问四个初筛问题并记下对话；碰不到其他候选人的资料，薪资和录用留给你。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-community-support",
       "source": "./metacortex-employee-community-support",
       "description": "建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
@@ -1642,7 +1652,7 @@
       "name": "metacortex-employee-content-writer",
       "source": "./metacortex-employee-content-writer",
       "description": "建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。",
-      "version": "1.14",
+      "version": "1.15",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1700,6 +1710,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-recruiter",
+      "source": "./metacortex-employee-recruiter",
+      "description": "建立一位招聘官，只为你工作：按岗位说明给候选人打分写依据，整理初筛回答，面试前出摘要；约谁、录谁由你定。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "employee"
+      ]
+    },
+    {
       "name": "metacortex-employee-routine-workflow",
       "source": "./metacortex-employee-routine-workflow",
       "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。",
@@ -1713,7 +1733,7 @@
       "name": "metacortex-employee-social-media",
       "source": "./metacortex-employee-social-media",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.14",
+      "version": "1.15",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1856,6 +1876,16 @@
       "source": "./metacortex-team-content-lite",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
       "version": "1.14",
+      "keywords": [
+        "ai-employee",
+        "combination"
+      ]
+    },
+    {
+      "name": "metacortex-team-hr",
+      "source": "./metacortex-team-hr",
+      "description": "一句话开通人事团队：人事专员管员工名单和假期，招聘官给候选人打分，候选人接待回答候选人提问；人事决定留给你。",
+      "version": "1.0",
       "keywords": [
         "ai-employee",
         "combination"
