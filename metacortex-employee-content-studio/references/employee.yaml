@@ -2,7 +2,7 @@ role: content-studio
 title:
   zh: 配图工作室
   en: Image studio
-status: draft-1.20-not-published
+status: draft-1.21-not-published
 employee_count: 1
 spawn:
   name: content-studio
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-studio
-  version: '1.20'
+  version: '1.21'
 service_slugs:
 - api-google-workspace
 - chrono-sandbox
