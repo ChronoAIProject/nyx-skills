@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-fact-review-workflow
 description: 只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。
-version: '1.18'
+version: '1.19'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.18
+  - metacortex-content-handoff-workflow@1.19
 ---
 
 ## Overview
@@ -33,7 +33,7 @@ Produces: 事实检查意见、逐条证据及具体修改点；交接对象与�
 
 ## Details
 
-owner开通或升级先读references/setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 

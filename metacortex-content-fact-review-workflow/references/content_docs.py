@@ -36,6 +36,8 @@ def read_draft(item,read):
     ref=draft_ref(item);doc=read(ref)
     if doc.get('documentId')!=ref['doc_id'] or doc.get('revisionId')!=ref['revisionId'] or doc.get('truncated'):
         raise ValueError('new document revision; invalidate reviews and begin next round')
+    from content_output import require_plain
+    require_plain(content(doc))
     return doc
 
 def content(doc):
@@ -83,12 +85,16 @@ def review(call,item,role,passed,score,issues,advice):
     # The actual review is done from this transient Doc read. No text is saved.
     fresh=invoke(call,role,'docs_get_document',{'documentId':item['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
     if fresh.get('revisionId')!=draft_ref(item)['revisionId']:raise ValueError('document changed during review')
+    from content_output import human_values
+    human_values((issues,advice))
     return {'passed':passed,'score':score,'issue_paragraphs':issues,'advice':advice,'draft_ref':draft_ref(item)}
 
 def claim_publish(call,item,token):
     ref=draft_ref(item)
     doc=invoke(call,'publisher','docs_get_document',{'documentId':ref['doc_id'],'fields':READ_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
     if doc.get('revisionId')!=ref['revisionId']:raise ValueError('reviewed revision changed')
+    from content_output import require_plain
+    require_plain(content(doc))
     if any(n.startswith('publish-intent/') for n in doc.get('namedRanges',{})):raise ValueError('existing publish intent; reconcile, never reacquire')
     name='publish-intent/'+item['work_id']+'/r'+str(item['revision'])+'/'+token
     result=invoke(call,'publisher','docs_batch_update_document',{'documentId':ref['doc_id'],'writeControl':{'requiredRevisionId':ref['revisionId']},'requests':[{'createNamedRange':{'name':name,'range':{'startIndex':1,'endIndex':2}}}]})
