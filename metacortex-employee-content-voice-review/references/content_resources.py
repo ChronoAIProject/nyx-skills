@@ -523,3 +523,38 @@ def migrate_team_operations(call,members,resources,checkpoint=None):
                             'target':checkpoint[m['subagent']]['target'],
                             'mode':'native-proof'} for m in members}
     return {'passed':True,'members':completed,'schedulesCreated':0,'operationsEvidence':evidence}
+
+
+def bootstrap_team_operations(call,members,resources,checkpoint=None):
+    """Fresh idle specialists only: native grant precedes per-role narrowing.
+
+    No work, ingress or schedules may exist (verified by the setup adapter).
+    grant_subagent is additive and does not dispatch. It is not an atomic scope
+    grant: finish this role's revision-fenced narrowing/readback before granting
+    the next. Native GET proves the service grant; no invented grants tool or
+    extra Google account. Previously verified roles are probed, not re-granted.
+    """
+    from operations_result_parts import ResultParts
+    call=call if isinstance(call,ResultParts) else ResultParts(call)
+    checkpoint={} if checkpoint is None else checkpoint
+    completed=[];evidence={}
+    try:
+        for member in members:
+            key=member['subagent']
+            if not checkpoint.get(key,{}).get('passed'):
+                receipt=call('nyxid__grant_subagent',dict(subagent=key,services=[member['service_id']],account_read=False))
+                if receipt.get('error') or receipt.get('not_granted'):
+                    raise ValueError('existing Google connection was not granted')
+            result=migrate_team_operations(call,[member],resources,checkpoint)
+            evidence.update(result['operationsEvidence']);completed.append(key)
+    except Exception as error:
+        # Preserve already narrowed roles; recheck their live revisions before
+        # saving the stop. Never create a task/schedule or fall back to dispatch.
+        for prior in members:
+            if prior['subagent'] in completed:
+                try:migrate_team_operations(call,[prior],resources,checkpoint)
+                except Exception:checkpoint[prior['subagent']]={'passed':False}
+        checkpoint['failed']=member['subagent']
+        raise MigrationStopped(member['subagent'],completed,error) from error
+    checkpoint.pop('failed',None)
+    return dict(passed=True,members=completed,schedulesCreated=0,operationsEvidence=evidence)
