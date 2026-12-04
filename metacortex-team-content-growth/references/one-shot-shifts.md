@@ -1,3 +1,15 @@
+### 建班前先清理与核算容量，失败就结束
+
+此门禁先于任何常规补建和一次性班次创建，所有入口一律执行，不能省略：
+
+1. owner用nyxid__list_schedules({limit:50})，不传enabled或agent_id，读完next_cursor所有页；ref先用read_tool_result拼全。先读全账号，再按本表的ContentMembers/ContentSchedules核实本团队员工ID、团队标记、历史run_id和班次ID；不能拿员工口述、相似label或通用shift前缀当归属证据。
+2. 只清理本团队已经跑完的旧一次性班次：source=schedule、kind=at、max_runs=1、delivery.agent_id属于本团队、label或instruction有受信的本团队run标识，且不是当前正在补缺的run。还须at已过、next_run_at为空或已过、next_runs无未来时间、last_run.finished_at存在且已过、outcome为completed/failed/skipped；pending/started/waiting、尚未运行、证据不全均不删除，不能仅凭active或时间已过判断完成。新班instruction必须保留完整团队身份marker与content-shift:<run_id>/shifts:<role>:<round>。旧版无完整marker须交叉核对owner保存的历史run_id、本表ID和该班次ID。只逐项调用nyxid__delete_schedule({id:已核实的旧班ID})；保存清理凭据后再完整分页读回，确认目标消失、其他原ID仍在。删除失败或结果不明先重读，未核实就结束。cron、其他员工/团队、未跑班次一律不碰，暂停不释放名额。
+3. 清理后按全账号source=schedule的实际条数（含disabled和已耗尽at），加上本次尚缺的常规日程及两轮at，必须≤100。重试沿用原T0/shift_id/已建回执，已存在的班次不重复占预算。空间不足时一个都不建，不先补cron或建部分at，不擅自删除其他任务。只给老板一个业务动作，例如“这次彩排还没安排好，定时任务已满；可以删掉不再使用的『旧活动提醒』吗？”具体名称必须来自读回，老板同意前不动。对老板不报条数、ID或核算过程。
+4. 容量通过才按原计划创建。每次回执都登记；中途失败/结果不明，有限重读完整列表，按同一shift_id核实已建项并保存，保留原T0，只补缺；不重建已用班、不重置整批、不隐去部分失败。再核容量不足或补不齐时保留真实进度，说明一个可做的下一步然后结束。任何情况下都禁止消息派活、转交或等待员工（包括任何工具别名），容量/创建失败也绝不退回统筹，不查通知等结果。
+5. 读回校验必须同时通过：清理证据与保护集合、创建前完整容量预算、每个计划班次完整且唯一、所有新增at仅本团队员工且不是owner、无计划外/owner核对班次；未全通过保持incomplete，不能报告安排完成。建班、读回确认后就结束，不给NyxBot自己建任何核对/收尾/汇报日程。结果由日报员写日报；对老板仅“彩排已经安排好，团队会接着做，结果会写进日报”。生成的schedule_reconcile.py只允许列出/删除本团队完成班、建改员工班和工作单读写，没有消息派活工具。
+
+源码依据（NyxID 898fdf24）：assistant_team_tools.rs的delete_schedule参数为{id}、list_schedules分页；assistant_schedules.rs的delete分支校验owner并执行删除；trigger_service.rs的100条上限统计全部source=schedule而非active。triggers.rs的last_run/next_run_at/next_runs及trigger_run.rs的终态可区分完成与运行中。完成旧班不会自动删除，必须按以上窄范围回收。
+
 ### 彩排与加急：两轮专用班次，建好即退出
 
 本节替代旧版“一次触发所有员工的常规日程、等下一圈”的做法。适用于新开通、已有团队、完整/精简/内容增长。常规日程仍逐人核对、缺了补齐；已有cron/时区/暂停/汇报选择不因本次短班改变。
@@ -21,7 +33,7 @@
 
 非账房非账房终态、暂停/撤回、轮次/模式/run_id改变均停止旧班次；账房终态只做尚未记账的结果；第一轮已经通过的岗位，第二轮仅检查既有事件并跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，不自动切回常规扫描或追加检查日程。
 
-每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，不需要删除。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
+每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节安全清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
 
 老板主动问结果时，NyxBot只读取本行、对应事件和结果，回答已完成的成果及一个必要下一步；不读通知等结束。未完就说实际进度，不能把建好班次说成彩排通过。运行原因与配置证据内部保存。对老板不讲工具、班次ID或版本；对外示例：“彩排已经安排好，团队会接着做，结果会写进日报。”／“彩排走完了，文案、配图和发布检查都通过，内容没有发出。”仅在对应真实结果存在时使用后一句。
 
