@@ -1,29 +1,34 @@
+> 从零开通先读onboarding.md，严格按“同意→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
+
+> 入口必须先读phases.md：更新和彩排分属两个老板回合，第一阶段结束后不能继续；第二阶段变更即结束，不迁移或补常规日程。
+
 ### 建班前先清理与核算容量，失败就结束
 
-此门禁先于任何常规补建和一次性班次创建，所有入口一律执行，不能省略：
+本节只在第二阶段建立一次性班次前执行；第一阶段不清理旧at。第二阶段先按phases.md证明升级仍有效及常规日程未变，失效结束，不能在本阶段补建常规入口。
 
-1. owner用nyxid__list_schedules({limit:50})，不传enabled或agent_id，读完next_cursor所有页；ref先用read_tool_result拼全。先读全账号，再按本表的ContentMembers/ContentSchedules核实本团队员工ID、团队标记、历史run_id和班次ID；不能拿员工口述、相似label或通用shift前缀当归属证据。
-2. 只清理本团队已经跑完的旧一次性班次：source=schedule、kind=at、max_runs=1、delivery.agent_id属于本团队、label或instruction有受信的本团队run标识，且不是当前正在补缺的run。还须at已过、next_run_at为空或已过、next_runs无未来时间、last_run.finished_at存在且已过、outcome为completed/failed/skipped；pending/started/waiting、尚未运行、证据不全均不删除，不能仅凭active或时间已过判断完成。新班instruction必须保留完整团队身份marker与content-shift:<run_id>/shifts:<role>:<round>。旧版无完整marker须交叉核对owner保存的历史run_id、本表ID和该班次ID。只逐项调用nyxid__delete_schedule({id:已核实的旧班ID})；保存清理凭据后再完整分页读回，确认目标消失、其他原ID仍在。删除失败或结果不明先重读，未核实就结束。cron、其他员工/团队、未跑班次一律不碰，暂停不释放名额。
-3. 清理后按全账号source=schedule的实际条数（含disabled和已耗尽at），加上本次尚缺的常规日程及两轮at，必须≤100。重试沿用原T0/shift_id/已建回执，已存在的班次不重复占预算。空间不足时一个都不建，不先补cron或建部分at，不擅自删除其他任务。只给老板一个业务动作，例如“这次彩排还没安排好，定时任务已满；可以删掉不再使用的『旧活动提醒』吗？”具体名称必须来自读回，老板同意前不动。对老板不报条数、ID或核算过程。
+1. owner用nyxid__list_schedules({limit:50})，不传enabled或agent_id，读完next_cursor所有页；ref先用read_tool_result拼全。解析owner真实ID、本团队员工ID及已保存的team_label_prefix（例如“某店 完整内容团队｜”，含末尾分隔符，完整/精简/增长各自不同），保存本轮创建前全部ID。前缀与成员从当前团队映射核实，不从相似字样推测。
+2. 只用list_schedules可直接读到的证据清理：source=schedule、schedule.kind=at、next_run_at=null、next_runs=[]、last_run.outcome为completed/failed/skipped且finished_at有效并已过；delivery.agent_id在本团队员工集合，label以完整team_label_prefix开头。status=active不阻止清理。不要额外要求max_runs、at时间、严格content-shift行格式、历史run_id表或旧班ID映射；实测旧instruction把team和run放同一段，仍要按以上字段清理。当前run的已存回执/当前run_id明确匹配项保留，未来、未运行、非终态或缺证据项保留；cron、其他成员和其他团队不动。逐项nyxid__delete_schedule({id})后完整分页读回，目标必须消失、保护集合必须仍在；不明就结束，不创建。
+3. 清理后按全账号source=schedule的实际条数（含disabled和已耗尽at），加上本次尚缺的两轮at，必须≤100。重试沿用原T0/shift_id/已建回执，已存在的班次不重复占预算。空间不足时一个都不建，不先补cron或建部分at，不擅自删除其他任务。只给老板一个业务动作，例如“这次彩排还没安排好，定时任务已满；可以删掉不再使用的『旧活动提醒』吗？”具体名称必须来自读回，老板同意前不动。对老板不报条数、ID或核算过程。
 4. 容量通过才按原计划创建。每次回执都登记；中途失败/结果不明，有限重读完整列表，按同一shift_id核实已建项并保存，保留原T0，只补缺；不重建已用班、不重置整批、不隐去部分失败。再核容量不足或补不齐时保留真实进度，说明一个可做的下一步然后结束。任何情况下都禁止消息派活、转交或等待员工（包括任何工具别名），容量/创建失败也绝不退回统筹，不查通知等结果。
-5. 读回校验必须同时通过：清理证据与保护集合、创建前完整容量预算、每个计划班次完整且唯一、所有新增at仅本团队员工且不是owner、无计划外/owner核对班次；未全通过保持incomplete，不能报告安排完成。建班、读回确认后就结束，不给NyxBot自己建任何核对/收尾/汇报日程。结果由日报员写日报；对老板仅“彩排已经安排好，团队会接着做，结果会写进日报”。生成的schedule_reconcile.py只允许列出/删除本团队完成班、建改员工班和工作单读写，没有消息派活工具。
+5. 所有create结束、工作单映射写完并确认后，执行最后一次完整list_schedules；不能提前把之前的检查当收口。逐项核完整唯一的员工班次、执行者、原T0和instruction；相对本轮初始ID集合检查全部新增日程，绝不能有NyxBot作为执行者。若误建了本轮自己的核对/收尾/汇报at，凭本轮创建回执，或本团队前缀+当前work_id/run_id确认归属，只删除这些误建项并再完整读回。无关旧汇报与同时新增的其他团队任务不动；归属不明或校验失败不报成功。最终清单仍有本轮owner日程就不通过。
+6. 第二阶段最后动作：最终list_schedules确认完成后，只回复“彩排已经安排好，团队会接着做，结果会写进日报”（加急同理），立即结束本轮。此后禁止任何工具调用，尤其create_schedule、update_schedule、remember；不执行主流程的安排日常/汇报步骤。NyxBot不给自己建任何核对、收尾或汇报日程。创建/修改时agent必须显式为本团队员工，禁止省略agent（平台默认NyxBot）、nyxbot别名或owner真实ID；创建失败也不能派活或等待。
 
 源码依据（NyxID 898fdf24）：assistant_team_tools.rs的delete_schedule参数为{id}、list_schedules分页；assistant_schedules.rs的delete分支校验owner并执行删除；trigger_service.rs的100条上限统计全部source=schedule而非active。triggers.rs的last_run/next_run_at/next_runs及trigger_run.rs的终态可区分完成与运行中。完成旧班不会自动删除，必须按以上窄范围回收。
 
 ### 彩排与加急：两轮专用班次，建好即退出
 
-本节替代旧版“一次触发所有员工的常规日程、等下一圈”的做法。适用于新开通、已有团队、完整/精简/内容增长。常规日程仍逐人核对、缺了补齐；已有cron/时区/暂停/汇报选择不因本次短班改变。
+本节替代旧版“一次触发所有员工的常规日程、等下一圈”的做法。适用于新开通、已有团队、完整/精简/内容增长。第二阶段常规日程只读核对、缺失另轮升级补齐；已有cron/时区/暂停/汇报选择不因本次短班改变。
 
 源码已确认（固定898fdf24）：create_schedule/update_schedule在assistant_team_tools.rs:12–19的TOOL_NAMES，未列入:75–91的AGENT_TOOL_NAMES；handlers/assistant_team.rs:1401–1412对非NyxBot返回orchestrator_only。因此员工不能自行建/改日程，不能要求员工“顺延自己10分钟”。由owner NyxBot一次预建两轮kind=at的员工班次，不能用服务operations或first-party凭据绕过。
 
 缺日程或补建失败均保留未完成，禁止退回统筹。
 
-1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。继承暂停/撤回，不为彩排解除；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程时先补齐，不退回消息派活。
+1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。继承暂停/撤回，不为彩排解除；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程在第一阶段补齐；第二阶段发现缺失就结束、另轮升级，不退回消息派活。
 2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据仅由owner写ContentSchedules，按work_id/run_id索引：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
 3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。按岗位预算累加：工作室30分钟、其余10分钟。精简writer/studio/reviewer/publisher分别T0+0/+10/+40/+50，第二轮+60/+70/+100/+110。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+60/+70/+80/+90，第二轮+100/+110/+120/+130/+160/+170/+180/+190，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+60只处理本行主题，不占内容行状态。预算是排班预估，不是实测承诺。
 4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:先只读state_range，无事静默退出+固定本表ID+work_id+revision+run_id+run_mode+本人岗位+shift_id+只处理这一行+本岗输入状态+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
-5. 创建前保存完整日程ID集合，并解析owner NyxBot真实ID与本团队员工ID集合；最终读回检查本次新增的全部kind=at日程，delivery.agent_id必须属于该员工集合且不能是NyxBot自己。任何额外owner/非团队/未在计划内的at都让本次校验失败，不报安排完成，不擅自修改无关日程。完整分页/分片list_schedules读回每个at的真实ID、delivery.agent_id、时间、max_runs=1和完整instruction；保存并核对shift_ids_json，完成后shift_status=scheduled才报告“彩排已经安排好，团队会接着做，结果会写进日报”。如果部分创建失败或结果不明，保存真实已建项，先查同一shift_id再补缺；不盲建、不挪已用T0、不删常规日程。过期且未建的班次如实记missed；不擅自造第三轮或次日核对。配置失败不报安排完成，不报彩排通过。
-6. 建好即退出。班次建完、完整读回确认后立即结束。NyxBot不给自己建任何核对、收尾或汇报日程，当天、次日都不例外；结果由日报员写进日报。精简团队沿用已有的发布员结果记录和已选日报安排，不为本次新增owner日程。明确禁止调用nyxid__message_subagent、nyxid__wait_for_subagents（含无前缀别名）转交、催办或等待工作。明确禁止用nyxid__list_notifications等待轮询，包括空列表重查、配合sleep或另排“次日13:15核对”。list_schedules只用于本次配置/补缺的有限读回，不持续查运行；老板没问时不再启动NyxBot等待任务。已有日常汇报选择保留，不为这次完成另建owner汇报/检查日程。
+5. 所有create及映射写入结束后，执行上文第5项最终清单检查；本轮误建的owner核对项删除并读回。不把早先的读回当最后校验；未知归属、缺班、重复或参数不一致均停止、保留真实回执，按同一计划补缺，不退回统筹。过期未建如实记missed。
+6. 建好即退出。严格执行上文第6项作为第二阶段最后动作，不再去安排日常与汇报，不进行任何后续工具调用。NyxBot不给自己建任何核对、收尾或汇报日程，结果由日报员写进日报。禁止nyxid__message_subagent、nyxid__wait_for_subagents和nyxid__list_notifications等待轮询；不得为次日或当天补一条owner核对。精简沿用已有发布员结果及既选日报，第二阶段不新建owner日程。
 
 ### 专用班次的员工入口与隔离
 
@@ -38,3 +43,8 @@
 老板主动问结果时，NyxBot只读取本行、对应事件和结果，回答已完成的成果及一个必要下一步；不读通知等结束。未完就说实际进度，不能把建好班次说成彩排通过。运行原因与配置证据内部保存。对老板不讲工具、班次ID或版本；对外示例：“彩排已经安排好，团队会接着做，结果会写进日报。”／“彩排走完了，文案、配图和发布检查都通过，内容没有发出。”仅在对应真实结果存在时使用后一句。
 
 references/schedule_reconcile.py是离线适配参考：日程参数沿用原生schema，Sheets适配中的work_id/row/free_slot表示按公司列映射读写的抽象接口，不能把它们当作原生Google工具参数。真实调用仍使用Role里的固定表ID、range、RAW/INSERT_ROWS。
+
+
+### 升级调用预算
+
+遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。所有安全门禁保持，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
