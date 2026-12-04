@@ -48,32 +48,3 @@ class ResultParts:
 
     def __call__(self, tool, args):
         return self.resolve(self.call(tool,args))
-
-
-class TurnBudget:
-    """Count actual source AND unique result-reader calls, never continuations.
-
-    The caller includes already-spent discovery/context calls in spent. Reserved
-    fragments are reduced by actual reader calls, not counted twice. Recovery
-    is bounded readback/preservation, never blind write retry. The remaining
-    40 calls below the deployment's 200 are NOT normal-work capacity.
-    """
-    def __init__(self, call, *, spent=0, fragments=12, recovery=7, target=160):
-        if any(type(n) is not int or n<0 for n in (spent,fragments,recovery,target)) or spent>target:
-            raise ValueError('invalid phase call budget')
-        self.call=call;self.used=spent;self.fragments=fragments;self.reader_calls=0
-        self.recovery=recovery;self.target=target;self.recovering=False
-
-    @property
-    def reserved(self):
-        return max(0,self.fragments-self.reader_calls)+self.recovery
-
-    def fits(self, remaining_sources):
-        return self.used+remaining_sources+self.reserved<=self.target
-
-    def __call__(self, tool, args):
-        ceiling=self.target if self.recovering else self.target-self.recovery
-        if self.used>=ceiling:raise ValueError('phase budget exhausted; preserve checkpoint and end, no replay')
-        self.used+=1
-        if tool=='nyxid__read_tool_result':self.reader_calls+=1
-        return self.call(tool,args)
