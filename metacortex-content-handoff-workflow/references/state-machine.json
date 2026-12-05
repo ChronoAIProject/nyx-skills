@@ -96,7 +96,7 @@
   ],
   "failure": {
     "transient": "original-input-state",
-    "quality": "revision+1, revise; invalidate current draft/media/reviews/approvals",
+    "quality": "revise",
     "retry-limit": "blocked",
     "publish-ambiguous": "unknown"
   },
@@ -104,17 +104,5 @@
   "slots": 12,
   "idleRange": "ContentGate",
   "revisionChange": "invalidate reviews, increment editing revision, return revise",
-  "archive": "verified copy and archive-row readback before conditional clear; preserve slot/doc_id",
-  "shiftScope": {
-    "identity": [
-      "work_id",
-      "run_id",
-      "run_mode",
-      "shift_batch_id",
-      "slot",
-      "doc_id"
-    ],
-    "initial_revision": "lower-bound-only",
-    "regularTakeover": "now >= verified shift_end_at; no live lease or unresolved publish intent"
-  }
+  "archive": "verified copy and archive-row readback before conditional clear; preserve slot/doc_id"
 }

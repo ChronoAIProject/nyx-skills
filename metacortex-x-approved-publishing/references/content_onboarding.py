@@ -13,11 +13,8 @@ try:
 except ModuleNotFoundError:
     from schedule_reconcile import reconcile,ROLE_SETS
 
-FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我「每天三轮」或你想要的时间就行。'
+from content_setup_contract import FREQUENCY,READY,BUILT,WORKSPACE,CONSENT
 REPORTING=reporting_question([])
-READY='团队已经就绪，回我「彩排」就开始'
-BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
-WORKSPACE='改现有团队还是另建一支？回我「沿用品牌，新建工作单」或「更新现有团队」就行。'
 
 def brand_question(current_merchant=None):
     # Only a currently confirmed value may be supplied, never an account memory guess.
@@ -30,7 +27,6 @@ def validate_question(text):
         raise ValueError('every setup question needs a copyable answer')
     return text
 
-CONSENT='要让团队自动保存工作成果吗？回我「同意自动保存」就行。'
 
 # Check every owner-visible response, not tool results or internal instructions.
 OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围大于','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断')
@@ -138,7 +134,7 @@ class FreshSetup:
             s['stage']='workspace';self._save()
             return self._reply('沿用公司资料，用新的工作单从零组建团队吗？回我「沿用品牌，新建工作单」就行。')
         if stage=='workspace':
-            if not ('新' in text and ('沿用' in text or '从零' in text)):raise ValueError('explicit fresh workspace choice required')
+            if not (any(word in text for word in ('另建','新建','从零')) or ('新' in text and '沿用' in text)):raise ValueError('explicit fresh workspace choice required')
             s['workspace_choice']=text
             if not self.bundle.get('x_account',{}).get('confirmed'):
                 account=self.read_x_account(self.call)

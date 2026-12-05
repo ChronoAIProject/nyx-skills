@@ -38,17 +38,17 @@
 1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。暂停只拦正式生产，run_mode=rehearsal照常接力，不真上传、不真发帖且不解除正式暂停；撤回仍停止；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程在第一阶段补齐；第二阶段发现缺失就结束、另轮升级，不退回消息派活。
 2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据仅由owner写ContentSchedules，按work_id/run_id索引：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
 3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。按岗位预算累加：工作室30分钟、其余10分钟。精简writer/studio/reviewer/publisher分别T0+0/+10/+40/+50，第二轮+60/+70/+100/+110。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+60/+70/+80/+90，第二轮+100/+110/+120/+130/+160/+170/+180/+190，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+60只处理本行主题，不占内容行状态。预算是排班预估，不是实测承诺。
-4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:先只读state_range，无事静默退出+固定本表ID+槽Doc+work_id+initial_revision下界+run_id+run_mode+批次+本人岗位+shift_id+只处理这一行+按本槽当前状态处理本岗位的事+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
+4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:先只读state_range，无事静默退出+固定本表ID+work_id+revision+run_id+run_mode+本人岗位+shift_id+只处理这一行+本岗输入状态+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
 5. 所有create及映射写入结束后，执行上文第5项最终清单检查；本轮误建的owner核对项删除并读回。不把早先的读回当最后校验；未知归属、缺班、重复或参数不一致均停止、保留真实回执，按同一计划补缺，不退回统筹。过期未建如实记missed。
 6. 建好即退出。严格执行上文第6项作为第二阶段最后动作，不再去安排日常与汇报，不进行任何后续工具调用。NyxBot不给自己建任何核对、收尾或汇报日程，结果由日报员写进日报。禁止nyxid__message_subagent、nyxid__wait_for_subagents和nyxid__list_notifications等待轮询；不得为次日或当天补一条owner核对。精简沿用已有发布员结果及既选日报，第二阶段不新建owner日程。
 
 ### 专用班次的员工入口与隔离
 
-员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位，取当前revision，核run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在110/190分钟完成。
+员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位核对revision/run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在110/190分钟完成。
 
-常规cron最多3条；仅在已核实shift_end_at之前跳过at-shifts行，窗口结束且无有效租约/未决发布意图就按当前状态续做，模式不变，缺失窗口不猜测；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
+常规cron最多3条，但跳过dispatch_mode=at-shifts且仍保留班次控制的行；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
 
-非账房终态、撤回、work_id/模式/run_id/批次或槽Doc改变均停止旧班次；编辑revision递增不停止同请求；暂停仅停止正式生产，run_mode=rehearsal照常接力；账房终态只做尚未记账的结果；第二轮按当前状态处理本岗；只对同当前revision/draft_ref的既有产物查重，旧稿通过不使新稿跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，窗口结束由常规班次续做，不改模式、不追加检查日程。
+非账房终态、撤回、轮次/模式/run_id改变均停止旧班次；暂停仅停止正式生产，run_mode=rehearsal照常接力；账房终态只做尚未记账的结果；第一轮已经通过的岗位，第二轮仅检查既有事件并跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，不自动切回常规扫描或追加检查日程。
 
 每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节安全清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
 
@@ -69,6 +69,3 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 
 汇报选择硬规则：频率答复后必须问汇报，网页/API无频道也一样。NyxID手机推送及自身通知永远可用，默认建议可照抄“每天 21:00 NyxID 手机推送”，同时保留“不用汇报”，另列已连接且可投递的Telegram私聊或群。不以设备证据或频道发现结果跳过此问；等待老板明确选择再建员工自己的汇报安排，owner不给自己排汇报。详见connections-reporting.md。
-
-
-退改接续必须读revision-recovery.md：按本槽当前状态处理本岗位的事，起始轮次不是相等过滤条件；旧稿通过不使新稿跳过，专用窗口后由常规班次续做。

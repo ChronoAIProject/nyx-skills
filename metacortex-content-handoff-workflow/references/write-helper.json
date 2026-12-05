@@ -92,13 +92,6 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "identify": [
         "work_id",
         "revision"
@@ -129,13 +122,6 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "identify": [
         "work_id",
         "revision"
@@ -161,13 +147,6 @@
         "last_event_id",
         "attempts",
         "not_before",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
-      "recover": [
-        "revision",
         "claim_token",
         "lease_until",
         "state",
@@ -209,13 +188,6 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "media": [
         "media_ref",
         "last_event_id",
@@ -248,20 +220,9 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "revise": [
         "revision",
         "last_event_id",
-        "attempts",
-        "not_before",
-        "claim_token",
-        "lease_until",
         "state",
         "state_version"
       ]
@@ -291,20 +252,9 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "revise": [
         "revision",
         "last_event_id",
-        "attempts",
-        "not_before",
-        "claim_token",
-        "lease_until",
         "state",
         "state_version"
       ]
@@ -334,20 +284,9 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "revise": [
         "revision",
         "last_event_id",
-        "attempts",
-        "not_before",
-        "claim_token",
-        "lease_until",
         "state",
         "state_version"
       ]
@@ -377,20 +316,9 @@
         "state",
         "state_version"
       ],
-      "recover": [
-        "revision",
-        "claim_token",
-        "lease_until",
-        "state",
-        "state_version"
-      ],
       "revise": [
         "revision",
         "last_event_id",
-        "attempts",
-        "not_before",
-        "claim_token",
-        "lease_until",
         "state",
         "state_version"
       ],

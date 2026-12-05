@@ -190,9 +190,7 @@
       "publisher": 10,
       "ledger": 10,
       "brand-watch": 10
-    },
-    "revisionPolicy": "current-state-within-same-request",
-    "regularTakeover": "after-verified-shift-end"
+    }
   },
   "defaultFrequency": {
     "roundsPerDay": 3,

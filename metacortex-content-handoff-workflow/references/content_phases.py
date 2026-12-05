@@ -4,7 +4,6 @@ Intent flags come from the owner's request. A combined request can NEVER run
 both functions in the same turn: upgrade_phase returns end_turn=True.
 """
 import copy,hashlib,json
-from content_setup_contract import REHEARSAL
 from content_resources import verify_team_checkpoint
 try:
     from content_schedules import start_request
@@ -58,8 +57,7 @@ def upgrade_phase(call,upgrade,*,action=None,regular_ids=(),owner_agent_id=None,
         raise ValueError('persisted complete upgrade checkpoint required')
     closed=True
     if onboarding:
-        from content_setup_contract import READY
-        reply=READY
+        reply='团队已经就绪，回我「彩排」就开始'
     else:
         reply='已经升级好了'
         if action:reply+='，回我「'+('彩排' if action=='rehearsal' else '加急')+'」就开始'
@@ -132,4 +130,4 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
     verify_publisher_x(shared,next(m for m in members if m['role']=='publisher'),x.get('account'),x)
     result=start_request(shared,specs,request,require_existing_regular=True,**options)
     closed=True  # The final schedule fence completed; no further tool is permitted.
-    return dict(result,phase='action',end_turn=True,reply=REHEARSAL if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
+    return dict(result,phase='action',end_turn=True,reply='彩排已经安排好，团队会接着做，结果会写进日报' if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')

@@ -18,14 +18,11 @@ INTENTS={r:{
  'complete':('last_event_id','claim_token','lease_until','state','state_version'),
  'fail':('last_event_id','attempts','not_before','claim_token','lease_until','state','state_version')
 } for r in ROLES}
-for r in ROLES:
-    if r=='ledger':continue
-    INTENTS[r]['recover']=('revision','claim_token','lease_until','state','state_version')
 for r in ('scout','planner','writer'):INTENTS[r]['identify']=('work_id','revision')
 INTENTS['writer']['draft']=('draft_ref','last_event_id','state','state_version')
 INTENTS['studio']['media']=('media_ref','last_event_id','state','state_version')
 for r in ('fact-review','voice-review','reviewer','publisher'):
-    INTENTS[r]['revise']=('revision','last_event_id','attempts','not_before','claim_token','lease_until','state','state_version')
+    INTENTS[r]['revise']=('revision','last_event_id','state','state_version')
 INTENTS['publisher']['publish']=('last_event_id','state','state_version')
 INTENTS['ledger']['clear']=tuple(c for c in COLUMNS if c not in ('slot','doc_id','input_binding'))
 OPAQUE={'work_id','claim_actor','claim_token','draft_ref','media_ref','last_event_id'}
