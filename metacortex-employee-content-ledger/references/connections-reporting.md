@@ -1,5 +1,7 @@
 > 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
 
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；首次同意沿用，不重问。
+
 ## 开通必须补齐：账号与可投递汇报（优先规则）
 
 连接工作账号这一步先用老板已有X连接的原生get_me（GET /users/me）读取真实id/username，让老板确认“团队会使用X账号 @实际用户名，是这个吗？回我『是』就行。”将真实X连接/id/username写进发布员运行定位（description/Role，不能只留owner记忆），保存confirmed_x_account={service_id,id,username,confirmed:true}，已有明确确认直接沿用；自动保存同意也只问一次，已记录就直接续办；不编造用户名，不另连专用账号。之后才问自动保存和建队。不把账号确认留给彩排。
