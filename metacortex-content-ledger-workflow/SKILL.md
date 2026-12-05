@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-ledger-workflow
 description: 只做内容工作对账和日报，按文图同轮记录交给下一位。
-version: '1.34'
+version: '1.35'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.34
+  - metacortex-content-handoff-workflow@1.35
 ---
 
 ## Overview
