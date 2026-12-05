@@ -2,7 +2,7 @@ role: content-planner
 title:
   zh: 选题员
   en: Content planner
-status: draft-1.28-not-published
+status: draft-1.30-not-published
 employee_count: 1
 spawn:
   name: content-planner
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-planner
-  version: '1.28'
+  version: '1.30'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -21,6 +21,7 @@ scope: 只把线索变成可写的选题
 actor_key: planner
 allowed_stages:
 - brief
+- failed
 handoff:
   to: 写手
   artifact: 读者、问题、价值、角度、来源引用和排期
@@ -204,7 +205,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
