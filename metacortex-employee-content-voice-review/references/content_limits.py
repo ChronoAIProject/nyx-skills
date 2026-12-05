@@ -18,8 +18,8 @@ SLOT_INDEX_MAX=1+len(HEADER.encode('utf-16-le'))//2+2*WRITER_TEXT_MAX+1
 LIMITS={
  'writer_document':{'max_length':WRITER_TEXT_MAX,'basis':'单条X稿：正文1200+5条来源×360+图意500+配图URL512+标题分隔64=4076，余量至4096；发布仍核平台正文限制'},
  'daily_period':{'max_length':DAILY_TEXT_MAX,'basis':'一期四项：计划实际384+最多12链接×96+最多12未发原因×64+差异512+标题窗口128=2944，余量至3072；超量按日合计并引用索引，不拆多次写'},
- 'state_cell':{'max_length':768,'basis':'状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文'},
- 'index_cell':{'max_length':512,'basis':'追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行'},
+ 'state_cell':{'max_length':768,'basis':'状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文'},
+ 'index_cell':{'max_length':512,'basis':'追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行'},
  'revision_id':{'max_length':256,'basis':'Google opaque requiredRevisionId专用控制令牌预算256；不可截断，超长停下核对契约，不借它存正文'},
  'named_range_id':{'max_length':128,'basis':'Google opaque namedRangeId控制标识预算128；每稿至多一个发布占位，异常多占位保留槽待核对，不拆清理'},
  'intent_name':{'max_length':160,'basis':'publish-intent/15+work_id64+/r及轮次12+/及claim_token65=156，余量至160'},
