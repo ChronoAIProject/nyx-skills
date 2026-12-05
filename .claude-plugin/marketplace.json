@@ -1622,7 +1622,7 @@
       "name": "metacortex-employee-content-scout",
       "source": "./metacortex-employee-content-scout",
       "description": "建立一位情报员，只搜集和核对公开线索，自动交接成果并按你的选择汇报。",
-      "version": "1.32",
+      "version": "1.33",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1632,7 +1632,7 @@
       "name": "metacortex-employee-content-studio",
       "source": "./metacortex-employee-content-studio",
       "description": "建立一位配图工作室，只为已写好的内容制作和核对配图，自动交接成果并按你的选择汇报。",
-      "version": "1.32",
+      "version": "1.33",
       "keywords": [
         "ai-employee",
         "employee"
