@@ -1,3 +1,5 @@
+> 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
+
 > 从零开通先读onboarding.md，严格按“同意→建队并结束→老板继续→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
 > 入口必须先读phases.md：更新和彩排分属两个老板回合，第一阶段结束后不能继续；第二阶段变更即结束，不迁移或补常规日程。
@@ -19,7 +21,7 @@
 
 员工运行先且只sheets_get_values({spreadsheetId:本表ID,range:"ContentGate"})一次。12槽各占固定第2–13行，列A:K是slot/doc_id/work_id/revision/state/state_version/claim_role/claim_actor/claim_token/lease_until/attempts。无本岗候选、有有效认领、旧轮次或非账房终态，立即静默结束；不加载references、不读Doc或整表、不写waiting-upstream/空班/空日报事件，不读通知或sleep。平台仍可能自动加载根文件，不能声称消除固定成本。
 
-有活才加载references/runtime.md和storage-d.md，再读ContentOrderNN、必要控制与对应Doc，按固定slot→doc_id映射重核work_id、revision、run_mode/run_id、暂停、not_before及认领。短班只处理instruction限定工作，常规跳过仍由at-shifts保留的行；state_range固定为ContentGate，不是正文定位。Sheets认领只做乐观重读/有限租约/读回，不声称原子锁。只有实际处理过一行才追加事件。首岗仅在本公司已选频率的计划到期且预算允许时取空槽，不擅自加产量；无空槽立即结束，不新建文件。
+有活才加载references/runtime.md和storage-d.md，再读ContentOrderNN、必要控制与对应Doc，按固定slot→doc_id映射重核work_id、revision、run_mode/run_id、not_before及认领；暂停只拦正式生产，run_mode=rehearsal照常接力，撤回仍停止。短班只处理instruction限定工作，常规跳过仍由at-shifts保留的行；state_range固定为ContentGate，不是正文定位。Sheets认领只做乐观重读/有限租约/读回，不声称原子锁。只有实际处理过一行才追加事件。首岗仅在本公司已选频率的计划到期且预算允许时取空槽，不擅自加产量；无空槽立即结束，不新建文件。
 
 # 方案 D：固定稿件位，正文只存 Doc
 
@@ -59,7 +61,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 ## 授权与实测兜底
 
-仅授sheets_get_values/sheets_update_values/sheets_append_values、docs_get_document/docs_batch_update_document、drive_update_file/drive_copy_file及可选drive_get_file。按岗位再缩小；审稿员没有任何Doc/Drive写操作。路径只绑定本表、12槽ID；账房另有固定日报ID；copy目的parents只能固定归档文件夹ID，metadata update闭合body只许name，不能trashed/parents/mimeType。Sheet append只用于事件/媒体回执/归档，工作单绝不append；get空班范围固定ContentGate。NyxID selection.inputs 用真实endpoint ID+path exact/one_of+closed query/body，细则见operations-d.json；不是只在文字里限制。不能用通配资源、all_operations，不能加drive_list_files/docs_create_document/删除端点/sheets_batch_update_spreadsheet。Google写审批在建员工前征得老板一句同意，set_approval_mode(approval_required=false)后list_approval_configs读回；否则不报能自动工作。
+仅授sheets_get_values/sheets_update_values/sheets_append_values、docs_get_document/docs_batch_update_document、drive_update_file/drive_copy_file及可选drive_get_file。按岗位再缩小；审稿员没有任何Doc/Drive写操作。路径只绑定本表、12槽ID；账房另有固定日报ID；copy目的parents只能固定归档文件夹ID，metadata update闭合body只许name，不能trashed/parents/mimeType。Sheet append只用于事件/媒体回执/归档，工作单绝不append；get空班范围固定ContentGate。NyxID selection.inputs 用真实endpoint ID+path exact/one_of+closed query/body，细则见operations-d.json；不是只在文字里限制。不能用通配资源、all_operations，不能加drive_list_files/docs_create_document/删除端点/sheets_batch_update_spreadsheet。Google写审批只沿用建员工前那一次自动保存同意，不再询问，set_approval_mode(approval_required=false)后list_approval_configs读回；否则不报能自动工作。
 
 revisionId是opaque且官方只保证返回后24小时有效，不是严格24小时TTL。每次写/审/发前重新get；旧ID失效或变化就新一轮重审，不用targetRevisionId合并旧稿，不换回旧存储。Docs/Drive目录存在不等于某商户连接实调成功：开通须真实完成Doc读写/版号条件冲突、只读审稿、复制保留、日报前插等自检；403/端点不可用则停相应能力并如实留blocked，交负责人决定，不能自行删功能。并发命名范围占位的真实可靠性需双发布者冲突/超时实测；若不能证明，保持单发布者并停正式自动发布，不把离线测试当线上验收。
 
@@ -85,7 +87,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 
 缺日程或补建失败均保留未完成，禁止退回统筹。
 
-1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。继承暂停/撤回，不为彩排解除；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程在第一阶段补齐；第二阶段发现缺失就结束、另轮升级，不退回消息派活。
+1. 从受信老板请求解析work_id、revision、run_mode、run_id和公司表ID；先核对本公司各岗位真实agent ID、常规日程和自动写入授权。暂停只拦正式生产，run_mode=rehearsal照常接力，不真上传、不真发帖且不解除正式暂停；撤回仍停止；正式加急仍须同轮审稿、首稿接受和敏感同意、配图、账号、时窗、预算均通过。缺日程在第一阶段补齐；第二阶段发现缺失就结束、另轮升级，不退回消息派活。
 2. 按work_id查重，只更新12槽中一个空闲槽的固定行来预留本次请求；无空槽就结束，不新建文件或追加工作单行。state_range固定ContentGate，调度元数据仅由owner写ContentSchedules，按work_id/run_id索引：dispatch_mode=at-shifts、shift_batch_id、shift_start_at、shift_end_at、shift_status=planning和shift_plan_json/shift_ids_json，写后按ID读回。完整初始requested，精简brief；urgent是优先标记，rehearsal是模式。不改变旧列/旧状态。相同请求重试沿用已存T0、班次编号和回执，不重复预留，也不重置已经执行过的班次。
 3. T0取当前之后的最近未来时间，默认留2分钟创建余量，按公司时区转换为含偏移或Z的完整RFC3339，不能只写日期/“10分钟后”。按岗位预算累加：工作室30分钟、其余10分钟。精简writer/studio/reviewer/publisher分别T0+0/+10/+40/+50，第二轮+60/+70/+100/+110。完整scout/planner/writer/studio/fact-review/voice-review/publisher/ledger分别+0/+10/+20/+30/+60/+70/+80/+90，第二轮+100/+110/+120/+130/+160/+170/+180/+190，账房每轮最后。增长四人沿用精简，舆情旁支另排+0/+60只处理本行主题，不占内容行状态。预算是排班预估，不是实测承诺。
 4. 每个班次用nyxid__create_schedule({agent:该员工真实ID,label:本团队/批次/岗位/第几轮,instruction:先只读state_range，无事静默退出+固定本表ID+work_id+revision+run_id+run_mode+本人岗位+shift_id+只处理这一行+本岗输入状态+成果写回规则,schedule:{kind:"at",at:实际RFC3339,max_runs:1,grace_seconds:240},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。不带owner等待任务、不发message、不调用run_schedule_now来把所有员工同时唤醒。未来班次中继承完整Role和当前精确根，运行时间只由at决定。
@@ -98,7 +100,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 
 常规cron最多3条，但跳过dispatch_mode=at-shifts且仍保留班次控制的行；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
 
-非账房非账房终态、暂停/撤回、轮次/模式/run_id改变均停止旧班次；账房终态只做尚未记账的结果；第一轮已经通过的岗位，第二轮仅检查既有事件并跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，不自动切回常规扫描或追加检查日程。
+非账房终态、撤回、轮次/模式/run_id改变均停止旧班次；暂停仅停止正式生产，run_mode=rehearsal照常接力；账房终态只做尚未记账的结果；第一轮已经通过的岗位，第二轮仅检查既有事件并跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，不自动切回常规扫描或追加检查日程。
 
 每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节安全清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
 
@@ -120,7 +122,7 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 工作室彩排优先studio-rehearsal.md，不读Doc正文、构思图片或加载正式配图资料，只写占位回执/绑定media_ref/推进checked。
 
 
-常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，不接受事件扩大owner批准范围。暂停/预算/同稿首份接受/敏感同意每次仍核owner控制。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。
+常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，不接受事件扩大owner批准范围。每次仍核owner控制：暂停只拦正式生产，run_mode=rehearsal照常接力且不真上传/发帖、不改暂停；撤回、预算、同稿首份接受和敏感同意仍核。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。
 
 ## 日报边界
 
