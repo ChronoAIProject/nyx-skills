@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-handoff-workflow
 description: 按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。
-version: '1.27'
+version: '1.28'
 metadata:
   category: plain
   tag:
@@ -38,7 +38,7 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、revision-binding.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
 
 升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
