@@ -47,6 +47,24 @@ def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False
     validate_question(text)
     return text
 
+def validate_setup_consent(text):
+    """Accept the displayed proposal with compatible usage qualifications.
+
+    'X仅用于核对账号' is already the exact read-only get_me purpose; it does
+    not prohibit the native idle grant -> immediate operations setup sequence.
+    Explicit refusal, account changes and incompatible restrictions still stop.
+    """
+    import re
+    answer=re.sub(r'\s+','',text).replace('ｘ','X').replace('x','X')
+    if not answer.startswith('同意') or any(w in answer for w in ('不同意','只同意','仅同意','但是','但不','不使用','不用X','不用Google','不同账号','换账号')):
+        raise ValueError('explicit agreement to combined proposal required')
+    remaining=re.sub(r'X(?:仅|只)用于(?:核对账号|读取当前账号|账号核验)','',answer)
+    remaining=re.sub(r'Google(?:仅|只)用于(?:本工作区|新工作区|这个工作区)(?:自动保存|保存成果)','',remaining)
+    if re.search(r'(?:仅|只)用于',remaining):
+        raise ValueError('purpose restriction differs from setup contract')
+    return text
+
+
 def pending_choice(text):
     # Generic permission to finish setup never selects a work/report schedule.
     return ('标准做法' in text or text.strip() in ('彩排','先彩排','先做内部彩排','加急','好了','好','继续','同意','同意自动保存'))
@@ -65,6 +83,16 @@ def owner_setup_guard(call,resources,*,initializing=False,allow_regular=False):
         if name in ('create_schedule','update_schedule') and not allow_regular:
             raise ValueError('wait for all authorization and owner choices before cron')
         if any(b in tool for b in BANNED):raise ValueError('no groups, relay or polling')
+        if name=='docs_create_document':
+            body=args.get('body',args)
+            titles={f'社媒运营｜稿件｜槽{i:02d}（空）' for i in range(1,13)}|{'社媒运营｜日报'}
+            if not initializing or set(body)!={'title'} or body['title'] not in titles:
+                raise ValueError('owner may create only prescribed empty resource Docs')
+        if name=='drive_copy_file':raise ValueError('owner cannot copy content Docs during setup')
+        if name=='drive_create_file':
+            body=args.get('body',args)
+            if not initializing or body.get('mimeType')!='application/vnd.google-apps.folder':
+                raise ValueError('no extra content file creation during setup')
         if name=='docs_batch_update_document':
             body=args.get('body',args)
             header=[{'insertText':{'location':{'index':1},'text':HEADER}}]
@@ -146,6 +174,7 @@ class FreshSetup:
         if stage=='workspace':
             if not (any(word in text for word in ('另建','新建','从零')) or ('新' in text and '沿用' in text)):raise ValueError('explicit fresh workspace choice required')
             s['workspace_choice']=text
+            s['topic_request']=dict(owner_words=text,execution='employee-schedules-only')
             # Resolve an already connected account, but do NOT ask a separate
             # account question. The one displayed proposal binds both services.
             account=copy.deepcopy(self.bundle.get('x_account') or self.read_x_account(self.call))
@@ -159,14 +188,7 @@ class FreshSetup:
             return self._reply(consent_question(account))
         if stage=='consent':
             if not s.get('consent'):
-                # Semantic affirmative to the displayed combined proposal: a
-                # shorter '同意自动保存' accepts that proposal too. Never infer
-                # approval from template selection, '是', '继续', a quote, or
-                # a negative/limited answer. No exact magic phrase requirement.
-                answer=text.strip()
-                import re
-                if (not re.match(r'^同意',answer) or any(w in answer for w in ('不同意','只同意','仅同意','但是','但不','不使用','不用X','不用 X','不同账号'))):
-                    raise ValueError('explicit agreement to combined proposal required')
+                validate_setup_consent(text)
                 s['consent_evidence']=dict(scope=copy.deepcopy(s['consent_scope']),question=s['consent_question'],owner_reply=text)
                 account=dict(s['pending_x_account'],confirmed=True)
                 self.bundle['x_account']=account;s['x_account']=copy.deepcopy(account)
