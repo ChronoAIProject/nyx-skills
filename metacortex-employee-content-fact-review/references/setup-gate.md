@@ -1,12 +1,12 @@
-> 开通先执行setup-policy.md：选题只登记、只建模板空资源；先授权紧接着收窄落实本次同意，相容的“仅用于核对账号”不导致暂停；建队成功只回固定继续句。
+> 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定继续句。
 
 > 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.drive_version；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
 
-> Google、X实际账号、本工作区和自动保存只按connections-reporting.md合并确认一次；持久保存consent_evidence，不能从模糊自动保存同意推导未展示的权限，也不另问接入顺序或X账号。遵守真实平台action card。
+> 老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。按connections-reporting.md记录实际账号、工作区及consent_evidence。
 
-> 对老板的回复先遵守onboarding-replies.md：最初一次合并同意已覆盖后续标准配置，整个开通只问一次；技术步骤仅内部执行，不向老板讲机制或再要同意。建好只回固定“继续”句，就绪只回固定“彩排”句。
+> 对老板的回复按onboarding-replies.md使用本阶段固定句；建好回“继续”句，就绪回“彩排”句。
 
-完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；首次合并同意沿用，不重问X或接入机制。
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；同意记录按当前setup_stage沿用。
 
 > 先按connections-reporting.md核实X账号、发布员只读授权与真实汇报目的地；这是就绪硬门禁。
 
@@ -16,18 +16,19 @@
 
 一次完整精确preview按(root GUID,version)复用；共享依赖pin已由preview核实就不另preview每个依赖。已知工具名直接使用，不反复search_tools；工具确实未暴露时只发现一次并复用。get_agent_skills每岗只保留写前revision与写后完整核对；权限回合只做一次限定pin/revision探测，变化才处理，不能反复全量读。新员工在spawn直接写完整description/persona，不立即update同一内容。完整员工资料沿用既有真实读取方法，全队完整结果本地按ID核对；不发明get_subagent或list过滤参数，读不全不报成功。所有真实分片/outline/source分页必须读完，每(ref,part)及同源offset只读一次；SetupReads是离线参考，不是新工具。
 
-### 新员工授权的唯一顺序（平台机制，不再询问老板）
+### 新员工服务配置步骤
 
-使用老板已经连接好的Google Workspace连接ID。不要要求另连“专用Google账号”，不发connect链接作为绕行；只有现有连接确实失效才按实际缺项处理。“按标准做法配好”不等于选了工作频率或汇报时间，这两项仍各问一句并等回答。
+老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。
 
-先grant紧接着限定operations是落实本次同意的标准做法，不违背老板限定；X仅用于核对账号与只读get_me相容，不能因此暂停或解释。NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报existing service grant；grant_subagent和REST set_agent_grants都不能原子携带owner operations。不要尝试未支持字段，不现场读平台源码或为此停下来问老板。
+1. 读取已有Google连接、已确认X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
+3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
+4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。
+5. 完整分页读回到complete=true，逐项比较全部endpoint_ids、inputs、range、documentId、fileId、query/body和新revision；运行check_coverage及verify_setup，保存原生证据和本岗checkpoint，再处理下一岗。每个结果页/分片读一次并共享。
+6. 发布员同时按connections-reporting.md配置已确认X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。
+7. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。
 
-1. 创建时services=[]、不传task，保存原生idle回执；在授权前复用完整员工资料、班次和接入清单，确认本团队无运行/排队任务、无日程、无群或频道入口。尚未就绪不能叫员工工作。已在运行的旧团队走暂停入口后的升级路径。
-2. 老板已经同意自动保存，按现有连接set_approval_mode(false)并list_approval_configs读回false。逐岗（不是先授全部人）：nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false}) → nyxid__get_agent_operations完整取得目录和revision → 本岗完整12槽selection离线预检 → nyxid__set_agent_operations携expected_revision，all_operations=false → 完整分页读回并逐项资源门禁。目录和结果分片只读一次、复用证据。本岗限定核实后才给下一岗grant；成功岗checkpoint续做只探测、不重新授权。
-3. 最初一次合并同意已覆盖本工作区、已确认Google/X连接的后续标准配置；这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。只在内部执行并核对，不另造确认问句或转述工具/源码机制。若实际失败则维持无入口、无任务、无日程，保存断点并有限重试；只有原生真实返回必要action card才按其要求处理，不能绕过，也不能凭空假设。全部岗位通过前绝不排班或派活。
-4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“每天 21:00 NyxID 手机推送”与“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程并读回；成功只回“团队已经就绪，回我『彩排』就开始”，立即结束，不另列过程。
-
-离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.27.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
+bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。
 
 > 从零开通先读onboarding.md，严格按“同意→建队并结束→老板继续→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
@@ -54,7 +55,7 @@
 
 只用content_resources.ranges_for生成：GET读取ContentGate、必要控制/日志和12个ContentOrderNN整槽；不再GET Tail/Identity/State/Claim/Lease/Attempts/Refs/Outcome分段名。所有写后核对、租约/认领核对都GET ContentOrderNN整槽，并保留input_binding，PUT仍分两格、State最后提交，不合并宽写。GET每岗18值（账房19），PUT84，append按岗位1–2；每个exact是单个值，每个one_of最多90（NyxID原生100，预留10），documentId/fileId等所有规则也递归核对。不可重复endpoint或拆成无输入限制的显式rules绕过上限。
 
-升级先暂停本团队运行入口，按call-budget.md读取或轻量核对各员工本Google连接的完整旧selection和revision，复用本轮证据。用migrate_operations按rulesByRole生成12槽完整集合，一次set_agent_operations(selection.expected_revision=刚读revision,all_operations=false,endpoint_ids=本岗全部必需端点,rules=[],inputs=完整生成值)替换；不与旧值取并集，不按当前03槽修补，不只修情报员。其他服务不动，旧Doc和业务记录不动。完整分页读回必须逐项等于生成值，包括全部range/documentId/fileId/query/body，并核对新revision；缺端点先补齐目录发现再整组提交，截断、冲突、部分保存或缺槽均不建班、不报完成。所有员工通过verify_setup后才恢复入口和安排班次。已记录的自动保存同意直接沿用，不再请求授权同意。
+升级先暂停本团队运行入口，按call-budget.md读取或轻量核对各员工本Google连接的完整旧selection和revision，复用本轮证据。用migrate_operations按rulesByRole生成12槽完整集合，一次set_agent_operations(selection.expected_revision=刚读revision,all_operations=false,endpoint_ids=本岗全部必需端点,rules=[],inputs=完整生成值)替换；不与旧值取并集，不按当前03槽修补，不只修情报员。其他服务不动，旧Doc和业务记录不动。完整分页读回必须逐项等于生成值，包括全部range/documentId/fileId/query/body，并核对新revision；缺端点先补齐目录发现再整组提交，截断、冲突、部分保存或缺槽均不建班、不报完成。所有员工通过verify_setup后才恢复入口和安排班次。按已保存consent_evidence继续本阶段配置。
 
 日志门禁只读同一次sheets_get_spreadsheet的namedRanges及sheets.properties(sheetId,title,gridProperties(rowCount))，将标题→rowCount传verify_setup.sheet_row_counts。三处日志仅限本表对应分页A:R/A:O/A:D，追加仍RAW+INSERT_ROWS一行，追加后用同名范围GET按事件ID核对；不把返回updatedRange改作员工调用路径。已有有限行尾只要等于当前整页就是合法，不为表示差异写Google；短于整页、错页、错列或重复名必须拒绝，不以保护规则或网络问题猜测通过。
 
