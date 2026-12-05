@@ -2,7 +2,7 @@ role: content-ledger
 title:
   zh: 内容账房
   en: Content ledger
-status: draft-1.31-not-published
+status: draft-1.32-not-published
 employee_count: 1
 spawn:
   name: content-ledger
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-ledger
-  version: '1.31'
+  version: '1.32'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
