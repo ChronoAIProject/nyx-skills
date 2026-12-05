@@ -36,6 +36,7 @@ ENDPOINTS = {
     'sheets_append_values': ('POST', '/v4/spreadsheets/{spreadsheetId}/values/{range}:append'),
     'docs_get_document': ('GET', '/v1/documents/{documentId}'),
     'docs_batch_update_document': ('POST', '/v1/documents/{documentId}:batchUpdate'),
+    'drive_get_file': ('GET', '/drive/v3/files/{fileId}'),
     'drive_update_file': ('PATCH', '/drive/v3/files/{fileId}'),
     'drive_copy_file': ('POST', '/drive/v3/files/{fileId}/copy'),
 }
@@ -189,6 +190,10 @@ def runtime_calls(role, resources):
                 else:
                     edits = ([{'deleteContentRange': {'range': {'startIndex': 12, 'endIndex': 14}}}, {'deleteNamedRange': {'namedRangeId': 'old-intent'}}] if role=='ledger' else [{'deleteContentRange': {'range': {'startIndex': 12, 'endIndex': 14}}}, {'insertText': {'location': {'index': 12}, 'text': '正文\n'}}])
                 add(tool, {'documentId': doc}, body={'requests': edits, 'writeControl': {'requiredRevisionId': 'native-revision'}})
+        elif tool == 'drive_get_file':
+            from content_docs import DRIVE_FIELDS
+            for doc in resources['slot_doc_ids']+([resources['daily_doc_id']] if role=='ledger' else []):
+                add(tool, {'fileId': doc}, {'fields': DRIVE_FIELDS})
         elif tool == 'drive_update_file':
             for doc in resources['slot_doc_ids']:
                 add(tool, {'fileId': doc}, {'fields': 'id,name'}, {'name': '社媒运营｜稿件｜槽01（空）'})
