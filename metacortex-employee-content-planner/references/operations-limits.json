@@ -3,17 +3,18 @@
   "rulesByRole": {
     "fact-review": {
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
@@ -39,6 +40,7 @@
           "basis": "社媒运营｜稿件｜前缀约10+work_id64+分隔2+短标题80=156，余量至160；空槽名更短"
         }
       },
+      "drive_get_file": {},
       "drive_update_file": {
         "inputs.body.properties.name": {
           "max_length": 160,
@@ -48,30 +50,31 @@
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
     "planner": {
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
@@ -87,81 +90,86 @@
         }
       },
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
     "reviewer": {
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
     "scout": {
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
     "studio": {
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
     "voice-review": {
       "docs_get_document": {},
+      "drive_get_file": {},
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     },
@@ -177,6 +185,7 @@
         }
       },
       "docs_get_document": {},
+      "drive_get_file": {},
       "drive_update_file": {
         "inputs.body.properties.name": {
           "max_length": 160,
@@ -186,14 +195,14 @@
       "sheets_append_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 512,
-          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+JSON约64=448；完整回执在媒体页，事件仅引用；最多18格一行"
+          "basis": "追加索引单格：短建议≤400+问题编号/元数据≤112；draft_ref的128+256+20+JSON约80=484；完整回执在媒体页，事件仅引用；最多18格一行"
         }
       },
       "sheets_get_values": {},
       "sheets_update_values": {
         "inputs.body.properties.values.items.items": {
           "max_length": 768,
-          "basis": "状态索引单格：doc_id≤128+revisionId≤256+JSON键/转义约64=448；媒体/事件/绑定引用留至768；两格一行，不存正文"
+          "basis": "状态索引单格：doc_id≤128+revisionId≤256+drive_version≤20+JSON键约80=484；媒体/事件/绑定引用留至768；两格一行，不存正文"
         }
       }
     }
