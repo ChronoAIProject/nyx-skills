@@ -6,13 +6,18 @@ def rehearsal_studio(call, item, *, owns, advance):
     required = ('spreadsheetId', 'slot', 'work_id', 'revision', 'run_id', 'account', 'claim_token', 'draft_ref', 'actor_id')
     if any(not item.get(k) for k in required) or item.get('run_mode') != 'rehearsal' or not owns():
         raise ValueError('verified current rehearsal claim required')
-    ref = item['draft_ref']
+    # A fresh dict copied from the slot, never reconstructed opaque values.
+    ref = dict(item['draft_ref'])
+    from content_docs import verify_binding
+    canonical = dict(item,doc_id=item.get('doc_id',ref.get('doc_id')))
+    verify_binding(canonical,*item.get('binding_refs',()))
     if set(ref) != {'doc_id', 'revisionId'} or not all(ref.values()): raise ValueError('upstream draft_ref required')
     eid = f"{item['work_id']}/{item['revision']}/{item['run_id']}/image/studio"
     receipt = dict(event_id=eid, rehearsal=True, runtime='rehearsal-placeholder', run_id=item['run_id'],
         account=item['account'], sha256=REHEARSAL_SHA, asset='package:references/rehearsal-placeholder.png.b64',
         media_id=None, expires_at=None, ocr='not-run-rehearsal', visual='not-run-rehearsal', draft_ref=ref)
     import json
+    # The same canonical object feeds BOTH independent receipt rows.
     media = [eid, item['work_id'], str(item['revision']), json.dumps(ref), 'not-run-rehearsal', receipt['asset'], REHEARSAL_SHA, 'not-run-rehearsal', 'not-run-rehearsal', item['account'], '', '', 'rehearsal-placeholder', 'rehearsal', item['run_id']]
     event = [eid, item['work_id'], str(item['revision']), 'studio', item['actor_id'], 'image', str(item.get('at','')), 'rehearsal', item['run_id'], '', '', '', '', json.dumps(ref), '', item['claim_token'], str(item.get('state_version','')), json.dumps({'media_ref':eid,'rehearsal':True})]
     def read_rows(rng):
@@ -20,6 +25,7 @@ def rehearsal_studio(call, item, *, owns, advance):
         if not isinstance(result, dict) or result.get('truncated') or result.get('ref') or not isinstance(result.get('values', []), list):
             raise ValueError('complete receipt readback required')
         return result.get('values', [])
+    verify_binding(canonical,json.loads(media[3]),json.loads(event[13]))
     from content_limits import validate_call
     from operations_validator import guard_request
     # Validate both complete rows before either append, so a compact event can
