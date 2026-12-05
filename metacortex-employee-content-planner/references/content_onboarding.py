@@ -5,6 +5,7 @@ onboarding.md and adapters must supply complete real API readbacks. State is
 persisted by the existing owner control-record adapter between owner turns.
 """
 import copy
+from content_connections import discover_report_options,confirmed_account,configure_publisher_x,verify_publisher_x,reporting_question,choose_report,bind_report_delivery
 from content_phases import BANNED,VERIFIED,onboarding_phase,seal_upgrade_checkpoint
 from content_resources import migrate_team_operations,bootstrap_team_operations,verify_setup
 try:
@@ -13,7 +14,7 @@ except ModuleNotFoundError:
     from schedule_reconcile import reconcile,ROLE_SETS
 
 FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我「每天三轮」或你想要的时间就行。'
-REPORTING='你想什么时候、多久收到一次汇报，发到哪里？回我「每天21点，发这里」就行，也可以回「不用汇报」。'
+REPORTING='目前没有可用的汇报位置，先不用汇报好吗？回我「不用汇报」就行。'
 READY='团队已经就绪，回我「彩排」就开始'
 BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
 
@@ -63,11 +64,12 @@ class FreshSetup:
     schedule_specs resolves the actual saved owner
     frequency/report choice into cron specs (including ledger delivery).
     """
-    def __init__(self,state,bundle,call,*,authorize,build_team,schedule_specs,persist,mode='full',owner_agent_id):
+    def __init__(self,state,bundle,call,*,authorize,build_team,schedule_specs,persist,read_x_account,discover_reports=discover_report_options,mode='full',owner_agent_id):
         self.state=state;self.bundle=bundle;self.call=owner_setup_guard(call,bundle['resources'])
         self.cron_call=owner_setup_guard(call,bundle['resources'],allow_regular=True)
         self.authorize=authorize;self.build_team=build_team;self.schedule_specs=schedule_specs;self.persist=persist
         self.mode=mode;self.owner=owner_agent_id
+        self.discover_reports=discover_reports;self.read_x_account=read_x_account
         members=bundle['members']
         if {m['role'] for m in members}!=ROLE_SETS[mode] or len({m['subagent'] for m in members})!=len(members):
             raise ValueError('complete distinct team required')
@@ -83,6 +85,13 @@ class FreshSetup:
                       actual_rules=evidence['operationsEvidence'][member['subagent']]['rules'])
             gates[member['subagent']]=verify_setup(**args)
         return gates
+    def _publisher(self):return next(m for m in self.bundle['members'] if m['role']=='publisher')
+    def _report_options(self):
+        executor=next(m['subagent'] for m in self.bundle['members'] if m['role']==('ledger' if self.mode=='full' else 'publisher'))
+        options=self.discover_reports(self.call,executor)
+        if not options or not any(o['deliver_to'] is None for o in options) or any(o['executor']!=executor for o in options):
+            raise ValueError('actual employee deliverability evidence required')
+        return options
     def handle(self,text):
         s=self.state;stage=s['stage']
         if stage=='ready':raise ValueError('setup ended; next owner turn uses action_phase')
@@ -91,7 +100,20 @@ class FreshSetup:
             return dict(end_turn=True,reply='沿用公司资料，用新的工作单从零组建团队吗？回我「沿用品牌，新建工作单」就行。')
         if stage=='workspace':
             if not ('新' in text and ('沿用' in text or '从零' in text)):raise ValueError('explicit fresh workspace choice required')
-            s.update(stage='consent',workspace_choice=text);self._save()
+            s['workspace_choice']=text
+            if not self.bundle.get('x_account',{}).get('confirmed'):
+                account=self.read_x_account(self.call)
+                if not all(account.get(k) for k in ('service_id','id','username')):raise ValueError('real connected X account required')
+                s.update(stage='account',pending_x_account=account);self._save()
+                return dict(end_turn=True,reply='团队会使用X账号 @'+account['username']+'，是这个吗？回我「是」就行。')
+            confirmed_account(self.bundle['x_account']);s['x_account']=copy.deepcopy(self.bundle['x_account'])
+            s['stage']='consent';self._save()
+            return dict(end_turn=True,reply='要让团队自动保存工作成果吗？回我「同意自动保存」就行。')
+        if stage=='account':
+            if text.strip() not in ('是','是的','对','确认'):raise ValueError('wait for actual account confirmation')
+            account=dict(s['pending_x_account'],confirmed=True)
+            self.bundle['x_account']=account;s['x_account']=copy.deepcopy(account)
+            s['stage']='consent';self._save()
             return dict(end_turn=True,reply='要让团队自动保存工作成果吗？回我「同意自动保存」就行。')
         if stage=='consent':
             if not s.get('consent') and '同意' not in text:raise ValueError('automatic save requires owner consent')
@@ -131,6 +153,7 @@ class FreshSetup:
                 # already false means do not write set_approval_mode again.
                 if self.authorize(shared) is not True:raise ValueError('automatic save not verified')
                 s['resource_gates']=self._gates(bootstrap=True)
+                configure_publisher_x(shared,self._publisher(),self.bundle['x_account'],s.setdefault('publisher_x',{}))
             except Exception:
                 self._save();raise
             s['stage']='frequency';self._save()
@@ -138,21 +161,30 @@ class FreshSetup:
         if stage=='frequency':
             if pending_choice(text):return dict(end_turn=True,reply=FREQUENCY)
             if not text.strip():raise ValueError('wait for frequency answer')
-            s.update(work_frequency_choice=text,stage='reporting');self._save()
-            return dict(end_turn=True,reply=REPORTING)
+            s.update(work_frequency_choice=text,stage='reporting',report_options=self._report_options());self._save()
+            return dict(end_turn=True,reply=reporting_question(s['report_options']))
         if stage!='reporting':raise ValueError('unknown setup stage')
-        if pending_choice(text):return dict(end_turn=True,reply=REPORTING)
+        if pending_choice(text):return dict(end_turn=True,reply=reporting_question(s['report_options']))
         if not text.strip():raise ValueError('wait for reporting answer')
-        s['reporting_choice']=text
+        try:selection=choose_report(text,s['report_options'])
+        except ValueError:return dict(end_turn=True,reply=reporting_question(s['report_options']))
+        # Re-read live route evidence before scheduling; never fall back to web
+        # thread or silently use a different destination after owner selection.
+        current=self._report_options()
+        if not any(o['label']==selection['label'] and o['deliver_to']==selection['deliver_to'] for o in current):
+            s['report_options']=current;self._save()
+            return dict(end_turn=True,reply=reporting_question(current))
+        s['reporting_choice']=text;s['report_selection']=selection
         # Across owner turns verify prior success using live snapshot; changed
         # scopes are fully repaired/read before any cron, never trusted blindly.
         s['resource_gates']=self._gates()
-        specs=self.schedule_specs(s['work_frequency_choice'],s['reporting_choice'])
+        verify_publisher_x(self.call,self._publisher(),self.bundle['x_account'],s['publisher_x'])
+        specs=bind_report_delivery(self.schedule_specs(s['work_frequency_choice'],s['reporting_choice']),selection)
         b=self.bundle
         def setup(shared):
             ids=reconcile(shared,specs,mode=self.mode,owner_agent_id=self.owner)
             s['regular_schedule_ids']=ids
-            cp=seal_upgrade_checkpoint(b['members'],b['resources'],s['operations'],b['pins'],specs)
+            cp=seal_upgrade_checkpoint(b['members'],b['resources'],s['operations'],b['pins'],specs,publisher_x=s['publisher_x'])
             s.update(checkpoint=cp,stage='ready');self._save()
             return dict(dict.fromkeys(VERIFIED,True),checkpoint=cp)
         result=onboarding_phase(self.cron_call,setup,action='rehearsal',owner_agent_id=self.owner,
