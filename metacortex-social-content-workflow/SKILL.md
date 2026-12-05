@@ -1,14 +1,14 @@
 ---
 name: metacortex-social-content-workflow
 description: 旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。
-version: '1.28'
+version: '1.30'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-team-setup@1.28
+  - metacortex-content-team-setup@1.30
 ---
 
 ## Overview
@@ -19,11 +19,25 @@ metadata:
 
 ## Approach
 
-1. **说明新的分工** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。只说明可以换成四位或八位各司其职的同事，先保留现有内容记录。更新和安排彩排分两次对话；更新好先结束，下一次说彩排再安排。
-   Uses: metacortex-content-team-setup
-2. **等你选择** 你想用四位同事还是完整八位团队？直接回我“四位”或“八位”就行。
+1. **确认目标与工作区** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。完整版、精简版、增长及兼容入口共用本顺序，先读references/setup-sequence.md。品牌例只用本商户或中性写法；每问附可照抄回答。改现有团队还是另建一支？回我「沿用品牌，新建工作单」或「更新现有团队」就行。已有团队更新与彩排分轮；只更新不提彩排。
    Uses: metacortex-content-team-setup · Asks you
-3. **按选择安排** 同意后按相应团队建立和核对各位同事，不继续原来的单人包办安排。
+
+2. **连接工作账号** 沿用已有Google、X、配图及公司资料，不另连专用账号；先核实X账号，请你确认实际用户名，确认过就沿用。要让团队自动保存工作成果吗？回我「同意自动保存」就行。整个开通只问这一次，已同意直接沿用。先彩排只记录首轮模式，不立即开跑，不跳过开通。
+   Uses: metacortex-content-team-setup · Asks you
+
+3. **建好各位同事** 最初自动保存同意已覆盖后续准备，不再征同意或解释机制。同意这轮只建好员工并确认职责；整条回复只用“团队已经建好，回我『继续』我把大家的工作安排好”，本轮结束。等下一轮“继续”才执行下一步，不合并回合。不建群、不群聊或私信派活、不代写业务材料。
+   Uses: metacortex-content-team-setup
+
+4. **配齐后才问节奏** 内部按setup-gate.md逐岗配齐Google全部12槽；发布员必须同时配齐已确认X账号的GET /users/me只读授权并完整核对，保存独立publisher_x。两套团队同样必做；缺一不能问频率、建班或说就绪。沿用首次同意，不向老板解释机制、不另问同意。彩排只核既有证明，不补授权、不再问账号。
+   Uses: metacortex-content-team-setup
+
+5. **问工作频率** 只在上步全部通过后问：“先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我『每天三轮』或你想要的时间就行。”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。
+   Uses: metacortex-content-team-setup · Asks you
+
+6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“团队已经就绪，回我『彩排』就开始”，本轮结束。
+   Uses: metacortex-content-team-setup · Asks you
+
+7. **第二阶段：安排后结束** 已就绪后，老板下一轮单独说彩排或加急才执行。轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
    Uses: metacortex-content-team-setup
 
 ## Needs and produces
@@ -33,12 +47,12 @@ Produces: 保留记录的分工迁移安排，不执行单人发布。
 
 ## Details
 
-owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；GET/append范围用resource-table.md；工作单PUT用write-helper.json固定映射；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
-先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"ContentGate"})一次。A/B固定槽/Doc，C/D工作号/轮次，E/F状态/状态序号，G:K认领/租约/次数。没轮到本岗、有有效租约或旧轮次就静默结束，不读references/Doc/整表，不写等待事件。账房仅对实际结果对账，其他岗位终态退出；短班只认instruction指定工作。
+先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"ContentGate"})一次。A/B固定槽/Doc，C/D工作号/轮次，E/F状态/状态序号，G:K认领/租约/次数。没轮到本岗、有有效租约或不同请求就静默结束，不读references/Doc/整表，不写等待事件。账房仅对实际结果对账，其他岗位终态退出；短班只认指定请求，按本槽当前状态处理本岗位的事；revise交写手，退改轮次不跳过。
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、revision-binding.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
