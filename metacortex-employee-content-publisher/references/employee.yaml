@@ -2,7 +2,7 @@ role: content-publisher
 title:
   zh: 发布员
   en: Content publisher
-status: draft-1.24-not-published
+status: draft-1.25-not-published
 employee_count: 1
 spawn:
   name: content-publisher
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.24'
+  version: '1.25'
 service_slugs:
 - api-google-workspace
 - api-twitter
@@ -50,9 +50,7 @@ operation_intent:
   - docs_get_document
   - docs_batch_update_document
   api-twitter:
-  - users_me
-  - get_user_tweets
-  - create_tweet
+  - get_me
 write_approval:
   stage: before-create
   consent: owner-chat
@@ -97,9 +95,12 @@ reporting:
   selection: ask-once-reuse-answer
   allow_none: true
   wait_for_owner_choice: true
-  executor: ledger-if-full-otherwise-publisher-or-owner-readonly
+  executor: ledger-if-full-otherwise-publisher
   agent: owner-selected-report-executor
-  destination: owner-selected-authorized
+  destination: verified-report-employee-route
+  discovery_reference: connections-reporting.md
+  offer_current_web_thread: false
+  mobile_needs_device_evidence: true
   combination_member: defer-to-combination-final-step
   acceptance:
   - actual-trigger
@@ -208,3 +209,13 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
+
+x_account_setup:
+  confirm_at: connect-work-accounts
+  permission_at: next-turn-permissions-with-google
+  endpoint: GET /users/me
+  catalog_operation: get_me
+  selection: exact-read-only
+  complete_readback_required: true
+  checkpoint: publisher_x
+  repair_during_rehearsal: false
