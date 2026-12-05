@@ -47,7 +47,7 @@
 
 ## 账号与投递门禁预算
 
-1.27在1.24分轮上增量计入：授权回合发布员X grant/目录/set/完整读回4次、独有分片4次、有限恢复2次；实际目录若分页或分片更多必须按实计数。频率回答回合新增channel agents/chats两次、最多4独有分片与2次恢复，在问汇报之前完成。最终安排回合重新核两份渠道视图及最多4片、X snapshot一次及最多1片，包含员工汇报安排create/list和结果片4次。开场既有27项账号发现含真实get_me，只在连接工作账号步骤问真实账号；确认回合单独按保存/读回2、分片2、有限恢复2=6次计，不放进建队或授权回合。NyxID通知始终作为可用选项，不探未知设备端点；两份频道视图只用于添加Telegram私聊或群，保守保留已计入的发现、分片及恢复预算。第二阶段只加X轻量探测+1片+1有限恢复；不迁移、不修权限、不再问账号。
+1.27在1.24分轮上增量计入：授权回合发布员X grant/目录/set/完整读回4次、独有分片4次、有限恢复2次；实际目录若分页或分片更多必须按实计数。频率回答回合新增channel agents/chats两次、最多4独有分片与2次恢复，在问汇报之前完成。最终安排回合重新核两份渠道视图及最多4片、X snapshot一次及最多1片，包含员工汇报安排create/list和结果片4次。开场既有27项账号发现含真实get_me，只在连接工作账号步骤问真实账号；确认回合单独按保存/读回2、分片2、有限恢复2=6次计，不放进建队或授权回合。NyxID通知始终作为可用选项，不探未知设备端点；两份频道视图只用于添加Telegram私聊或群，保守保留已计入的发现、分片及恢复预算。第二阶段只加X轻量探测+1片+1有限恢复；只轻量核已保存的X证明。
 
 所有总数由operations_call_budget.py生成，固定场景含旧92班清理、8岗完整Google授权替换和发布员X；每回合仍须严格<200。报告投递实际校验失败、更多真实分页/分片或无界重试不冒充已覆盖；按现有checkpoint恢复，无后台派活或owner核对日程。
 
@@ -56,4 +56,10 @@
 1.27只统一一次自动保存同意与对老板固定结果句；consent_asked随既有checkpoint保存，回复检查为本地纯函数，不新增服务调用或合并开通回合。各构造最坏预算保守维持不变。
 
 
-1.31增加固定Drive元数据只读规则后重新估算：{"upgradeAllScopes": 184, "actionLargeCleanup": 187}；从零各回合：{"opening": 51, "workspaceInitialization": 114, "accountConfirmation": 6, "consentBuildMembers": 147, "consentAllScopes": 154, "frequencyQuestion": 14, "choicesThenRegulars": 58}。已计结果分片和有限重试。accountConfirmation仅作已并入工作区/同意回合的保守记账，不再单问X；原有工作区及建队预算各额外计2次保存/读取。全部门禁仍严格<200。
+1.31增加固定Drive元数据只读规则后重新估算：{"upgradeAllScopes": 184, "actionLargeCleanup": 187}；从零各回合：{"opening": 51, "workspaceInitialization": 114, "accountConfirmation": 6, "consentBuildMembers": 147, "consentAllScopes": 154, "frequencyQuestion": 14, "choicesThenRegulars": 58}。已计结果分片和有限重试。accountConfirmation仅作已并入工作区/同意回合的保守记账，X账号确认与组队同意合并；原有工作区及建队预算各额外计2次保存/读取。全部门禁仍严格<200。
+
+
+1.32把新生成的唯一setup-policy.md源读取明确计入每个owner回合一次，不假定免费加载或藏进旧预算。升级185、旧92班清理及建班188；从零各回合opening52、workspaceInitialization115、accountConfirmation7、consentBuildMembers148、consentAllScopes155、frequencyQuestion15、choicesThenRegulars59。均包含原有分片和有限恢复，再加这一次策略读取，严格小于200。策略和选题检查在本地执行，不添加业务写操作；完整字段核对与失败门禁保持。
+
+
+1.33只调整配置文案、同意事实与离线文案门禁，没有新增原生工具调用。沿用1.32计数：升级185、旧92班清理及建班188；从零52/115/7/148/155/15/59，包含唯一策略读取、结果分片和有限恢复，严格小于200。setup-policy.md本次源文本仍在单个源结果预算内。
