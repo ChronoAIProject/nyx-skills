@@ -14,7 +14,7 @@ owner NyxBot只在开通/经老板授权的升级迁移时建12个单标签页Do
 
 api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fields=revisionId,body(content(endIndex))用于编辑定位；审稿fields=documentId,revisionId,body(content),namedRanges；复核fields=documentId,revisionId,namedRanges。单标签页，suggestionsViewMode=SUGGESTIONS_INLINE；不新增标签页。不使用Drive revision/headRevisionId，也不由模型算SHA、字数或逐字比对副本。所有员工用同一个商户Google连接身份，revisionId不可跨用户比较，且仅对有编辑权的Google身份返回；员工的operations仍可只读。
 
-写手先drive_update_file仅改name，再get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对documentId/版号，把工具返回原值直接存本行draft_ref及draft事件并读回。登记后不再改名/写Doc；没有返回/结果不明先读Doc，禁止盲重写。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
+写手先drive_update_file仅改name，再get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对documentId/版号，把工具返回原值直接存本行draft_ref及draft事件并读回。登记后不再改名/写Doc；没有返回/结果不明先读Doc，禁止盲重写。退改沿用同槽和退回时已加1的revision，写手不再加一次；作废旧审稿、配图绑定和老板批准，按revision-recovery.md重走。
 
 工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
@@ -32,7 +32,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 完整账房每天一次对账；精简由发布员汇报本行结果，owner已选的只读汇报日程可汇总；清槽归档由账房执行，精简可由owner的维护日程执行，绝不把ledger的正文编辑权限授给发布员。日报在固定日报Doc每期用index=1插最前，带新鲜requiredRevisionId，报告窗口作为幂等标识；结果不明先查本期，不能重复插入。Sheet的旧日报页留历史，不再写全文。
 
-仅终态且无unknown/未决publish-intent才归档。先get槽Doc版号r，drive_copy_file(source=本槽ID,body.parents=[固定归档文件夹ID],name=正式稿件名,fields=id,name,parents,webViewLink)。复制成功且parents正确，再get源Doc仍为r，追加归档行并GET ContentArchive按work_id和archive_doc_id读回，才以requiredRevisionId=r清空首行以下、清理旧命名范围；最后get验证只剩固定提示、改回空槽名，按slot核对后按两格范围清理员工字段并以ContentOrderStateNN标free；N由owner清理，旧work_id绑定不复用，A/B不变。保留归档回执和事件。复制无原子revision参数：版本变化/复制结果不明/归档行或清槽读回失败都保留原槽blocked，不凭空宣称已归档，不盲复制或清除，不丢稿。归档是已授权的留存与复用，不执行文件删除/移垃圾箱。
+仅终态且无unknown/未决publish-intent才归档。先get槽Doc版号r，drive_copy_file(source=本槽ID,body.parents=[固定归档文件夹ID],name=正式稿件名,fields=id,name,parents,webViewLink)。复制成功且parents正确，再get源Doc仍为r，追加归档行并GET ContentArchive按work_id和archive_doc_id读回，才以requiredRevisionId=r清空首行以下、清理旧命名范围；最后get验证只剩固定提示、改回空槽名，按slot核对后按两格范围清理员工字段并由write-helper按字段state标free；N由owner清理，旧work_id绑定不复用，A/B不变。保留归档回执和事件。复制无原子revision参数：版本变化/复制结果不明/归档行或清槽读回失败都保留原槽blocked，不凭空宣称已归档，不盲复制或清除，不丢稿。归档是已授权的留存与复用，不执行文件删除/移垃圾箱。
 
 ## 授权与实测兜底
 
@@ -47,7 +47,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 
 ## 一致性门禁
 
-所有Sheets调用只能使用resource-table.md的字面命名范围；GET/PUT/append及读回均从content_resources.py生成。禁止把命名范围拼上!A2:K13或改用A1。建员工后先完成setup-gate.md的12槽/端点/规则匹配，缺失不创建工作班次，不报告完成。
+GET/append使用resource-table.md的字面命名范围；工作单PUT只能用write-helper.json生成的A1对应命名范围（逐字匹配operations），禁止自行拼列/行或把命名范围接!A1。列名/坐标/授权均从content_resources.py生成。建员工后先完成setup-gate.md的12槽/端点/规则匹配，缺失不创建工作班次，不报告完成。
 
 
 ### 写范围与调度隔离
@@ -64,3 +64,9 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 有活后读content-bounds.md：写手整稿4096、日报一期3072，超长先精简后一次重写，禁止拆写规避；Sheet仅短索引。开通/升级按setup-gate.md运行operations_validator完整载荷校验（含每个上限依据及最坏JSON≤64KiB），不能只核one_of。某岗替换失败先完整读回确认已成功岗位，保存checkpoint后停下、不排班；重试只读确认前面成功岗，从失败岗续做，不重复写。
 
 有活后遵守revision-binding.md：只传原始版号，先区分引用抄错与正确Doc实际换版，禁止凭下游抄错的事件推进编辑轮次。
+
+
+工作单任何更新（含认领/退改/完成）只走write-helper.md及content_write.write_fields；输入按列名，原值绑定，固定A1由content_resources生成，写后逐列核对，错一列即停并记真实failed事件。GET/append保留命名范围；PUT用生成的A1对应命名范围，不再手拼两格。升级按同一生成器完整核对全部12槽授权，不按当前槽修补。
+
+
+退改接续必须读revision-recovery.md：按本槽当前状态处理本岗位的事，起始轮次不是相等过滤条件；旧稿通过不使新稿跳过，专用窗口后由常规班次续做。
