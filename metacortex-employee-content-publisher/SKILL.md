@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-publisher
 description: 建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。
-version: '1.25'
+version: '1.26'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.25
-  - metacortex-content-publisher-workflow@1.25
+  - metacortex-content-team-setup@1.26
+  - metacortex-content-publisher-workflow@1.26
 ---
 
 ## Overview

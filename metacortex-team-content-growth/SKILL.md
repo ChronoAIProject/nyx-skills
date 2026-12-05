@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-growth
 description: 内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.25'
+version: '1.26'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.25
-  - metacortex-content-handoff-workflow@1.25
+  - metacortex-content-team-setup@1.26
+  - metacortex-content-handoff-workflow@1.26
   - metacortex-employee-brand-watch@1.7
 ---
 
@@ -40,7 +40,7 @@ metadata:
 5. **安排舆情同事** 建立舆情分析师，持续整理公开口碑，遇到需要公开回应的负面问题先请你决定。
    Uses: metacortex-employee-brand-watch
 
-6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问，只列能收到汇报的位置，请你选时间和位置，也可以“不用汇报”；给一句能照抄的回答。没有可用位置就只问是否“不用汇报”，不默认发到当前对话。选好后建妥各位的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
+6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问：频率选好后必须问汇报，无论网页/API有无频道：回我“每天 21:00 NyxID 手机推送”就行，也可以“不用汇报”。NyxID推送永远可选，不加设备门槛；同时列出已连接且能投递的Telegram私聊或群，等待回答。选好后建妥各位的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-team-setup · Asks you
 
 7. **第二阶段：安排后结束** 团队已就绪后，等你下一轮说彩排或加急才安排。确认团队可用，清理已完成的本团队旧安排，再排两轮员工工作；不给NyxBot自己另排任何核对、收尾或汇报。最后确认无误，只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不建群、不群聊或私信派活、不代写业务材料、不等待，不继续安排日常或汇报。

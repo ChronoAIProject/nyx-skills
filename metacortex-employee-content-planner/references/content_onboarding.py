@@ -14,7 +14,7 @@ except ModuleNotFoundError:
     from schedule_reconcile import reconcile,ROLE_SETS
 
 FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我「每天三轮」或你想要的时间就行。'
-REPORTING='目前没有可用的汇报位置，先不用汇报好吗？回我「不用汇报」就行。'
+REPORTING=reporting_question([])
 READY='团队已经就绪，回我「彩排」就开始'
 BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
 
@@ -88,10 +88,13 @@ class FreshSetup:
     def _publisher(self):return next(m for m in self.bundle['members'] if m['role']=='publisher')
     def _report_options(self):
         executor=next(m['subagent'] for m in self.bundle['members'] if m['role']==('ledger' if self.mode=='full' else 'publisher'))
-        options=self.discover_reports(self.call,executor)
-        if not options or not any(o['deliver_to'] is None for o in options) or any(o['executor']!=executor for o in options):
-            raise ValueError('actual employee deliverability evidence required')
-        return options
+        options=self.discover_reports(self.call,executor) or []
+        if any(o['executor']!=executor for o in options):
+            raise ValueError('report destination must belong to report employee')
+        # A custom/empty channel adapter cannot suppress native notification.
+        from content_connections import report_options
+        defaults=report_options([],[],executor)
+        return [defaults[0]]+[o for o in options if o['deliver_to'] and o['deliver_to'].get('type')!='notification']+[defaults[-1]]
     def handle(self,text):
         s=self.state;stage=s['stage']
         if stage=='ready':raise ValueError('setup ended; next owner turn uses action_phase')
@@ -168,7 +171,8 @@ class FreshSetup:
         if not text.strip():raise ValueError('wait for reporting answer')
         try:selection=choose_report(text,s['report_options'])
         except ValueError:return dict(end_turn=True,reply=reporting_question(s['report_options']))
-        # Re-read live route evidence before scheduling; never fall back to web
+        # Re-read Telegram route evidence before scheduling; notification is always
+        # available. Never fall back to web
         # thread or silently use a different destination after owner selection.
         current=self._report_options()
         if not any(o['label']==selection['label'] and o['deliver_to']==selection['deliver_to'] for o in current):

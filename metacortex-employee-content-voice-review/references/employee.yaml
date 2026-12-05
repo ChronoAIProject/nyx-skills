@@ -2,7 +2,7 @@ role: content-voice-review
 title:
   zh: 语气审稿
   en: Voice reviewer
-status: draft-1.25-not-published
+status: draft-1.26-not-published
 employee_count: 1
 spawn:
   name: content-voice-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-voice-review
-  version: '1.25'
+  version: '1.26'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -92,7 +92,10 @@ reporting:
   destination: verified-report-employee-route
   discovery_reference: connections-reporting.md
   offer_current_web_thread: false
-  mobile_needs_device_evidence: true
+  native_notice_always: true
+  reporting_question_required: true
+  default_answer: 每天 21:00 NyxID 手机推送
+  telegram_groups_allowed: true
   combination_member: defer-to-combination-final-step
   acceptance:
   - actual-trigger
