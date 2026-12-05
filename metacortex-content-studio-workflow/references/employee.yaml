@@ -2,7 +2,7 @@ role: content-studio
 title:
   zh: 配图工作室
   en: Image studio
-status: draft-1.28-not-published
+status: draft-1.30-not-published
 employee_count: 1
 spawn:
   name: content-studio
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-studio
-  version: '1.28'
+  version: '1.30'
 service_slugs:
 - api-google-workspace
 - chrono-sandbox
@@ -23,6 +23,7 @@ actor_key: studio
 allowed_stages:
 - image-request
 - image
+- failed
 handoff:
   to: 事实审稿或综合审稿
   artifact: 成图、替代文字、核对结论与可用媒体凭据
@@ -219,7 +220,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
