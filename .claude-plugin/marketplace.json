@@ -1582,7 +1582,7 @@
       "name": "metacortex-employee-content-ledger",
       "source": "./metacortex-employee-content-ledger",
       "description": "建立一位内容账房，只做内容工作对账和日报，自动交接成果并按你的选择汇报。",
-      "version": "1.26",
+      "version": "1.27",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1592,7 +1592,7 @@
       "name": "metacortex-employee-content-planner",
       "source": "./metacortex-employee-content-planner",
       "description": "建立一位选题员，只把线索变成可写的选题，自动交接成果并按你的选择汇报。",
-      "version": "1.26",
+      "version": "1.27",
       "keywords": [
         "ai-employee",
         "employee"
