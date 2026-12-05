@@ -2,7 +2,7 @@ role: content-reviewer
 title:
   zh: 综合审稿
   en: Content reviewer
-status: draft-1.28-not-published
+status: draft-1.30-not-published
 employee_count: 1
 spawn:
   name: content-reviewer
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-reviewer
-  version: '1.28'
+  version: '1.30'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -22,6 +22,7 @@ actor_key: reviewer
 allowed_stages:
 - review-fact
 - review-voice
+- failed
 handoff:
   to: 发布员
   artifact: 两项独立结论、文图核对与具体修改点
@@ -205,7 +206,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
