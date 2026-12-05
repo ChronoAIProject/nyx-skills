@@ -1,7 +1,7 @@
 ---
 name: metacortex-x-approved-publishing
 description: 经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。
-version: '1.24'
+version: '1.25'
 metadata:
   category: tool-based
   tag:
@@ -22,7 +22,7 @@ metadata:
 
 ## Approach
 
-1. **核对发布账号** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。自动核对你的X账号；没有连接时请你点击授权。
+1. **核对发布账号** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。开通时先核实你的X账号，请你确认实际用户名；确认过就沿用，不等彩排再问。
    Asks you
 2. **检查完整文图** 只接收已经过事实和语气检查的同一份文图，图片不可用就保留不发。
 3. **发布并留下链接** 按所定时间只发一次，核对实际帖子；链接进入你选定时间的汇报，不逐条打扰。
@@ -33,6 +33,8 @@ Needs: 商户X账号、当前文图与双审记录、同账号有效媒体ID。
 Produces: 真实带图帖子链接及核对状态，或未发原因。
 
 ## Details
+
+开通先按references/connections-reporting.md配置发布员所在X连接的原生get_me（GET /users/me）只读grant和精确operations并完整读回，保存已确认账号及独立checkpoint。彩排阶段只轻量核证明，再由发布员get_me核账号；缺项另轮补开通，不能在彩排里临时再问老板权限。
 
 owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
 

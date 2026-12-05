@@ -1,3 +1,5 @@
+> 先按connections-reporting.md核实X账号、发布员只读授权与真实汇报目的地；这是就绪硬门禁。
+
 ## 从零开通分轮硬边界（先于下面授权说明）
 
 同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent并读回，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好，回我『继续』我把大家的工作安排好”，立即结束，零后续工具。老板下一轮回“继续”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
@@ -13,9 +15,9 @@ NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报
 1. 创建时services=[]、不传task，保存原生idle回执；在授权前复用完整员工资料、班次和接入清单，确认本团队无运行/排队任务、无日程、无群或频道入口。尚未就绪不能叫员工工作。已在运行的旧团队走暂停入口后的升级路径。
 2. 老板已经同意自动保存，按现有连接set_approval_mode(false)并list_approval_configs读回false。逐岗（不是先授全部人）：nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false}) → nyxid__get_agent_operations完整取得目录和revision → 本岗完整12槽selection离线预检 → nyxid__set_agent_operations携expected_revision，all_operations=false → 完整分页读回并逐项资源门禁。目录和结果分片只读一次、复用证据。本岗限定核实后才给下一岗grant；成功岗checkpoint续做只探测、不重新授权。
 3. 这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。授权与限制是两个调用，短暂有较宽的服务权限，但grant只更新授权，不创建运行；无任务/日程/入口就不会由本流程触发访问。它不是原子或零风险保证，不声称平台自动暂停。若限制实际失败则维持无入口、无任务、无日程，保存断点并有限重试；平台要求的action card照常处理，不能绕过。全部岗位通过前绝不排班或派活。
-4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“每天21点，发这里”或“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程、读回、就绪并结束。
+4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“不用汇报”或“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程、读回、就绪并结束。
 
-离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.24.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
+离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.25.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
 
 > 从零开通先读onboarding.md，严格按“同意→建队并结束→老板继续→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
@@ -53,3 +55,6 @@ owner写N的请求绑定必须包含work_id；请求与班次映射分别按work
 遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。所有安全门禁保持，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
 
 首次开通解析并持久保存本团队唯一的team_label_prefix（如“店名 完整内容团队｜”，必须以｜结尾）到员工/日程映射；所有员工常规和短班label复用此前缀，不能每轮换写法。前缀与真实成员ID共同限定旧班清理归属，不能要求旧instruction符合新的标记语法。
+
+
+X连接确认、发布员完整只读授权、真实汇报位置三项按connections-reporting.md；任何一项缺失不得报开通完成。
