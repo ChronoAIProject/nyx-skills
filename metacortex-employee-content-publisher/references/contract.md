@@ -1,3 +1,5 @@
+> 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定继续句。
+
 > 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.drive_version；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
 
 > 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
@@ -63,7 +65,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 ## 授权与实测兜底
 
-仅授sheets_get_values/sheets_update_values/sheets_append_values、docs_get_document/docs_batch_update_document、drive_update_file/drive_copy_file及可选drive_get_file。按岗位再缩小；审稿员没有任何Doc/Drive写操作。路径只绑定本表、12槽ID；账房另有固定日报ID；copy目的parents只能固定归档文件夹ID，metadata update闭合body只许name，不能trashed/parents/mimeType。Sheet append只用于事件/媒体回执/归档，工作单绝不append；get空班范围固定ContentGate。NyxID selection.inputs 用真实endpoint ID+path exact/one_of+closed query/body，细则见operations-d.json；不是只在文字里限制。不能用通配资源、all_operations，不能加drive_list_files/docs_create_document/删除端点/sheets_batch_update_spreadsheet。Google写审批只沿用建员工前那一次自动保存同意，不再询问，set_approval_mode(approval_required=false)后list_approval_configs读回；否则不报能自动工作。
+仅授sheets_get_values/sheets_update_values/sheets_append_values、docs_get_document/docs_batch_update_document、drive_update_file/drive_copy_file及可选drive_get_file。按岗位再缩小；审稿员没有任何Doc/Drive写操作。路径只绑定本表、12槽ID；账房另有固定日报ID；copy目的parents只能固定归档文件夹ID，metadata update闭合body只许name，不能trashed/parents/mimeType。Sheet append只用于事件/媒体回执/归档，工作单绝不append；get空班范围固定ContentGate。NyxID selection.inputs 用真实endpoint ID+path exact/one_of+closed query/body，细则见operations-d.json；不是只在文字里限制。不能用通配资源、all_operations，不能加drive_list_files/docs_create_document/删除端点/sheets_batch_update_spreadsheet。Google写审批使用建员工前已保存的consent_evidence，set_approval_mode(approval_required=false)后list_approval_configs读回；否则不报能自动工作。
 
 revisionId是opaque且官方只保证返回后24小时有效，不是严格24小时TTL。每次条件写前重新get当次Docs令牌；旧令牌失效先按Drive-Doc-Drive重新读取，不据此退改。只有Drive version变化才新一轮重审；Drive版本不变时使用新读到的本地令牌，不用targetRevisionId合并旧稿，不换回旧存储。Docs/Drive目录存在不等于某商户连接实调成功：开通须真实完成Doc读写/版号条件冲突、只读审稿、复制保留、日报前插等自检；403/端点不可用则停相应能力并如实留blocked，交负责人决定，不能自行删功能。并发命名范围占位的真实可靠性需双发布者冲突/超时实测；若不能证明，保持单发布者并停正式自动发布，不把离线测试当线上验收。
 
@@ -78,7 +80,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 1. 解析本公司完整成员映射，保留原agent ID、公司事实、已选时区/时间、汇报选择及暂停状态。完整8位、精简4位、增长精简4位另加舆情；单岗入口只核该员工。名单缺失/不唯一先内部定位，不能省岗或让owner顶替。升级逐人重新渲染description/完整Role和persona/完整Persona，核精确pin，继续执行日程核对才算完成。
 2. nyxid__list_schedules({limit:50})不传enabled，读完next_cursor所有分页；如返回ref，用nyxid__read_tool_result读全分片再处理分页。可按agent_id=实际员工UUID逐人过滤补核；列表空表示缺日程，不表示“用消息代替”。响应完整才可判断不存在。按本表ID、本岗位、原schedule_id和instruction核对身份；label相似、控制页旧ID、owner自己的汇报日程都不算员工日程。错执行者的本团队日程须修复；不碰其他业务日程。
 3. 缺少日程即nyxid__create_schedule({agent:实际员工ID,label:本团队岗位唯一名称,instruction:本表ID+本人岗位+输入状态+精确根+每次最多3条+按行读取模式/轮次+本团队身份标记,schedule:{kind:"cron",expression:排班表达式,timezone:公司IANA时区},overlap:"skip",thread_policy:"dedicated",deliver_to:{type:"thread"}})。具体时间读references/schedule-plan.json；先沿用老板已有选择，缺项才问；账房每日一次，不因不用汇报省掉对账日程。增长舆情也要自己的日程。创建不附首发任务。旧日程执行者/指令/overlap不对用nyxid__update_schedule(id,...)修复；重复的本团队工作日程暂停多余项，留一个，不删除、不改无关日程。老板已暂停的保留disabled，缺项补建后立即paused=true且不触发；不得借升级恢复工作。
-4. 创建/修改回执不是最终证据。若本阶段有修改，刷新完整list_schedules；没有修改则复用本阶段已经拼全的清单，不另重读。用该清单逐人按真实id确认source=schedule、delivery.agent_id=该员工ID（不是owner）、delivery.instruction完整含本表/岗位/精确根/状态入口、cron/时区正确、overlap=skip、thread_policy和deliver_to正确，status与老板暂停选择一致；活跃项应有next_runs。每岗唯一常规工作入口；只读汇报不能替代。把每位role/agent_id/schedule_id/实际时间/状态及核对结果保存控制页并读回。任何缺项、读不全、配额失败、创建结果不明都保持setup/upgrade incomplete；先查现有日程再重试，不盲目再建。不得声称完成，不改安全权限或平台额度。老板只听业务结果或一个能做的动作，不听核对过程。
+4. 创建/修改回执不是最终证据。若本阶段有修改，刷新完整list_schedules；没有修改则复用本阶段已经拼全的清单，不另重读。用该清单逐人按真实id确认source=schedule、delivery.agent_id=该员工ID（不是owner）、delivery.instruction完整含本表/岗位/精确根/状态入口、cron/时区正确、overlap=skip、thread_policy和deliver_to正确，status与老板暂停选择一致；活跃项应有next_runs。每岗唯一常规工作入口；只读汇报不能替代。把每位role/agent_id/schedule_id/实际时间/状态及核对结果保存控制页并读回。任何缺项、读不全、配额失败、创建结果不明都保持setup/upgrade incomplete；先查现有日程再重试，不盲目再建。不得声称完成，保留既有权限和平台额度。老板只听业务结果或一个能做的动作，不听核对过程。
 5. 全部成员的设定、pin、独立日程及控制页映射核对通过才可说“已更新到最新版”。工作仍由每人自己的日程运行；不等员工交稿。保留既有汇报时间，未选则马上问一次，不等首份成果。
 
 ### 彩排与加急：两轮专用班次，建好即退出
@@ -104,7 +106,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 
 非账房终态、撤回、work_id/模式/run_id/批次或槽Doc改变均停止旧班次；编辑revision递增不停止同请求；暂停仅停止正式生产，run_mode=rehearsal照常接力；账房终态只做尚未记账的结果；第二轮按当前状态处理本岗；只对同当前revision/draft_ref的既有产物查重，旧稿通过不使新稿跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，窗口结束由常规班次续做，不改模式、不追加检查日程。
 
-每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节安全清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
+每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
 
 老板主动问结果时，NyxBot只读取本行、对应事件和结果，回答已完成的成果及一个必要下一步；不读通知等结束。未完就说实际进度，不能把建好班次说成彩排通过。运行原因与配置证据内部保存。对老板不讲工具、班次ID或版本；对外示例：“彩排已经安排好，团队会接着做，结果会写进日报。”／“彩排走完了，文案、配图和发布检查都通过，内容没有发出。”仅在对应真实结果存在时使用后一句。
 
@@ -138,7 +140,7 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 ### 升级调用预算
 
-遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。所有安全门禁保持，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
+遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。保留全部核对门禁，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
 
 ## 回复与写入：普通来源，不带工具标记
 
@@ -147,7 +149,7 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 用content_output.require_plain检查待发文字；writer、日报和索引写入已接内容护栏。发现污染应先改写为普通来源再完整保存；不能删去必要来源。审稿员/发布员若在原Doc发现标记，拒绝该轮并交写手新一轮修改，不能自己改Doc、复制正文或写快照，也不能在没核对的情况下直接发布。opaque ID/revision不改写，正常URL保留。
 
 
-开通连接账号、发布员X只读授权、汇报选项与目的地按connections-reporting.md执行；开通完成必须包括X GET /users/me的完整授权证明。彩排不再问权限或账号，只轻量核已确认的X连接/账号及snapshot/revision，变化另轮补开通。工作班次deliver_to=thread只留存结果，向老板汇报的员工日程才使用已选且真实可投递的目的地；web/API对话不默认“发这里”。
+开通连接账号、发布员X只读授权、汇报选项与目的地按connections-reporting.md执行；开通完成必须包括X GET /users/me的完整授权证明。彩排只轻量核已确认的X连接/账号及snapshot/revision，变化另轮补开通。工作班次deliver_to=thread只留存结果，向老板汇报的员工日程才使用已选且真实可投递的目的地；web/API对话不默认“发这里”。
 
 
 汇报选择硬规则：频率答复后必须问汇报，网页/API无频道也一样。NyxID手机推送及自身通知永远可用，默认建议可照抄“每天 21:00 NyxID 手机推送”，同时保留“不用汇报”，另列已连接且可投递的Telegram私聊或群。不以设备证据或频道发现结果跳过此问；等待老板明确选择再建员工自己的汇报安排，owner不给自己排汇报。详见connections-reporting.md。
