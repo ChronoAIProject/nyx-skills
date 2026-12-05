@@ -6,3 +6,6 @@
 
 
 工作室在彩排只运行studio-rehearsal.md：不读原稿Doc，不做图意/素材/视觉构思或全文核对；只复制固定清单的占位回执、绑定media_ref并推进checked。后续审稿仍读原Doc。回执标not-run-rehearsal，不能当真图。不会保存或修班次映射。
+
+
+开通连接账号、发布员X只读授权、汇报选项与目的地按connections-reporting.md执行；开通完成必须包括X GET /users/me的完整授权证明。彩排不再问权限或账号，只轻量核已确认的X连接/账号及snapshot/revision，变化另轮补开通。工作班次deliver_to=thread只留存结果，向老板汇报的员工日程才使用已选且真实可投递的目的地；web/API对话不默认“发这里”。
