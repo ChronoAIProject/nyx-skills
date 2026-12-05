@@ -2,7 +2,7 @@ role: content-writer
 title:
   zh: 写手
   en: Content writer
-status: draft-1.28-not-published
+status: draft-1.30-not-published
 employee_count: 1
 spawn:
   name: content-writer
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-writer
-  version: '1.28'
+  version: '1.30'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -21,6 +21,7 @@ scope: 只写有依据的文案和配图说明
 actor_key: writer
 allowed_stages:
 - draft
+- failed
 handoff:
   to: 工作室
   artifact: 文案、逐句证据、配图意图、图上文字和替代文字
@@ -206,7 +207,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
