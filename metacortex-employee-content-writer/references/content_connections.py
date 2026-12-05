@@ -1,7 +1,7 @@
-"""Offline X setup/probe and evidence-based report choices; no network/runtime.
+"""Offline X setup/probe and native notification/report choices; no network/runtime.
 
 Native callers supply the selected connection and complete source readbacks.
-No new API fields/tools, implicit mobile readiness, or current-web-chat route.
+No new API fields/tools or current-web-chat delivery route.
 """
 import copy
 from content_resources import read_operation_pages
@@ -67,30 +67,27 @@ def verify_publisher_x(call,member,account,checkpoint):
     return True
 
 def report_options(channels,chats,executor,*,mobile_evidence=None):
-    """Lists may come from list_channel_agents/list_channel_chats (complete).
+    """Native notification is ALWAYS an available owner reporting choice.
 
-    A Telegram chat must be the owner's private chat, allow proactive posts,
-    use an active bot, and resolve to THIS report employee. Native create also
-    validates its ACL. get_settings has preferences but no registered-device
-    readiness: do not offer notification from that response alone. Optional
-    mobile evidence is a real successful notification delivery for this owner,
-    with current enabled preference/device evidence supplied by an authorized
-    adapter, never an invented native tool or a caller's passed=true boolean.
+    No device/preferences/prior-delivery evidence gate. mobile_evidence is kept
+    only for adapter compatibility and does not determine option availability.
+    Connected Telegram private/group destinations also need the report employee's
+    posting ACL; native create validates it again. Never invent a chat address.
     """
-    bots={b['id']:b for b in channels if b.get('status')=='active'};options=[]
+    options=[dict(label='NyxID 手机推送',deliver_to=dict(type='notification'),executor=executor)]
+    bots={b['id']:b for b in channels if b.get('status')=='active'}
+    counts={'private':0,'group':0};seen=set()
     for chat in chats:
-        bot=bots.get(chat.get('channel_agent_id'))
-        if (not bot or chat.get('platform')!='telegram' or chat.get('kind')!='private'
-                or chat.get('owner') is not True or chat.get('allow_posts') is not True
-                or (chat.get('agent_id') or bot.get('agent_id'))!=executor or not chat.get('id')):continue
-        # Human labels are ordinal, no account/chat ID leaks in owner messages.
-        label='Telegram私聊'+str(len(options)+1)
+        bot=bots.get(chat.get('channel_agent_id'));kind=chat.get('kind')
+        if (not bot or chat.get('platform')!='telegram' or kind not in ('private','group','supergroup')
+                or (kind=='private' and chat.get('owner') is not True)
+                or chat.get('allow_posts') is not True
+                or (chat.get('agent_id') or bot.get('agent_id'))!=executor
+                or not chat.get('id') or chat['id'] in seen):continue
+        seen.add(chat['id']);category='private' if kind=='private' else 'group';counts[category]+=1
+        # Human labels have no account/chat ID, and groups are valid choices.
+        label=('Telegram私聊' if category=='private' else 'Telegram群')+str(counts[category])
         options.append(dict(label=label,deliver_to=dict(type='chat',chat_id=chat['id']),executor=executor))
-    e=mobile_evidence or {}
-    if (e.get('preference_enabled') is True and e.get('registered_device_ids')
-            and e.get('notification_delivery',{}).get('state')=='accepted'
-            and e.get('owner_evidence') and e.get('current_verified') is True):
-        options.append(dict(label='NyxID手机推送',deliver_to=dict(type='notification'),executor=executor))
     options.append(dict(label='不用汇报',deliver_to=None,executor=executor))
     return options
 
@@ -99,8 +96,8 @@ def discover_report_options(call,executor):
     """Only real native response fields; shared ResultParts decodes once.
 
     Channel tools are lists, not schedule cursors: never invent pagination
-    arguments. Truncated/failed evidence cannot produce a destination option.
-    Lack of a device-readiness source intentionally does not offer mobile push.
+    arguments. Truncated/failed channel evidence omits only Telegram options;
+    native notification and no-report choices remain available unconditionally.
     """
     shared=call if isinstance(call,ResultParts) else ResultParts(call)
     try:
@@ -114,14 +111,17 @@ def discover_report_options(call,executor):
         return report_options([],[],executor)
 
 def reporting_question(options):
-    choices=[o for o in options if o['deliver_to'] is not None]
-    if not choices:return '目前没有可用的汇报位置，先不用汇报好吗？回我「不用汇报」就行。'
-    example='每天21点，发到'+choices[0]['label']
-    return '你想什么时候、多久收到一次汇报？可选'+ '、'.join(o['label'] for o in choices)+'；回我「'+example+'」就行，也可以回「不用汇报」。'
+    # The mandatory question is never replaced by "no available channel".
+    labels=['NyxID 手机推送']+[o['label'] for o in options
+        if o['deliver_to'] is not None and o['deliver_to'].get('type')!='notification']
+    return '你想什么时候、多久收到一次汇报？可选'+ '、'.join(labels)+'；回我「每天 21:00 NyxID 手机推送」就行，也可以回「不用汇报」。'
 
 def choose_report(text,options):
     if text.strip()=='不用汇报':return dict(next(o for o in options if o['deliver_to'] is None),choice=text)
-    matches=[o for o in options if o['deliver_to'] is not None and o['label'] in text]
+    compact=''.join(text.split())
+    matches=[o for o in options if o['deliver_to'] is not None and
+        ((''.join(o['label'].split()) in compact) or
+         (o['deliver_to'].get('type')=='notification' and any(alias in compact for alias in ('NyxID推送','NyxID通知'))))]
     if len(matches)!=1:raise ValueError('choose only an offered deliverable location')
     # The existing schedule adapter parses the explicit time/frequency.
     if not any(x in text for x in ('点',':','时')):raise ValueError('explicit report time required')
