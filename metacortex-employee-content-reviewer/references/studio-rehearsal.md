@@ -8,4 +8,7 @@
 2. GET ContentMedia按event_id查重；已有同轮回执复用，无回执才复制包内固定清单append并读回。SHA取固定清单。receipt标rehearsal、media_id=null、expires_at=null、OCR/视觉=not-run-rehearsal。
 3. 只追加本轮image事件与draft_ref，从本槽L直接复用对象，不手抄长版号；GET核对媒体/image事件与writer原绑定逐字符一致。不一致不推进checked，按revision-binding.md保留冲突证据停下，不写Doc、不增加轮次。不写正文/图意。Refs绑定media_ref，Outcome写事件ID，State最后推进checked并释放认领，逐次读回。只完成这些就退出。
 
-离线适配例content_studio.py；advance用content_resources.write_slot_pairs。正式出图不走此短路；后续独立审稿和发布检查保持完整。
+离线适配例content_studio.py；advance只用content_write.write_fields，media_ref/last_event_id直接绑定已读回媒体/事件的原值。正式出图不走此短路；后续独立审稿和发布检查保持完整。
+
+
+工作单任何更新（含认领/退改/完成）只走write-helper.md及content_write.write_fields；输入按列名，原值绑定，固定A1由content_resources生成，写后逐列核对，错一列即停并记真实failed事件。GET/append保留命名范围；PUT用生成的A1对应命名范围，不再手拼两格。升级按同一生成器完整核对全部12槽授权，不按当前槽修补。
