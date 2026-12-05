@@ -253,6 +253,7 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
                            + '\n仅处理此行；上游未就绪静默结束，不写waiting-upstream事件，第二轮已预建。'
                            + '复用已有事件，非账房终态跳过；账房仅对已有实际结果对账。控制/成员/日程及N列只读，只写认领槽的两格范围。'
                            + ('彩排工作室只加载studio-rehearsal.md及占位清单，不读Doc或正式配图资料，只写回执/绑定media_ref/推进checked。' if role == 'studio' and request['run_mode'] == 'rehearsal' else '')
+                           + '暂停只拦正式生产，run_mode=rehearsal照常接力，不真上传、不真发帖，不恢复正式生产；撤回仍停止。'
                            + '不建改日程、不派活、不等通知。')
             plan.append(dict(context, offset_minutes=offset, marker=key, args={
                 'agent': spec['agent'], 'label': f"{team_label_prefix(specs)}{batch}｜{role} {round_}"[:128],
@@ -351,7 +352,7 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     if any(not request.get(k) for k in required) or request['run_mode'] not in ('rehearsal', 'production'):
         raise IncompleteSetup('resolve trusted request first')
     validate_specs(specs, mode=mode, owner_agent_id=owner_agent_id)
-    if any(s.get('paused', False) for s in specs):
+    if request['run_mode']!='rehearsal' and any(s.get('paused', False) for s in specs):
         raise IncompleteSetup('preserve owner pause')
     # Stage 2 checks regulars BEFORE even deleting a finished old shift.
     initial=inventory(call) if require_existing_regular else None
