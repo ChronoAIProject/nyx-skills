@@ -2,7 +2,7 @@
 
 > 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.drive_version；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
 
-> 老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。按connections-reporting.md记录实际账号、工作区及consent_evidence。
+> 老板同意组队后，按本流程配置各岗位所需服务。按connections-reporting.md记录实际账号、工作区及consent_evidence。
 
 > 对老板的回复按onboarding-replies.md使用本阶段固定句；建好回“继续”句，就绪回“彩排”句。
 
@@ -18,9 +18,9 @@
 
 ### 新员工服务配置步骤
 
-老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。
+老板同意组队后，按本流程配置各岗位所需服务。
 
-1. 读取已有Google连接、已确认X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+1. 读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
 2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
 3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
 4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。

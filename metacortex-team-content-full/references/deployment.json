@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "full",
   "employeeCount": 8,
-  "version": "1.33",
+  "version": "1.34",
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
@@ -12,7 +12,7 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -28,12 +28,12 @@
       ],
       "closureCount": 9,
       "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "83d31fde2472a8b29ae2cf7846c1da0c7c53501f8fd22deb587805d1fb4499d0"
+      "sha256": "27f3c0ff08617e980628bc3feaf791cb8c2c765086e3e391063c1dff8db56c67"
     },
     {
       "role": "planner",
       "root": "metacortex-employee-content-planner",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -47,12 +47,12 @@
       ],
       "closureCount": 7,
       "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
-      "sha256": "073c21dc17eb8917a9b6762e5c5a3b8324f29afeb6628afbede61197d5c2e031"
+      "sha256": "eda1ede03c375b886b97a4b18e539c6e9f91ae6891b4ff4f062d287616f9f39b"
     },
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -66,12 +66,12 @@
       ],
       "closureCount": 7,
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "1643f158125f3c863fd73177fb350b615457a131300e7005f88d55cff1fcb5e1"
+      "sha256": "cc9bd400f07304b0e9122527f76d114c0bcb66ba533f312001d905796b9c0719"
     },
     {
       "role": "fact-review",
       "root": "metacortex-employee-content-fact-review",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,12 +85,12 @@
       ],
       "closureCount": 7,
       "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
-      "sha256": "c7ee9a63ba89e2bc873cab446781128de9f623955eda2e47293fb1fcdcf14a3f"
+      "sha256": "87360371087ccc27551f5aebfb0469a21ce5a6446a2df739b8f3efcfe2fb70ad"
     },
     {
       "role": "voice-review",
       "root": "metacortex-employee-content-voice-review",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -104,12 +104,12 @@
       ],
       "closureCount": 7,
       "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
-      "sha256": "0e0af7ec4ae38f442dc77274a445caaef4f92f20c3de9ea3aa10446e4330f0a3"
+      "sha256": "5739a6921bc6edd4ba899f845b5aee4b54311e8e541321a1ebc243b0be4785b3"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -124,12 +124,12 @@
       ],
       "closureCount": 8,
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "37dd36b4227ef5e97b1db2040ab16ad7b3c88aab34a915e3c02b533f8f5b6e5b"
+      "sha256": "38e738716c8bc989f0d490cf1326c60f093b203ec23320cf797afe0429f76171"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -144,12 +144,12 @@
       ],
       "closureCount": 8,
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "a812112d660d8aade5ae3eaedc626a3c7a55ec18ebeb23650d1a6d4178ec33aa"
+      "sha256": "5178e135b1b30b926bf6d205db45dcda65d7e0f97fac808e6cd094f33b9e8e88"
     },
     {
       "role": "ledger",
       "root": "metacortex-employee-content-ledger",
-      "version": "1.33",
+      "version": "1.34",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -163,7 +163,7 @@
       ],
       "closureCount": 7,
       "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
-      "sha256": "c3259462b408f78daeb389cd57a31eee7c46517b19d2db178cb0ddd7f72014a0"
+      "sha256": "de5988038f4a72eeb8400f1a01613335ef8471cfad8766b79e1911d9b97d1032"
     }
   ],
   "coordinatorRoot": "metacortex-team-content-full",

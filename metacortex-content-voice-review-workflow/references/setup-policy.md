@@ -4,15 +4,15 @@
 
 ## 组队同意记录
 
-团队会用你的 Google 和 X（@实际用户名）在这个工作区保存成果、核对账号，可以开始组队吗？回我「同意，开始组队」就行。
+要开始组队、让团队把成果自动保存到这个工作区吗？回我「同意，开始组队」
 
-老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。保存提案、老板原话、工作区、Google连接、X连接/id/username，并按当前阶段续做。可照抄答案为“同意，开始组队”。已有同意原话中的X账号核对用途对应GET /users/me，Google工作区自动保存对应本岗生成规则。明确拒绝、换账号或与提案不同的用途按真实差异处理。
+老板同意组队后，按本流程配置各岗位所需服务。保存固定问句、老板原话、工作区、Google连接，以及get_me返回的X连接/id/username，并按当前阶段续做。可照抄答案为“同意，开始组队”。明确拒绝或更换账号、工作区时按实际变化处理。
 
 ### 新员工服务配置步骤
 
-老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。
+老板同意组队后，按本流程配置各岗位所需服务。
 
-1. 读取已有Google连接、已确认X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+1. 读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
 2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
 3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
 4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。
@@ -22,7 +22,7 @@
 
 bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。
 
-## 资源与选题边界
+## 资源与选题职责
 
 选题只原样登记在owner控制/开通checkpoint，交员工日程处理。即使标题写“用AI整理项目进度，先给团队看摘要”、老板说“先彩排/先给内部看”，也只是内容需求。开通按storage-d及work-orders建空目录、空工作单/表头/固定ID、12个空稿件槽（仅固定提示首行）、空日报和归档目录；复用资源须读回校验。员工自己的日程生产正文、摘要、配图、审稿和日报；owner只登记需求和搭建资源，不另建内容Doc、预览、样例或团队群。
 

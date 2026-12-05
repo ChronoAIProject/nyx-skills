@@ -1452,7 +1452,7 @@
       "name": "metacortex-content-planner-workflow",
       "source": "./metacortex-content-planner-workflow",
       "description": "只把线索变成可写的选题，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1462,7 +1462,7 @@
       "name": "metacortex-content-publisher-workflow",
       "source": "./metacortex-content-publisher-workflow",
       "description": "只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1472,7 +1472,7 @@
       "name": "metacortex-content-reviewer-workflow",
       "source": "./metacortex-content-reviewer-workflow",
       "description": "只审稿，分别检查事实和语气，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1482,7 +1482,7 @@
       "name": "metacortex-content-scout-workflow",
       "source": "./metacortex-content-scout-workflow",
       "description": "只搜集和核对公开线索，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1492,7 +1492,7 @@
       "name": "metacortex-content-studio-workflow",
       "source": "./metacortex-content-studio-workflow",
       "description": "只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1502,7 +1502,7 @@
       "name": "metacortex-content-team-setup",
       "source": "./metacortex-content-team-setup",
       "description": "为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1512,7 +1512,7 @@
       "name": "metacortex-content-voice-review-workflow",
       "source": "./metacortex-content-voice-review-workflow",
       "description": "只审读者价值、品牌语气和原创表达，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1522,7 +1522,7 @@
       "name": "metacortex-content-writer-workflow",
       "source": "./metacortex-content-writer-workflow",
       "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1572,7 +1572,7 @@
       "name": "metacortex-employee-content-fact-review",
       "source": "./metacortex-employee-content-fact-review",
       "description": "建立一位事实审稿，只查文案和图片中的事实与承诺，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1582,7 +1582,7 @@
       "name": "metacortex-employee-content-ledger",
       "source": "./metacortex-employee-content-ledger",
       "description": "建立一位内容账房，只做内容工作对账和日报，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1592,7 +1592,7 @@
       "name": "metacortex-employee-content-planner",
       "source": "./metacortex-employee-content-planner",
       "description": "建立一位选题员，只把线索变成可写的选题，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1602,7 +1602,7 @@
       "name": "metacortex-employee-content-publisher",
       "source": "./metacortex-employee-content-publisher",
       "description": "建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1612,7 +1612,7 @@
       "name": "metacortex-employee-content-reviewer",
       "source": "./metacortex-employee-content-reviewer",
       "description": "建立一位综合审稿，只审稿，分别检查事实和语气，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1622,7 +1622,7 @@
       "name": "metacortex-employee-content-scout",
       "source": "./metacortex-employee-content-scout",
       "description": "建立一位情报员，只搜集和核对公开线索，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1632,7 +1632,7 @@
       "name": "metacortex-employee-content-studio",
       "source": "./metacortex-employee-content-studio",
       "description": "建立一位配图工作室，只为已写好的内容制作和核对配图，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1642,7 +1642,7 @@
       "name": "metacortex-employee-content-voice-review",
       "source": "./metacortex-employee-content-voice-review",
       "description": "建立一位语气审稿，只审读者价值、品牌语气和原创表达，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1652,7 +1652,7 @@
       "name": "metacortex-employee-content-writer",
       "source": "./metacortex-employee-content-writer",
       "description": "建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1733,7 +1733,7 @@
       "name": "metacortex-employee-social-media",
       "source": "./metacortex-employee-social-media",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1825,7 +1825,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1855,7 +1855,7 @@
       "name": "metacortex-team-content-full",
       "source": "./metacortex-team-content-full",
       "description": "完整内容团队：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1865,7 +1865,7 @@
       "name": "metacortex-team-content-growth",
       "source": "./metacortex-team-content-growth",
       "description": "内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "combination"
@@ -1875,7 +1875,7 @@
       "name": "metacortex-team-content-lite",
       "source": "./metacortex-team-content-lite",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.33",
+      "version": "1.34",
       "keywords": [
         "ai-employee",
         "combination"

@@ -1,6 +1,6 @@
 > 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定继续句。
 
-> 老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。按connections-reporting.md记录实际账号、工作区及consent_evidence。
+> 老板同意组队后，按本流程配置各岗位所需服务。按connections-reporting.md记录实际账号、工作区及consent_evidence。
 
 # 两阶段：不同老板回合，不能合并
 
@@ -10,7 +10,7 @@
 
 ## 从零开通优先入口
 
-先读onboarding-replies.md及onboarding.md；老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。同意后本轮只建员工、装技能、写完整设定并核对，回复“团队已经建好，回我『继续』我把大家的工作安排好”后结束；下一轮“继续”按setup-gate.md逐岗grant_subagent→set_agent_operations完整载荷→完整读回核对→下一岗，全部通过才问频率，等回答再问汇报，再建/核员工常规cron。保存setup_stage跨回合续做。“同意自动保存，先做内部彩排”不能触发第二阶段；不得绕过频率/汇报问题，不建群、不post_to_group，不代员工写业务Doc/表。最后只说“团队已经就绪，回我『彩排』就开始”，结束；老板下一句“彩排”才建at。完整顺序与写入边界以onboarding.md为准。
+先读onboarding-replies.md及onboarding.md；老板同意组队后，按本流程配置各岗位所需服务。同意后本轮只建员工、装技能、写完整设定并核对，回复“团队已经建好，回我『继续』我把大家的工作安排好”后结束；下一轮“继续”按setup-gate.md逐岗grant_subagent→set_agent_operations完整载荷→完整读回核对→下一岗，全部通过才问频率，等回答再问汇报，再建/核员工常规cron。保存setup_stage跨回合续做。“同意自动保存，先做内部彩排”不能触发第二阶段；不得绕过频率/汇报问题，不建群、不post_to_group，不代员工写业务Doc/表。最后只说“团队已经就绪，回我『彩排』就开始”，结束；老板下一句“彩排”才建at。完整顺序与写入边界以onboarding.md为准。
 
 ## 第一阶段：首次开通或升级，然后结束本轮
 
