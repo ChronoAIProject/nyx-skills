@@ -5,7 +5,7 @@
 | 名称 | 分页 | 零基行起/止 | 零基列起/止 |
 |---|---|---|---|
 | `ContentGate` | 工作单 | 1/13 | 0/11 |
-| `ContentControl` | 控制 | 1/2 | 0/14 |
+| `ContentControl` | 控制 | 1/2 | 0/15 |
 | `ContentMembers` | 控制 | 1/2 | 7/8 |
 | `ContentSchedules` | 控制 | 1/2 | 10/11 |
 | `ContentEvents` | 事件 | 0/None | 0/18 |
