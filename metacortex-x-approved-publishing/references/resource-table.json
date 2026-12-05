@@ -1,6 +1,6 @@
 {
   "generatedFrom": "content_resources.py",
-  "runtimeRangeSyntax": "literal named range only; never append !A1 or quote names",
+  "runtimeRangeSyntax": "literal named alias from write-helper.json, derived together with A1 coordinates",
   "ranges": {
     "ContentGate": {
       "tab": "工作单",
@@ -808,6 +808,614 @@
       "endColumnIndex": 16
     }
   },
+  "workerWriteRanges": {
+    "'工作单'!C2:D2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E2:F2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G2:H2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I2:J2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J2:K2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L2:M2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O2:P2": {
+      "tab": "工作单",
+      "startRowIndex": 1,
+      "endRowIndex": 2,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C3:D3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E3:F3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G3:H3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I3:J3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J3:K3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L3:M3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O3:P3": {
+      "tab": "工作单",
+      "startRowIndex": 2,
+      "endRowIndex": 3,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C4:D4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E4:F4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G4:H4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I4:J4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J4:K4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L4:M4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O4:P4": {
+      "tab": "工作单",
+      "startRowIndex": 3,
+      "endRowIndex": 4,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C5:D5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E5:F5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G5:H5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I5:J5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J5:K5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L5:M5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O5:P5": {
+      "tab": "工作单",
+      "startRowIndex": 4,
+      "endRowIndex": 5,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C6:D6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E6:F6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G6:H6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I6:J6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J6:K6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L6:M6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O6:P6": {
+      "tab": "工作单",
+      "startRowIndex": 5,
+      "endRowIndex": 6,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C7:D7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E7:F7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G7:H7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I7:J7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J7:K7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L7:M7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O7:P7": {
+      "tab": "工作单",
+      "startRowIndex": 6,
+      "endRowIndex": 7,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C8:D8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E8:F8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G8:H8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I8:J8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J8:K8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L8:M8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O8:P8": {
+      "tab": "工作单",
+      "startRowIndex": 7,
+      "endRowIndex": 8,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C9:D9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E9:F9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G9:H9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I9:J9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J9:K9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L9:M9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O9:P9": {
+      "tab": "工作单",
+      "startRowIndex": 8,
+      "endRowIndex": 9,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C10:D10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E10:F10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G10:H10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I10:J10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J10:K10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L10:M10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O10:P10": {
+      "tab": "工作单",
+      "startRowIndex": 9,
+      "endRowIndex": 10,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C11:D11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E11:F11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G11:H11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I11:J11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J11:K11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L11:M11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O11:P11": {
+      "tab": "工作单",
+      "startRowIndex": 10,
+      "endRowIndex": 11,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C12:D12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E12:F12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G12:H12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I12:J12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J12:K12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L12:M12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O12:P12": {
+      "tab": "工作单",
+      "startRowIndex": 11,
+      "endRowIndex": 12,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    },
+    "'工作单'!C13:D13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 2,
+      "endColumnIndex": 4
+    },
+    "'工作单'!E13:F13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 4,
+      "endColumnIndex": 6
+    },
+    "'工作单'!G13:H13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 6,
+      "endColumnIndex": 8
+    },
+    "'工作单'!I13:J13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 8,
+      "endColumnIndex": 10
+    },
+    "'工作单'!J13:K13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 9,
+      "endColumnIndex": 11
+    },
+    "'工作单'!L13:M13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 11,
+      "endColumnIndex": 13
+    },
+    "'工作单'!O13:P13": {
+      "tab": "工作单",
+      "startRowIndex": 12,
+      "endRowIndex": 13,
+      "startColumnIndex": 14,
+      "endColumnIndex": 16
+    }
+  },
+  "columns": [
+    "slot",
+    "doc_id",
+    "work_id",
+    "revision",
+    "state",
+    "state_version",
+    "claim_role",
+    "claim_actor",
+    "claim_token",
+    "lease_until",
+    "attempts",
+    "draft_ref",
+    "media_ref",
+    "input_binding",
+    "last_event_id",
+    "not_before"
+  ],
   "resources": {
     "sheet_id": "{{工作表ID}}",
     "slot_doc_ids": [

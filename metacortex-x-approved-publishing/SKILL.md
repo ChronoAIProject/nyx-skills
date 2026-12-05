@@ -1,7 +1,7 @@
 ---
 name: metacortex-x-approved-publishing
 description: 经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。
-version: '1.27'
+version: '1.29'
 metadata:
   category: tool-based
   tag:
@@ -36,7 +36,7 @@ Produces: 真实带图帖子链接及核对状态，或未发原因。
 
 开通先按references/connections-reporting.md配置发布员所在X连接的原生get_me（GET /users/me）只读grant和精确operations并完整读回，保存已确认账号及独立checkpoint。彩排阶段只轻量核证明，再由发布员get_me核账号；缺项另轮补开通，不能在彩排里临时再问老板权限。
 
-owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner先读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；GET/append范围用resource-table.md；工作单PUT用write-helper.json固定映射；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
@@ -44,4 +44,4 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
