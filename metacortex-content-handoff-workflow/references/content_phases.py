@@ -56,8 +56,11 @@ def upgrade_phase(call,upgrade,*,action=None,regular_ids=(),owner_agent_id=None,
     if not isinstance(cp,dict) or cp.get('passed') is not True or cp.get('phase')!=1 or not all(cp.get(k) for k in ('binding','operations','pins')):
         raise ValueError('persisted complete upgrade checkpoint required')
     closed=True
-    reply='团队已经就绪' if onboarding else '已经升级好了'
-    if action:reply+='，回我「'+('彩排' if action=='rehearsal' else '加急')+'」就开始'
+    if onboarding:
+        reply='团队已经就绪，回我「彩排」就开始'
+    else:
+        reply='已经升级好了'
+        if action:reply+='，回我「'+('彩排' if action=='rehearsal' else '加急')+'」就开始'
     return dict(phase='upgrade',end_turn=True,reply=reply,checkpoint=proof.get('checkpoint'))
 
 
