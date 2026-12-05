@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-handoff-workflow
 description: 按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。
-version: '1.32'
+version: '1.34'
 metadata:
   category: plain
   tag:
