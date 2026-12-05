@@ -17,6 +17,14 @@ COLUMNS = ('slot','doc_id','work_id','revision','state','state_version',
            'claim_role','claim_actor','claim_token','lease_until','attempts',
            'draft_ref','media_ref','input_binding','last_event_id','not_before')
 COLUMN_INDEX = {name: i for i, name in enumerate(COLUMNS)}
+# Control layout shares this source too; original fourteen positions never move.
+CONTROL_COLUMNS = ('company','mode','policy_revision','daily_target','image_budget',
+    'owner_report_choice','report_destination','members','run_mode','run_id',
+    'schedules','state_contract','timezone','last_report_window','verified_account')
+CONTROL_HEADERS = ('公司','模式','规则修订','每日期望条数','图片预算','老板汇报选择',
+    '汇报位置','成员JSON','运行模式','运行编号','日程映射JSON','状态契约','时区',
+    '最后汇报窗口','X账号JSON')
+CONTROL_INDEX = {name: i for i, name in enumerate(CONTROL_COLUMNS)}
 # All employee PUTs span two cells; none crosses owner-only N.
 PART_COLUMNS = {'identity': ('work_id','revision'), 'state': ('state','state_version'),
     'claim': ('claim_role','claim_actor'), 'lease': ('claim_token','lease_until'),
@@ -65,7 +73,7 @@ def write_range_table():
 def range_table():
     rows = {
         GATE_RANGE: ('工作单', 1, 13, 0, COLUMN_INDEX['attempts']+1),
-        CONTROL_RANGE: ('控制', 1, 2, 0, 14),
+        CONTROL_RANGE: ('控制', 1, 2, 0, len(CONTROL_COLUMNS)),
         MEMBERS_RANGE: ('控制', 1, 2, 7, 8),
         SCHEDULES_RANGE: ('控制', 1, 2, 10, 11),
         EVENTS_RANGE: ('事件', 0, None, 0, 18),

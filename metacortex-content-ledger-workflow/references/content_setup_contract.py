@@ -11,7 +11,7 @@ FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：�
 READY='团队已经就绪，回我「彩排」就开始'
 BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
 WORKSPACE='改现有团队还是另建一支？回我「沿用品牌，新建工作单」或「更新现有团队」就行。'
-CONSENT='要开始组队、让团队把成果自动保存到这个工作区吗？回我「同意，开始组队」'
+CONSENT='要开始组队吗？我会把你的 Google 和 X 接给团队成员，大家只在这个工作区里工作。回我「同意，开始组队」'
 
 def consent_question(account):
     # Account identity comes from the existing get_me readback, not an owner reply.
@@ -27,16 +27,16 @@ def is_consent_question(text):
     return text==CONSENT
 
 REHEARSAL='彩排已经安排好，团队会接着做，结果会写进日报'
-AUTHORIZATION_FACT='老板同意组队后，按本流程配置各岗位所需服务。'
+AUTHORIZATION_FACT='老板同意组队后，按本流程配置各岗位所需服务。这次同意覆盖Google各岗和发布员X连接。'
 
 # One list, no full/lite conditional setup prose. Only Uses declarations vary.
 STEPS=(
  ('确认目标与工作区','员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。完整版、精简版、增长及兼容入口共用本顺序，先读references/setup-policy.md和setup-sequence.md。品牌例只用本商户或中性写法；每问附可照抄回答。首题只登记给员工，即使像任务也不执行、不写摘要或预览。'+WORKSPACE+'已有团队更新与彩排分轮；只更新不提彩排。',True),
  ('连接工作账号','沿用已有Google、X、配图及公司资料，不另连专用账号；用get_me读取X账号并保存原始结果。组队与自动保存只问固定一句：'+CONSENT+'。整个开通只问这一次，保存同意原话及工作区/连接/账号，后面按记录续做。先彩排只记录首轮模式，不立即开跑，不跳过开通。',True),
  ('建好各位同事',AUTHORIZATION_FACT+'同意这轮只建好员工并确认职责；整条回复只用“'+BUILT.replace('「','『').replace('」','』')+'”，本轮结束。等下一轮“继续”才执行下一步，不合并回合。只建模板空资源：12个空稿件槽、空日报和空表头；不另建内容Doc，不写稿、摘要、预览或虚构样例，不问给谁看。不建群或派活。',False),
- ('配齐后才问节奏',AUTHORIZATION_FACT+'按setup-gate.md逐岗执行配置服务→提交本岗完整载荷→完整分页读回核对→下一岗。Google含全部12槽；发布员同时配置get_me核实的X账号GET /users/me并保存publisher_x。记录通过岗位和revision；全员通过才问频率。彩排按已有就绪证明轻量核对。',False),
+ ('配齐后才问节奏',AUTHORIZATION_FACT+'按setup-gate.md逐岗执行配置服务→提交本岗完整载荷→完整分页读回核对→下一岗。Google含全部12槽；发布员同时配置get_me核实的X账号GET /users/me并保存publisher_x；按control-account.md写入控制记录并读回。记录通过岗位和revision；全员通过才问频率。彩排按已有就绪证明轻量核对。',False),
  ('问工作频率','只在上步全部通过后问：“'+FREQUENCY.replace('「','『').replace('」','』')+'”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。',True),
- ('安排日常与汇报','频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“'+READY.replace('「','『').replace('」','』')+'”，本轮结束。',True),
+ ('安排日常与汇报','频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“'+READY.replace('「','『').replace('」','』')+'”，本轮结束。',True),
  ('第二阶段：安排后结束','已就绪后，老板下一轮单独说彩排或加急才执行。轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“'+REHEARSAL+'”，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。',False),
 )
 
@@ -63,7 +63,7 @@ def authorization_markdown():
         '3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。\n'
         '4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。\n'
         '5. 完整分页读回到complete=true，逐项比较全部endpoint_ids、inputs、range、documentId、fileId、query/body和新revision；运行check_coverage及verify_setup，保存原生证据和本岗checkpoint，再处理下一岗。每个结果页/分片读一次并共享。\n'
-        '6. 发布员同时按connections-reporting.md配置已确认X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。\n'
+        '6. 发布员同时按connections-reporting.md配置已确认X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。用content_control.persist_x_account将get_me原始service_id/id/username写入ContentControl的verified_account，按CONTROL_COLUMNS生成位置并读回；各岗从同一记录派生账号。\n'
         '7. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。\n\n'
         'bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。\n')
 

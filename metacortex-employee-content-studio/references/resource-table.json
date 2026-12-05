@@ -14,7 +14,7 @@
       "startRowIndex": 1,
       "endRowIndex": 2,
       "startColumnIndex": 0,
-      "endColumnIndex": 14
+      "endColumnIndex": 15
     },
     "ContentMembers": {
       "tab": "控制",
@@ -1415,6 +1415,23 @@
     "input_binding",
     "last_event_id",
     "not_before"
+  ],
+  "controlColumns": [
+    "company",
+    "mode",
+    "policy_revision",
+    "daily_target",
+    "image_budget",
+    "owner_report_choice",
+    "report_destination",
+    "members",
+    "run_mode",
+    "run_id",
+    "schedules",
+    "state_contract",
+    "timezone",
+    "last_report_window",
+    "verified_account"
   ],
   "resources": {
     "sheet_id": "{{工作表ID}}",

@@ -139,3 +139,36 @@ def bind_report_delivery(specs,selection):
     if selection['deliver_to'] and not any(s['agent']==selection['executor'] for s in result):
         raise ValueError('report executor missing from employee schedules')
     return result
+
+
+def push_setup_notice(call,selection):
+    """One setup reminder; no settings writes or new consent/availability gate.
+
+    get_settings.notifications.push.automation_result is a per-kind preference.
+    It does not prove the global push switch/device or actual delivery. Older
+    deployments may not expose get_settings; keep the native option and give a
+    conditional setup tip using the existing notifications settings link.
+    """
+    if not selection.get('deliver_to') or selection['deliver_to'].get('type')!='notification':return None
+    shared=call if isinstance(call,ResultParts) else ResultParts(call)
+    settings={}
+    try:
+        settings=shared('nyxid__get_settings',{})
+        disabled=settings.get('notifications',{}).get('push',{}).get('automation_result') is False
+    except (ValueError,KeyError,TypeError):disabled=False
+    result=shared('nyxid__settings_link',dict(area='notifications'))
+    from urllib.parse import urlparse
+    url=result.get('url','');parsed=urlparse(url)
+    if parsed.scheme!='https' or not parsed.netloc or parsed.path!='/approvals/settings':
+        raise ValueError('real notifications settings link required')
+    lead='请在' if disabled else '要在手机上收到日报，请在'
+    notice=lead+'[NyxID 通知设置]('+url+')打开手机推送，并允许手机接收 NyxID 通知'
+    # The tool's returned section link enables the per-kind preference; the
+    # account notification page separately controls devices/global push.
+    if disabled:
+        pages=[p.get('url','') for p in settings.get('sections',[]) if p.get('section')=='notifications']
+        if pages:
+            page=urlparse(pages[0])
+            if page.scheme!='https' or page.netloc!=parsed.netloc:raise ValueError('real push preference section link required')
+            notice+='，并在[日报通知]('+pages[0]+')开启工作结果提醒'
+    return notice+'。'

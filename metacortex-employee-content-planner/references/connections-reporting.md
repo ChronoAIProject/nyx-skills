@@ -6,7 +6,7 @@
 
 ## 开通必须补齐：账号与可投递汇报（优先规则）
 
-连接工作账号先用已有X连接的GET /users/me读取真实id/username，保存get_me原始返回值及连接ID。组队与自动保存只问固定一句：“要开始组队、让团队把成果自动保存到这个工作区吗？回我『同意，开始组队』”。使用老板已有个人连接。
+连接工作账号先用已有X连接的GET /users/me读取真实id/username，保存get_me原始返回值及连接ID。组队与自动保存只问固定一句：“要开始组队吗？我会把你的 Google 和 X 接给团队成员，大家只在这个工作区里工作。回我『同意，开始组队』”。使用老板已有个人连接。
 
 保存consent_evidence={context:{resources,google_services,x_account:{service_id,id,username}},question,owner_reply}及get_me核实的账号。老板同意组队后，按本流程配置各岗位所需服务。对“同意自动保存”“同意，开始组队”“同意，先彩排”记录原话并续做。“是/继续”、沉默或明确拒绝不是本阶段的组队同意。工作区、连接、账号发生真实变化时核对配置记录；频率和汇报各自保存老板选择，真实action card按返回执行。
 
@@ -25,3 +25,10 @@
 
 content_connections.py为离线参考与回归，不是新平台工具；实际服务调用由既有已选连接的原生工具执行。
 
+
+
+## 手机推送开通提醒
+
+老板选NyxID手机推送后，仍按选择安排员工汇报。用已有nyxid__get_settings（若当前目录可用）只读notifications.push.automation_result；这是消息种类偏好，不含全局push_enabled或设备登记状态。旧目录没有该工具时跳过这一次读取，不搜索源码、不换账号、不新增平台接口。通过nyxid__settings_link({area:"notifications"})取得账号手机通知设置页；已核实路径/approvals/settings。若种类偏好关闭，或尚没有全局手机开关/设备已开启的真实证据，在开通这轮、最终就绪句之前提醒一句：“要在手机上收到日报，请在[NyxID 通知设置](工具返回url)打开手机推送，并允许手机接收 NyxID 通知。”不要把未知说成已关闭，不承诺送达，不替老板改设置，不等回复，不省略或取消NyxID推送选项。需要开启种类偏好时同时给get_settings返回的notifications设置页；不以页面打开作为开通门禁。提醒后常规安排及就绪门禁照做，最后一句保持固定READY。
+
+开通必须执行control-account.md：get_me原始账号保存至ContentControl.verified_account并读回，各岗共用。仅存consent_evidence或publisher_x还不算账号已登记。

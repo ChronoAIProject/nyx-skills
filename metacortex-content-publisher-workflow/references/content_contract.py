@@ -60,7 +60,13 @@ def _base_ready(item,events,members,now,control,read_document):
     if control.get('mode') not in ('auto','ask-each','paused') or control.get('revision')!=item.get('policy_revision'):return False
     if len(set(members.values()))!=len(members) or not all(members.get(r) for r in ('writer','studio','publisher')):raise ValueError('content roles must have independent actors')
     if item.get('planned_at',float('inf'))>now or item.get('publish_window_end',0)<now or control.get('remaining_posts',0)<=0:return False
-    if control.get('verified_account')!=item.get('account'):return False
+    account=control.get('verified_account')
+    if isinstance(account,dict):
+        try:
+            from content_connections import confirmed_account
+            confirmed_account(dict(account,confirmed=True));account='@'+account['username']
+        except (TypeError,ValueError,KeyError):return False
+    if account!=item.get('account'):return False
     try:
         if not callable(read_document) or not content(read_draft(item,read_document)):return False
     except (ValueError,KeyError,TypeError):return False

@@ -1,7 +1,7 @@
 ---
 name: metacortex-x-approved-publishing
 description: 经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。
-version: '1.34'
+version: '1.35'
 metadata:
   category: tool-based
   tag:
