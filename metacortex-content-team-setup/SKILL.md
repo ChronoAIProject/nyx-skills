@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.25'
+version: '1.26'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.25
+  - metacortex-content-handoff-workflow@1.26
 ---
 
 ## Overview
@@ -26,7 +26,7 @@ metadata:
    Uses: metacortex-nyxid-employee-setup · Asks you
 3. **安排各位同事** 老板同意后，这轮只建好各位同事，并确认各自负责的事。只回“团队已经建好，回我『继续』我把大家的工作安排好”，本轮结束。等下一轮“继续”才把大家接下来的工作准备好；全部完成才问日常节奏和汇报。不建群、不群聊或私信派活，不代写业务材料，不给NyxBot自己安排核对。
    Uses: metacortex-nyxid-employee-setup
-4. **选好日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问，只列能收到汇报的位置，请你选时间和位置，也可以“不用汇报”；给一句能照抄的回答。没有可用位置就只问是否“不用汇报”，不默认发到当前对话。选好后建妥各位的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
+4. **选好日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问：频率选好后必须问汇报，无论网页/API有无频道：回我“每天 21:00 NyxID 手机推送”就行，也可以“不用汇报”。NyxID推送永远可选，不加设备门槛；同时列出已连接且能投递的Telegram私聊或群，等待回答。选好后建妥各位的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-handoff-workflow · Asks you
 5. **第二阶段：安排后结束** 开通或更新完成后，等你下一次说彩排或加急才安排。先确认团队可用，清理本团队已完成旧班并核容量，不够就一个不建。排好两轮员工班次后最后核对，误建的本轮自己核对须撤销并确认；只回“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不继续安排日常或汇报，不派活、不等待。
    Uses: metacortex-content-handoff-workflow
