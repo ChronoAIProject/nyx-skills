@@ -2,7 +2,7 @@ role: content-planner
 title:
   zh: 选题员
   en: Content planner
-status: draft-1.24-not-published
+status: draft-1.25-not-published
 employee_count: 1
 spawn:
   name: content-planner
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-planner
-  version: '1.24'
+  version: '1.25'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -87,9 +87,12 @@ reporting:
   selection: ask-once-reuse-answer
   allow_none: true
   wait_for_owner_choice: true
-  executor: ledger-if-full-otherwise-publisher-or-owner-readonly
+  executor: ledger-if-full-otherwise-publisher
   agent: owner-selected-report-executor
-  destination: owner-selected-authorized
+  destination: verified-report-employee-route
+  discovery_reference: connections-reporting.md
+  offer_current_web_thread: false
+  mobile_needs_device_evidence: true
   combination_member: defer-to-combination-final-step
   acceptance:
   - actual-trigger
