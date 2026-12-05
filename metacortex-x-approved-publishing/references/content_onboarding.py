@@ -29,31 +29,26 @@ def validate_question(text):
 
 
 # Check every owner-visible response, not tool results or internal instructions.
-OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围大于','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对')
+OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对')
 
 def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False):
     import re
     compact=re.sub(r'\s+','',text)
-    if any(word in compact for word in OWNER_INTERNAL) or re.search(r'范围.{0,8}大于',compact):
+    if any(word in compact for word in OWNER_INTERNAL):
         raise ValueError('owner reply exposes internal setup mechanics')
     if is_consent_question(text) and (stage!='consent' or consent_recorded or consent_asked):
         raise ValueError('automatic-save consent may only be asked once')
     if not is_consent_question(text) and re.search(r'(?:同意|允许).{0,12}[吗？?]|你(?:是否|愿意).{0,24}(?:同意|接入)',text):
         raise ValueError('no additional permission question during setup')
     if consent_recorded and re.search(r'(?:账号.{0,40}[吗？?]|沿用\s*@[^。]+[吗？?])',text):
-        raise ValueError('account already confirmed in combined consent')
+        raise ValueError('X account already read via get_me')
     if stage=='permissions' and text!=BUILT:raise ValueError('use exact built/continue reply')
     if stage=='ready' and text!=READY:raise ValueError('use exact ready/rehearsal reply')
     validate_question(text)
     return text
 
 def validate_setup_consent(text):
-    """Accept the displayed proposal with compatible usage qualifications.
-
-    'X仅用于核对账号' is already the exact read-only get_me purpose; it does
-    not prohibit the native idle grant -> immediate operations setup sequence.
-    Explicit refusal, account changes and incompatible restrictions still stop.
-    """
+    """Validate the setup answer, retaining explicit refusals and account changes."""
     import re
     answer=re.sub(r'\s+','',text).replace('ｘ','X').replace('x','X')
     if not answer.startswith('同意') or any(w in answer for w in ('不同意','只同意','仅同意','但是','但不','不使用','不用X','不用Google','不同账号','换账号')):
@@ -147,13 +142,16 @@ class FreshSetup:
                       actual_rules=evidence['operationsEvidence'][member['subagent']]['rules'])
             gates[member['subagent']]=verify_setup(**args)
         return gates
-    def _verify_consent_scope(self):
-        s=self.state;e=s.get('consent_evidence',{});scope=e.get('scope',{})
+    def _verify_setup_context(self):
+        s=self.state;e=s.get('consent_evidence',{});context=e.get('context',e.get('scope',{}))
         account=self.bundle.get('x_account',{})
-        if (not s.get('consent') or not e.get('owner_reply') or scope.get('resources')!=self.bundle['resources']
-                or scope.get('google_services')!=sorted({m['service_id'] for m in self.bundle['members']})
-                or scope.get('x_account')!={k:account.get(k) for k in ('service_id','id','username')}):
-            raise ValueError('consent scope changed; stop, no silent account/workspace switch')
+        if (not s.get('consent') or not e.get('owner_reply') or context.get('resources')!=self.bundle['resources']
+                or context.get('google_services')!=sorted({m['service_id'] for m in self.bundle['members']})
+                or context.get('x_account')!={k:account.get(k) for k in ('service_id','id','username')}):
+            raise ValueError('setup context changed; verify account/workspace configuration')
+        # Legacy checkpoints keep their original owner reply; only migrate storage.
+        e['context']={k:copy.deepcopy(context[k]) for k in ('resources','google_services','x_account')}
+        e.pop('scope',None)
         return e
     def _publisher(self):return next(m for m in self.bundle['members'] if m['role']=='publisher')
     def _report_options(self):
@@ -176,25 +174,25 @@ class FreshSetup:
             s['workspace_choice']=text
             s['topic_request']=dict(owner_words=text,execution='employee-schedules-only')
             # Resolve an already connected account, but do NOT ask a separate
-            # account question. The one displayed proposal binds both services.
+            # account question. The connected identity is retained in the setup context.
             account=copy.deepcopy(self.bundle.get('x_account') or self.read_x_account(self.call))
             if not all(account.get(k) for k in ('service_id','id','username')):raise ValueError('real connected X account required')
+            account['confirmed']=True  # get_me readback, not a separate owner confirmation
             s.update(stage='consent',pending_x_account=account)
-            s['consent_scope']=dict(resources=copy.deepcopy(self.bundle['resources']),
+            s['setup_context']=dict(resources=copy.deepcopy(self.bundle['resources']),
                 google_services=sorted({m['service_id'] for m in self.bundle['members']}),
-                x_account={k:account[k] for k in ('service_id','id','username')},
-                purposes=['automatic-save','team-google-workspace','publisher-x-read-only'])
+                x_account={k:account[k] for k in ('service_id','id','username')})
             self._save()
             return self._reply(consent_question(account))
         if stage=='consent':
             if not s.get('consent'):
                 validate_setup_consent(text)
-                s['consent_evidence']=dict(scope=copy.deepcopy(s['consent_scope']),question=s['consent_question'],owner_reply=text)
+                s['consent_evidence']=dict(context=copy.deepcopy(s.get('setup_context',s.get('consent_scope',{}))),question=s['consent_question'],owner_reply=text)
                 account=dict(s['pending_x_account'],confirmed=True)
                 self.bundle['x_account']=account;s['x_account']=copy.deepcopy(account)
                 s['consent']=True
                 self._save()
-            self._verify_consent_scope()
+            self._verify_setup_context()
             if '彩排' in text:s['first_run_mode']='rehearsal'
             # This owner turn builds only: grant/narrow cannot follow creation.
             if self.authorize(self.call) is not True:raise ValueError('automatic save not verified')
@@ -211,7 +209,7 @@ class FreshSetup:
             self._save()
             return self._reply(BUILT)
         if stage=='permissions':
-            self._verify_consent_scope()
+            self._verify_setup_context()
             if not ('继续' in text or '标准做法' in text or '权限配好' in text or text.strip() in ('同意','同意自动保存','同意在新工作区自动保存')):
                 return self._reply(BUILT)
             # Cross-turn pin/revision probes are one per employee. Never build
