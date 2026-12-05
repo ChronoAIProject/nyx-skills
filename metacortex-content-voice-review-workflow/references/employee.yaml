@@ -2,7 +2,7 @@ role: content-voice-review
 title:
   zh: 语气审稿
   en: Voice reviewer
-status: draft-1.27-not-published
+status: draft-1.29-not-published
 employee_count: 1
 spawn:
   name: content-voice-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-voice-review
-  version: '1.27'
+  version: '1.29'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -21,6 +21,7 @@ scope: 只审读者价值、品牌语气和原创表达
 actor_key: voice-review
 allowed_stages:
 - review-voice
+- failed
 handoff:
   to: 发布员
   artifact: 同轮语气结论、质量分与具体修改点
@@ -204,7 +205,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
