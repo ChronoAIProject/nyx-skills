@@ -9,8 +9,9 @@ from content_resources import GATE_RANGE, ranges_for, ARCHIVE_RANGE
 META_FIELDS='revisionId,body(content(endIndex))'
 READ_FIELDS='documentId,revisionId,body(content),namedRanges'
 REV_FIELDS='documentId,revisionId,namedRanges'
+DRIVE_FIELDS='id,version,modifiedTime'
 GOOGLE_OPS={'sheets_get_values','sheets_update_values','sheets_append_values','docs_get_document','docs_batch_update_document','drive_update_file','drive_copy_file','drive_get_file'}
-ROLE_OPS={r:{'sheets_get_values','sheets_update_values','sheets_append_values','docs_get_document'} for r in ('scout','planner','writer','studio','fact-review','voice-review','reviewer','publisher','ledger')}
+ROLE_OPS={r:{'sheets_get_values','sheets_update_values','sheets_append_values','docs_get_document','drive_get_file'} for r in ('scout','planner','writer','studio','fact-review','voice-review','reviewer','publisher','ledger')}
 ROLE_OPS['writer']|={'docs_batch_update_document','drive_update_file'}
 ROLE_OPS['publisher']|={'docs_batch_update_document'}  # Only createNamedRange; never text edits.
 ROLE_OPS['ledger']|={'docs_batch_update_document','drive_copy_file','drive_update_file'}
@@ -28,7 +29,7 @@ def invoke(call,role,tool,args):
 
 def draft_ref(item):
     ref=item.get('draft_ref')
-    if not isinstance(ref,dict) or set(ref)!={'doc_id','revisionId'} or not all(isinstance(v,str) and v for v in ref.values()) or ref['doc_id']!=item.get('doc_id'):
+    if not isinstance(ref,dict) or set(ref)!={'doc_id','revisionId','drive_version'} or not all(isinstance(v,str) and v for v in ref.values()) or ref['doc_id']!=item.get('doc_id'):
         raise ValueError('exact document revision required')
     return dict(ref)
 
@@ -57,9 +58,30 @@ def verify_document(doc,ref):
     if (doc.get('documentId')!=ref['doc_id'] or not doc.get('revisionId')
             or doc.get('truncated') or doc.get('ref')):
         raise DocumentReadIncomplete('complete mapped document read required; do not infer an edit')
-    if doc['revisionId']!=ref['revisionId']:
-        raise DocumentRevisionChanged('new document revision; invalidate reviews and begin next round')
+    if not doc.get('drive_version') or not str(doc['drive_version']).isdigit():
+        raise DocumentReadIncomplete('Drive version evidence missing; never infer an edit from an opaque Docs token')
+    if doc['drive_version']!=ref['drive_version']:
+        raise DocumentRevisionChanged('Drive file version changed; invalidate reviews and begin next round')
     return doc
+
+def file_version(call,role,doc_id):
+    meta=invoke(call,role,'drive_get_file',{'fileId':doc_id,'fields':DRIVE_FIELDS})
+    if (meta.get('id')!=doc_id or meta.get('truncated') or meta.get('ref')
+            or not isinstance(meta.get('version'),str) or not meta['version'].isascii()
+            or not meta['version'].isdigit() or len(meta['version'])>20 or not meta.get('modifiedTime')):
+        raise DocumentReadIncomplete('complete Drive file version required')
+    return meta['version']
+
+def stable_document(call,role,doc_id,fields=READ_FIELDS):
+    # Drive version is a server monotonic file generation, unlike expiring Docs
+    # revision tokens. Two surrounding metadata reads bind this exact Doc read.
+    before=file_version(call,role,doc_id)
+    doc=invoke(call,role,'docs_get_document',{'documentId':doc_id,'fields':fields,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
+    after=file_version(call,role,doc_id)
+    if before!=after:raise DocumentRevisionChanged('file changed during read; no approval')
+    if doc.get('documentId')!=doc_id or not doc.get('revisionId') or doc.get('ref') or doc.get('truncated'):
+        raise DocumentReadIncomplete('complete same-connection document required')
+    return dict(doc,drive_version=after)
 
 def read_draft(item,read):
     ref=draft_ref(item);doc=read(ref)
@@ -91,9 +113,9 @@ def write_draft(call,item,prose,sources,brief,image_link=''):
     result=invoke(call,'writer','docs_batch_update_document',{'documentId':item['doc_id'],'requests':requests,'writeControl':{'requiredRevisionId':rev}})
     new=result.get('writeControl',{}).get('requiredRevisionId')
     if not new:raise ValueError('write outcome uncertain; reread before any retry')
-    fresh=invoke(call,'writer','docs_get_document',{'documentId':item['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
-    verify_document(fresh,{'doc_id':item['doc_id'],'revisionId':new})
-    return {'doc_id':item['doc_id'],'revisionId':new}
+    fresh=stable_document(call,'writer',item['doc_id'])
+    if content(fresh) not in (HEADER+text,HEADER+text+'\n'):raise ValueError('written content not verified; never bind another edit')
+    return {'doc_id':item['doc_id'],'revisionId':fresh['revisionId'],'drive_version':fresh['drive_version']}
 
 # Content-quality limits, not transport maxima. Detailed derivations and
 # machine-readable per-field annotations live in content_limits.py.
@@ -111,10 +133,10 @@ def write_daily(call,doc_id,revision,sections):
 def review(call,item,role,passed,score,issues,advice,*,binding_refs=()):
     if role not in ('fact-review','voice-review','reviewer'):raise ValueError('not independent reviewer')
     verify_binding(item,*binding_refs)
-    read=lambda ref:invoke(call,role,'docs_get_document',{'documentId':ref['doc_id'],'fields':READ_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
+    read=lambda ref:stable_document(call,role,ref['doc_id'])
     read_draft(item,read)
     # The actual review is done from this transient Doc read. No text is saved.
-    fresh=invoke(call,role,'docs_get_document',{'documentId':item['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
+    fresh=stable_document(call,role,item['doc_id'],REV_FIELDS)
     verify_document(fresh,draft_ref(item))
     from content_output import human_values
     human_values((issues,advice))
@@ -122,13 +144,13 @@ def review(call,item,role,passed,score,issues,advice,*,binding_refs=()):
 
 def claim_publish(call,item,token,*,binding_refs=()):
     ref=verify_binding(item,*binding_refs)
-    doc=invoke(call,'publisher','docs_get_document',{'documentId':ref['doc_id'],'fields':READ_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
+    doc=stable_document(call,'publisher',ref['doc_id'])
     verify_document(doc,ref)
     from content_output import require_plain
     require_plain(content(doc))
     if any(n.startswith('publish-intent/') for n in doc.get('namedRanges',{})):raise ValueError('existing publish intent; reconcile, never reacquire')
     name='publish-intent/'+item['work_id']+'/r'+str(item['revision'])+'/'+token
-    result=invoke(call,'publisher','docs_batch_update_document',{'documentId':ref['doc_id'],'writeControl':{'requiredRevisionId':ref['revisionId']},'requests':[{'createNamedRange':{'name':name,'range':{'startIndex':1,'endIndex':2}}}]})
+    result=invoke(call,'publisher','docs_batch_update_document',{'documentId':ref['doc_id'],'writeControl':{'requiredRevisionId':doc['revisionId']},'requests':[{'createNamedRange':{'name':name,'range':{'startIndex':1,'endIndex':2}}}]})
     intent_rev=result.get('writeControl',{}).get('requiredRevisionId')
     if not intent_rev:raise ValueError('ambiguous intent; do not post or blindly retry')
     check=invoke(call,'publisher','docs_get_document',{'documentId':ref['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
@@ -195,7 +217,7 @@ def operation_inputs(role,resources,_bounds=None):
             bound[tool]=rule
         elif tool=='docs_get_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
-            bound[tool]={'path':{'documentId':one(ids)},'query':{'fields':{'required':True,'rule':one([META_FIELDS,READ_FIELDS,REV_FIELDS])},'suggestionsViewMode':{'required':False,'rule':exact('SUGGESTIONS_INLINE')}}}
+            bound[tool]={'path':{'documentId':one(ids)},'query':{'fields':{'required':True,'rule':one([META_FIELDS,READ_FIELDS,REV_FIELDS])},'suggestionsViewMode':{'required':True,'rule':exact('SUGGESTIONS_INLINE')}}}
         elif tool=='docs_batch_update_document':
             ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
             if role=='publisher':edits={'createNamedRange':obj({'name':text('intent_name'),'range':exact({'startIndex':1,'endIndex':2})})};required=['createNamedRange']
@@ -205,6 +227,9 @@ def operation_inputs(role,resources,_bounds=None):
                 edits={'insertText':obj({'location':obj({'index':exact(1) if role=='ledger' else position}),'text':text('daily_period' if role=='ledger' else 'writer_document')}),'deleteContentRange':obj({'range':obj({'startIndex':position,'endIndex':position})})};required=[]
                 if role=='ledger':edits['deleteNamedRange']=obj({'namedRangeId':text('named_range_id')})
             bound[tool]={'path':{'documentId':one(ids)},'query':{},'body':obj({'requests':array(obj(edits,required),1 if role=='publisher' else 2),'writeControl':obj({'requiredRevisionId':text('revision_id')})})}
+        elif tool=='drive_get_file':
+            ids=slots+([resources['daily_doc_id']] if role=='ledger' else [])
+            bound[tool]={'path':{'fileId':one(ids)},'query':{'fields':qp(DRIVE_FIELDS)}}
         elif tool=='drive_update_file':
             bound[tool]={'path':{'fileId':one(slots)},'query':{'fields':qp('id,name')},'body':obj({'name':text('file_name')})}
         elif tool=='drive_copy_file':
