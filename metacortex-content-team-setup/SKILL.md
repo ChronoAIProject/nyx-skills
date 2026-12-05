@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.27'
+version: '1.28'
 metadata:
   category: plain
   tag:
@@ -9,7 +9,7 @@ metadata:
   - workflow
   depends-on:
   - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.27
+  - metacortex-content-handoff-workflow@1.28
 ---
 
 ## Overview
@@ -20,7 +20,7 @@ metadata:
 
 ## Approach
 
-1. **确认已有安排** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有公司资料、称呼、发布范围与节奏直接沿用，缺项只问一次。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分两次对话；只要求更新就只回复已更新，同时要求彩排或加急就请你下一句再说，然后结束这次对话。
+1. **确认已有安排** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有公司资料、称呼、发布范围与节奏直接沿用，缺项只问一次。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分两次对话；只要求更新就只回复已更新，同时要求彩排或加急就请你下一句再说，然后结束这次对话。 品牌例只用本商户或中性写法；每问附可照抄回答，含改/新建与保存。
    Uses: metacortex-nyxid-employee-setup · Asks you
 2. **接好自动工作** 沿用已有Google、X、配图及检索账号，不另连专用账号；先核实X账号，请你确认实际用户名，确认过就沿用。要让团队自动保存成果吗？回我“同意自动保存”就行。整个开通只问这一次，已同意直接沿用。配图不可用可选先彩排；这只记录首轮模式，仍要完成全部开通安排，不立即开跑。
    Uses: metacortex-nyxid-employee-setup · Asks you
@@ -38,7 +38,7 @@ Produces: 各自独立的岗位员工、真实首份成果和所选汇报安排�
 
 ## Details
 
-先读references/onboarding-replies.md：自动保存同意只问一次并跨回合沿用，涵盖本工作区后续标准配置；建队/就绪回复必须逐字使用指定句，不能增加机制、版本或核对说明。
+先读references/onboarding-replies.md：自动保存同意只问一次并跨回合沿用，涵盖本工作区后续标准配置；建队/就绪回复必须逐字使用指定句，不能增加机制、版本或核对说明。所有问句附可照抄回答；品牌例不得借其他商户记忆，精简版也不得以“团队已可彩排”替代固定就绪句。
 
 先读references/connections-reporting.md：账号在连接工作账号时已确认；完整授权回合必须连同Google配齐发布员X GET /users/me并完整读回，保存独立publisher_x；缺一不得就绪。汇报先探真实位置再问，彩排不补授权、不再问账号。
 
@@ -54,7 +54,7 @@ owner首次开通先读references/onboarding.md，再读references/phases.md；�
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、revision-binding.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
 
 升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
