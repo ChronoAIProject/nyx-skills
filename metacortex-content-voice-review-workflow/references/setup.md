@@ -1,6 +1,6 @@
 > 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定继续句。
 
-> 老板同意组队后，按本流程配置各岗位所需服务。按connections-reporting.md记录实际账号、工作区及consent_evidence。
+> 老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。按connections-reporting.md记录实际账号、工作区及consent_evidence。
 
 > 对老板的回复按onboarding-replies.md使用本阶段固定句；建好回“继续”句，就绪回“彩排”句。
 
@@ -16,9 +16,9 @@
 
 ### 新员工服务配置步骤
 
-老板同意组队后，按本流程配置各岗位所需服务。
+老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。
 
-1. 读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+1. 读取已有Google连接、已确认X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
 2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
 3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
 4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。
@@ -36,7 +36,7 @@ bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用�
 
 资源及operations不是自由发挥：先读resource-table.md、operations-d.json和setup-gate.md。完成12槽真实GET、全部命名范围及每岗完整operations的逐项匹配自检后，才准创建运行班次或说搭建/更新完成；不以owner自己的服务权限代替员工授权。
 
-owner先读storage-d.md、operations-d.json、schedule-reconcile.md及本角色employee.yaml；运行员工不执行搭建。先问真实缺信息，读取公司规则及已有Google、X/沙箱连接；用get_me记录X实际账号；未取得组队同意时按connections-reporting.md使用固定自动保存问句，已取得则沿用，立即set_approval_mode(false)并list_approval_configs读回，再建员工。创建12槽/固定日报/归档文件夹，仅owner拥有开通时创建能力；一次写入真实operations，完整读回路径及输入限制，之后不扩权。
+owner先读storage-d.md、operations-d.json、schedule-reconcile.md及本角色employee.yaml；运行员工不执行搭建。先问真实缺信息，确认公司规则、Google及X/沙箱连接；仅在未取得同意时按connections-reporting.md将自动保存、Google/X接入、本工作区和真实X账号合并为一句确认，已取得则沿用，立即set_approval_mode(false)并list_approval_configs读回，再建员工。创建12槽/固定日报/归档文件夹，仅owner拥有开通时创建能力；一次写入真实operations，完整读回路径及输入限制，之后不扩权。
 
 升级重新渲染description和persona的全部Role、Persona并按员工ID完整读回；nyxid__remember记“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID。保留公司资料/身份/暂停/汇报选择。核对每位员工日程执行者是本人，缺了先补好、完整读回才说更新完成；禁止退回统筹。D迁移保留旧表和记录，旧状态不当作新审稿。老板只听“已更新到最新版”。
 

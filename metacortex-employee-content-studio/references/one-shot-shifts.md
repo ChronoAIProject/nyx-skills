@@ -38,7 +38,7 @@
 
 非账房终态、撤回、work_id/模式/run_id/批次或槽Doc改变均停止旧班次；编辑revision递增不停止同请求；暂停仅停止正式生产，run_mode=rehearsal照常接力；账房终态只做尚未记账的结果；第二轮按当前状态处理本岗；只对同当前revision/draft_ref的既有产物查重，旧稿通过不使新稿跳过。publisher可在同次班次reviewed→ready-auto→done，保留所有正式发布门禁；彩排只写would_publish_ref=draft_ref与done:rehearsal，不调沙箱、不上传或发X。精简publisher把本行结果/未完成原因写工作单和结果事件，完整ledger最后对账并写本批次结果，账房无新结果时静默结束，不写一条空日报。第二轮仍未就绪保留真实进度，不假报完成，窗口结束由常规班次续做，不改模式、不追加检查日程。
 
-每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节安全清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
+每个at只有一次出现，max_runs=1用完后没有后续next_run；历史记录可能仍显示active，不等于还会再次运行，但仍占账号日程名额；下一次建班前按本节清理完成的本团队旧班。源码handlers/trigger_schedule_dto.rs:6–30为{kind:"at",at:RFC3339,max_runs:1}；services/trigger_schedule/compute.rs:228–231、259–265表明at之后无下一次；trigger_service.rs保留occurrences，不能靠更新已耗尽的max_runs=1班次来再次执行。
 
 老板主动问结果时，NyxBot只读取本行、对应事件和结果，回答已完成的成果及一个必要下一步；不读通知等结束。未完就说实际进度，不能把建好班次说成彩排通过。运行原因与配置证据内部保存。对老板不讲工具、班次ID或版本；对外示例：“彩排已经安排好，团队会接着做，结果会写进日报。”／“彩排走完了，文案、配图和发布检查都通过，内容没有发出。”仅在对应真实结果存在时使用后一句。
 
@@ -47,7 +47,7 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 ### 升级调用预算
 
-遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。所有安全门禁保持，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
+遵守call-budget.md：同轮授权预检视图复用，不在替换前重读；替换后完整读回一次。已成功checkpoint只在snapshot、revision和目标规则不变时轻量核对；其余完整分页。分片每个ref/part只读一次，结果跨检查共用。日程清单同阶段复用，发生删除/修改后和短班创建后完整刷新。保留全部核对门禁，失败不排班、不派活、不等待。先估算完整路径（含结果分片）是否严格小于200；不能声称全部账号有同一上界。两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
 
 
 退改接续必须读revision-recovery.md：按本槽当前状态处理本岗位的事，起始轮次不是相等过滤条件；旧稿通过不使新稿跳过，专用窗口后由常规班次续做。

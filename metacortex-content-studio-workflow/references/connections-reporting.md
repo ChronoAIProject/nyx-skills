@@ -6,10 +6,9 @@
 
 ## 开通必须补齐：账号与可投递汇报（优先规则）
 
-连接工作账号先用已有X连接的GET /users/me读取真实id/username，保存get_me原始返回值及连接ID。组队与自动保存只问固定一句：“要开始组队、让团队把成果自动保存到这个工作区吗？回我『同意，开始组队』”。使用老板已有个人连接。
+连接工作账号先用已有X连接的GET /users/me读取真实id/username；把实际用户名和组队同意一并展示在唯一问句：“团队会用你的 Google 和 X（@实际用户名）在这个工作区保存成果、核对账号，可以开始组队吗？回我『同意，开始组队』就行。”这一次同时确认自动保存、Google接入、发布员X只读接入、本工作区和实际X账号。用老板本次已有个人连接，不另连专用账号，不编造用户名。
 
-保存consent_evidence={context:{resources,google_services,x_account:{service_id,id,username}},question,owner_reply}及get_me核实的账号。老板同意组队后，按本流程配置各岗位所需服务。对“同意自动保存”“同意，开始组队”“同意，先彩排”记录原话并续做。“是/继续”、沉默或明确拒绝不是本阶段的组队同意。工作区、连接、账号发生真实变化时核对配置记录；频率和汇报各自保存老板选择，真实action card按返回执行。
-
+保存consent_evidence={scope:{resources,google_services,x_account:{service_id,id,username},purposes},question,owner_reply}及confirmed_x_account。老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。对已展示提案的“同意自动保存”“同意，先彩排”及账号核对用途均按记录续做。“是/继续”、沉默或明确拒绝不是本阶段的组队同意；换账号或与提案不同的用途按实际差异处理。频率和汇报各自保存老板选择，真实action card按返回执行。
 
 老板下一轮“继续”的完整授权回合，不仅是Google：保持员工空闲无入口，按Google既定顺序配齐各岗12槽后，给发布员nyxid__grant_subagent({subagent:发布员ID,services:[已确认的X连接ID]})，完整get_agent_operations取该连接真实目录/revision，准确匹配GET /users/me（catalog operationId=get_me，不是users_me）；set_agent_operations({subagent,service_id,selection:{expected_revision,all_operations:false,endpoint_ids:[真实GET /users/me的endpoint_id],inputs:{}}})，再完整分页读回确认。不能用Google的service_id或revision替代X连接。提交前同一operations_validator预检；失败核此前已成功岗位后存断点并停，不排班。这里只授权彩排必需的X只读操作，不POST /tweets、不顺便放开发布/删除。正式发布依旧走真实配图与审稿/发布授权门禁。其他岗位不加X。独立保存publisher_x={actor,account,revision,snapshot,passed}到就绪checkpoint；它必须来自完整读回，不能仅看提交回执。所有Google+发布员X都通过才问频率，开通完成时X已齐备。
 

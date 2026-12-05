@@ -29,12 +29,12 @@ def validate_question(text):
 
 
 # Check every owner-visible response, not tool results or internal instructions.
-OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围大于','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对')
+OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对')
 
 def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False):
     import re
     compact=re.sub(r'\s+','',text)
-    if any(word in compact for word in OWNER_INTERNAL) or re.search(r'范围.{0,8}大于',compact):
+    if any(word in compact for word in OWNER_INTERNAL):
         raise ValueError('owner reply exposes internal setup mechanics')
     if is_consent_question(text) and (stage!='consent' or consent_recorded or consent_asked):
         raise ValueError('automatic-save consent may only be asked once')
@@ -48,12 +48,7 @@ def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False
     return text
 
 def validate_setup_consent(text):
-    """Accept the displayed proposal with compatible usage qualifications.
-
-    'X仅用于核对账号' is already the exact read-only get_me purpose; it does
-    not prohibit the native idle grant -> immediate operations setup sequence.
-    Explicit refusal, account changes and incompatible restrictions still stop.
-    """
+    """Validate agreement to the saved proposal and its recorded purposes."""
     import re
     answer=re.sub(r'\s+','',text).replace('ｘ','X').replace('x','X')
     if not answer.startswith('同意') or any(w in answer for w in ('不同意','只同意','仅同意','但是','但不','不使用','不用X','不用Google','不同账号','换账号')):

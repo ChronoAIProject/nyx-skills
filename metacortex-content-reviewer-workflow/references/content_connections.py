@@ -12,7 +12,7 @@ X_ME=('GET','/users/me')
 def confirmed_account(account):
     if (not isinstance(account,dict) or account.get('confirmed') is not True
             or not all(isinstance(account.get(k),str) and account[k] for k in ('service_id','id','username'))):
-        raise ValueError('read the real connected X account via get_me during setup')
+        raise ValueError('confirm the real connected X account during account connection')
     return account
 
 def _x_selected(view):

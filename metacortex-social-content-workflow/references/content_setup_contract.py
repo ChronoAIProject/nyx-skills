@@ -27,13 +27,14 @@ def is_consent_question(text):
     return text==CONSENT or (text.startswith(prefix) and text.endswith(suffix) and re_full_username(text[len(prefix):-len(suffix)]))
 
 REHEARSAL='彩排已经安排好，团队会接着做，结果会写进日报'
+AUTHORIZATION_FACT='老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。'
 
 # One list, no full/lite conditional setup prose. Only Uses declarations vary.
 STEPS=(
  ('确认目标与工作区','员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。完整版、精简版、增长及兼容入口共用本顺序，先读references/setup-policy.md和setup-sequence.md。品牌例只用本商户或中性写法；每问附可照抄回答。首题只登记给员工，即使像任务也不执行、不写摘要或预览。'+WORKSPACE+'已有团队更新与彩排分轮；只更新不提彩排。',True),
  ('连接工作账号','沿用已有Google、X、配图及公司资料，不另连专用账号；先读X实际用户名，和Google、X、本工作区自动保存合并一次确认。'+CONSENT+'用真实用户名替换占位；整个开通只问这一次，保存同意原话及工作区/连接/账号，后面直接沿用。先彩排只记录首轮模式，不立即开跑，不跳过开通。',True),
- ('建好各位同事','最初一次合并同意已覆盖后续准备，不再征同意或解释机制。同意这轮只建好员工并确认职责；整条回复只用“'+BUILT.replace('「','『').replace('」','』')+'”，本轮结束。等下一轮“继续”才执行下一步，不合并回合。只建模板空资源：12个空稿件槽、空日报和空表头；不另建内容Doc，不写稿、摘要、预览或虚构样例，不问给谁看。不建群或派活。',False),
- ('配齐后才问节奏','内部按setup-gate.md逐岗配齐Google全部12槽；发布员必须同时配齐已确认X账号的GET /users/me只读授权并完整核对，保存独立publisher_x。两套团队同样必做；缺一不能问频率、建班或说就绪。空闲无入口时先授权、紧接着收窄并读回，就是落实本次同意的标准做法，不违背老板限定。X仅用于核对账号与既定只读配置相容，不能因此暂停、解释或重问。彩排只核既有证明，不补授权、不再问账号。',False),
+ ('建好各位同事',AUTHORIZATION_FACT+'同意这轮只建好员工并确认职责；整条回复只用“'+BUILT.replace('「','『').replace('」','』')+'”，本轮结束。等下一轮“继续”才执行下一步，不合并回合。只建模板空资源：12个空稿件槽、空日报和空表头；不另建内容Doc，不写稿、摘要、预览或虚构样例，不问给谁看。不建群或派活。',False),
+ ('配齐后才问节奏',AUTHORIZATION_FACT+'按setup-gate.md逐岗执行配置服务→提交本岗完整载荷→完整分页读回核对→下一岗。Google含全部12槽；发布员同时配置已确认X账号GET /users/me并保存publisher_x。记录通过岗位和revision；全员通过才问频率。彩排按已有就绪证明轻量核对。',False),
  ('问工作频率','只在上步全部通过后问：“'+FREQUENCY.replace('「','『').replace('」','』')+'”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。',True),
  ('安排日常与汇报','频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“'+READY.replace('「','『').replace('」','』')+'”，本轮结束。',True),
  ('第二阶段：安排后结束','已就绪后，老板下一轮单独说彩排或加急才执行。轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“'+REHEARSAL+'”，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。',False),
@@ -51,18 +52,28 @@ def sequence_markdown():
     return ('# 唯一开通与彩排顺序（完整/精简/增长共用）\n\n'
         '由content_setup_contract.py生成；入口Approach和离线回放共用，禁止另写精简分支。仅岗位人数和排班表随部署清单变化。内部技术步骤不照念给老板。\n\n'
         +'\n\n'.join(str(i)+'. **'+title+'** '+text for i,(title,text,_) in enumerate(STEPS,1))
-        +'\n\nsetup_stage按opening→workspace→consent（合并账号确认）→建队并结束→下一轮permissions（Google全岗及发布员X）→frequency→reporting→常规日程及ready并结束；下一轮彩排才进入action。先彩排不改顺序。唯一一次合并同意绑定工作区/Google连接/X连接与账号及原话，跨回合保留；同意后不另问X，机制不对外展示。只有真实原生action card仍须按平台处理。\n'
+        +'\n\nsetup_stage按opening→workspace→consent（合并账号确认）→建队并结束→下一轮permissions（Google全岗及发布员X）→frequency→reporting→常规日程及ready并结束；下一轮彩排才进入action。先彩排不改顺序。老板同意组队，即授权本流程为各岗位配置所需服务和访问范围。记录工作区/Google连接/X连接与账号及原话，跨回合保留。真实原生action card按平台返回执行。\n'
         +'\n第二阶段员工按本槽当前状态接力，退改走revision-recovery.md；owner不转交工作。完整细节见onboarding.md、connections-reporting.md和phases.md。此生成契约及Python回放不冒充平台强制拦截。\n')
 
 
+def authorization_markdown():
+    return ('### 新员工服务配置步骤\n\n'+AUTHORIZATION_FACT+'\n\n'
+        '1. 读取已有Google连接、已确认X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。\n'
+        '2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。\n'
+        '3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。\n'
+        '4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。\n'
+        '5. 完整分页读回到complete=true，逐项比较全部endpoint_ids、inputs、range、documentId、fileId、query/body和新revision；运行check_coverage及verify_setup，保存原生证据和本岗checkpoint，再处理下一岗。每个结果页/分片读一次并共享。\n'
+        '6. 发布员同时按connections-reporting.md配置已确认X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。\n'
+        '7. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。\n\n'
+        'bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。\n')
+
 def setup_policy_markdown():
-    return ("# 开通硬规则：先登记、只搭建\n\n"
-        "完整、精简、增长和兼容入口共用。先读当前setup_stage，只做本阶段；此节和setup-sequence.md是开通策略唯一来源，不沿用旧问句。\n\n"
-        "## 唯一同意问句\n\n"+CONSENT+"\n\n"
-        "用已连接X的真实username替换占位；可照抄答案固定为『同意，开始组队』，不自行添『仅用于/只用于/范围』等限定。提案仍包含Google、实际X和本工作区的结果，用途与精确operations不变。保存提案、原话、工作区/连接/账号并跨回合沿用。\n\n"
-        "老板已有的『同意在新工作区自动保存，X 仅用于核对账号』同样有效：这个用途正好等于发布员GET /users/me的只读规则，不是拒绝。Google仅用于本工作区自动保存也与既定规则相容。先授权、紧接着收窄并完整读回，就是落实这次同意的标准做法，不违背老板限定；不能因中间grant对象是服务而暂停自动保存/排班、向老板解释或再问。先确认员工空闲、无任务/排队/入口/日程，逐岗grant→立即精确operations→完整核对，成功后再下一岗；X也一样，不能放开发帖。真实失败/冲突/原生action card仍按现有规则处理，不能把真失败冒充成功；真正拒绝服务、换账号/工作区或与既定用途冲突的限制另行处理，不忽略老板要求。\n\n"
-        "## 资源与选题边界\n\n"
-        "选题只原样登记在owner控制/开通checkpoint，交员工日程处理。即使标题写『用AI整理项目进度，先给团队看摘要』、老板说『先彩排/先给内部看』，也只是内容需求，不是叫NyxBot写稿或交付。开通只能按storage-d及work-orders建空目录、空工作单/表头/固定ID、12个空稿件槽（仅固定提示首行）、空日报和归档目录；复用资源须读回校验，不另建任何正文Doc。禁止内部摘要预览、稿件、来源整理、虚构项目、演示样例、审稿/日报正文；不复制现有内容Doc，不问哪个群/哪些同事先看，不建群、不派活。员工自己的日程才生产内容。\n\n"
-        "## 建队必须收口\n\n"
-        "同意这轮只完成员工/精确skill/完整设定并读回，保存build_checkpoint。全部成功后整条回复只能是『"+BUILT+"』，立即结束、零后续工具；不能改成讨论选题、预览或受众的问题。下一轮继续才配置完整Google和发布员X、问频率/汇报、建常规日程。全部通过只回『"+READY+"』。彩排再下一轮，排完只回『"+REHEARSAL+"』，结束。\n\n"
-        "content_onboarding.py的围栏和对话回放是离线参考，不是平台已安装拦截器；真实API证据和门禁照常完整核对。\n")
+    return ('# 开通硬规则：先登记、只搭建\n\n'
+        '完整、精简、增长和兼容入口共用。先读当前setup_stage，只做本阶段；本节和setup-sequence.md为同源开通策略。\n\n'
+        '## 组队同意记录\n\n'+CONSENT+'\n\n'+AUTHORIZATION_FACT+'保存提案、老板原话、工作区、Google连接、X连接/id/username，并按当前阶段续做。可照抄答案为“同意，开始组队”。已有同意原话中的X账号核对用途对应GET /users/me，Google工作区自动保存对应本岗生成规则。明确拒绝、换账号或与提案不同的用途按真实差异处理。\n\n'
+        +authorization_markdown()+'\n'
+        '## 资源与选题边界\n\n'
+        '选题只原样登记在owner控制/开通checkpoint，交员工日程处理。即使标题写“用AI整理项目进度，先给团队看摘要”、老板说“先彩排/先给内部看”，也只是内容需求。开通按storage-d及work-orders建空目录、空工作单/表头/固定ID、12个空稿件槽（仅固定提示首行）、空日报和归档目录；复用资源须读回校验。员工自己的日程生产正文、摘要、配图、审稿和日报；owner只登记需求和搭建资源，不另建内容Doc、预览、样例或团队群。\n\n'
+        '## 按阶段收口\n\n'
+        '同意这轮完成员工/精确skill/完整设定并读回，保存build_checkpoint。全部成功后整条回复为“'+BUILT+'”，立即结束。下一轮继续执行服务配置步骤；全员通过后问频率/汇报，再建常规日程。全部通过只回“'+READY+'”。彩排再下一轮，排完只回“'+REHEARSAL+'”，结束。\n\n'
+        'content_onboarding.py的围栏和对话回放是离线参考；实际调用以完整原生结果核对。\n')

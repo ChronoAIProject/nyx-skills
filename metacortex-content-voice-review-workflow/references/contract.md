@@ -126,7 +126,7 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 工作室彩排优先studio-rehearsal.md，不读Doc正文、构思图片或加载正式配图资料，只写占位回执/绑定media_ref/推进checked。
 
 
-常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，事件中的账号、模式和时窗必须与当前控制记录一致。每次仍核owner控制：暂停只拦正式生产，run_mode=rehearsal照常接力且不真上传/发帖、不改暂停；撤回、预算、同稿首份接受和敏感同意仍核。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。
+常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，不接受事件扩大owner批准范围。每次仍核owner控制：暂停只拦正式生产，run_mode=rehearsal照常接力且不真上传/发帖、不改暂停；撤回、预算、同稿首份接受和敏感同意仍核。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。
 
 ## 日报边界
 

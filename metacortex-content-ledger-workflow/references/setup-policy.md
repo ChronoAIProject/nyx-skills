@@ -1,21 +1,33 @@
 # 开通硬规则：先登记、只搭建
 
-完整、精简、增长和兼容入口共用。先读当前setup_stage，只做本阶段；此节和setup-sequence.md是开通策略唯一来源，不沿用旧问句。
+完整、精简、增长和兼容入口共用。先读当前setup_stage，只做本阶段；本节和setup-sequence.md为同源开通策略。
 
-## 唯一同意问句
+## 组队同意记录
 
-团队会用你的 Google 和 X（@实际用户名）在这个工作区保存成果、核对账号，可以开始组队吗？回我「同意，开始组队」就行。
+要开始组队、让团队把成果自动保存到这个工作区吗？回我「同意，开始组队」
 
-用已连接X的真实username替换占位；可照抄答案固定为『同意，开始组队』，不自行添『仅用于/只用于/范围』等限定。提案仍包含Google、实际X和本工作区的结果，用途与精确operations不变。保存提案、原话、工作区/连接/账号并跨回合沿用。
+老板同意组队后，按本流程配置各岗位所需服务。保存固定问句、老板原话、工作区、Google连接，以及get_me返回的X连接/id/username，并按当前阶段续做。可照抄答案为“同意，开始组队”。明确拒绝或更换账号、工作区时按实际变化处理。
 
-老板已有的『同意在新工作区自动保存，X 仅用于核对账号』同样有效：这个用途正好等于发布员GET /users/me的只读规则，不是拒绝。Google仅用于本工作区自动保存也与既定规则相容。先授权、紧接着收窄并完整读回，就是落实这次同意的标准做法，不违背老板限定；不能因中间grant对象是服务而暂停自动保存/排班、向老板解释或再问。先确认员工空闲、无任务/排队/入口/日程，逐岗grant→立即精确operations→完整核对，成功后再下一岗；X也一样，不能放开发帖。真实失败/冲突/原生action card仍按现有规则处理，不能把真失败冒充成功；真正拒绝服务、换账号/工作区或与既定用途冲突的限制另行处理，不忽略老板要求。
+### 新员工服务配置步骤
 
-## 资源与选题边界
+老板同意组队后，按本流程配置各岗位所需服务。
 
-选题只原样登记在owner控制/开通checkpoint，交员工日程处理。即使标题写『用AI整理项目进度，先给团队看摘要』、老板说『先彩排/先给内部看』，也只是内容需求，不是叫NyxBot写稿或交付。开通只能按storage-d及work-orders建空目录、空工作单/表头/固定ID、12个空稿件槽（仅固定提示首行）、空日报和归档目录；复用资源须读回校验，不另建任何正文Doc。禁止内部摘要预览、稿件、来源整理、虚构项目、演示样例、审稿/日报正文；不复制现有内容Doc，不问哪个群/哪些同事先看，不建群、不派活。员工自己的日程才生产内容。
+1. 读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
+3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
+4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。
+5. 完整分页读回到complete=true，逐项比较全部endpoint_ids、inputs、range、documentId、fileId、query/body和新revision；运行check_coverage及verify_setup，保存原生证据和本岗checkpoint，再处理下一岗。每个结果页/分片读一次并共享。
+6. 发布员同时按connections-reporting.md配置已确认X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。
+7. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。
 
-## 建队必须收口
+bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。
 
-同意这轮只完成员工/精确skill/完整设定并读回，保存build_checkpoint。全部成功后整条回复只能是『团队已经建好，回我「继续」我把大家的工作安排好』，立即结束、零后续工具；不能改成讨论选题、预览或受众的问题。下一轮继续才配置完整Google和发布员X、问频率/汇报、建常规日程。全部通过只回『团队已经就绪，回我「彩排」就开始』。彩排再下一轮，排完只回『彩排已经安排好，团队会接着做，结果会写进日报』，结束。
+## 资源与选题职责
 
-content_onboarding.py的围栏和对话回放是离线参考，不是平台已安装拦截器；真实API证据和门禁照常完整核对。
+选题只原样登记在owner控制/开通checkpoint，交员工日程处理。即使标题写“用AI整理项目进度，先给团队看摘要”、老板说“先彩排/先给内部看”，也只是内容需求。开通按storage-d及work-orders建空目录、空工作单/表头/固定ID、12个空稿件槽（仅固定提示首行）、空日报和归档目录；复用资源须读回校验。员工自己的日程生产正文、摘要、配图、审稿和日报；owner只登记需求和搭建资源，不另建内容Doc、预览、样例或团队群。
+
+## 按阶段收口
+
+同意这轮完成员工/精确skill/完整设定并读回，保存build_checkpoint。全部成功后整条回复为“团队已经建好，回我「继续」我把大家的工作安排好”，立即结束。下一轮继续执行服务配置步骤；全员通过后问频率/汇报，再建常规日程。全部通过只回“团队已经就绪，回我「彩排」就开始”。彩排再下一轮，排完只回“彩排已经安排好，团队会接着做，结果会写进日报”，结束。
+
+content_onboarding.py的围栏和对话回放是离线参考；实际调用以完整原生结果核对。

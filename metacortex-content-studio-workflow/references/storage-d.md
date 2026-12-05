@@ -56,7 +56,7 @@ GET/append使用resource-table.md的字面命名范围；工作单PUT只能用wr
 控制/成员/日程的写权限仅owner，员工不得覆盖ContentControl、ContentMembers、ContentSchedules。工作单N只含owner维护的请求绑定；完整班次计划/ID只在ContentSchedules，员工只读。各岗仅更新自己认领槽的两格范围（见resource-table），不要写整行。先读回认领再做副作用，分对更新后以State最后提交，逐次核对；部分写入失败立即停止。恢复依据本轮事件和owner绑定，不覆盖N。旧C:P授权升级时撤销，不叠加。账房清槽保留N为历史，下一次按新work_id读取新绑定，旧绑定不生效；owner下次预留才替换N。
 
 
-常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，事件中的账号、模式和时窗必须与当前控制记录一致。每次仍核owner控制：暂停只拦正式生产，run_mode=rehearsal照常接力且不真上传/发帖、不改暂停；撤回、预算、同稿首份接受和敏感同意仍核。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。
+常规首岗仍自动取空槽，不等owner在线。N的owner绑定必须含work_id，仅与C列本次单号相符才采用，旧槽N的上次绑定不套用。常规新单按已核计划生成work_id与run_id（run_id=work_id），模式/账号/规则修订/时窗/预算从当前owner控制核对；本单小型上下文随首个有效事件写receipt，后续岗位按注册首岗和work_id读取，不接受事件扩大owner批准范围。每次仍核owner控制：暂停只拦正式生产，run_mode=rehearsal照常接力且不真上传/发帖、不改暂停；撤回、预算、同稿首份接受和敏感同意仍核。短班必须用owner预留同work_id/run_id绑定。动态resume_state/失败等元数据只写本岗事件，读回后与状态合并，不写N。清槽后旧绑定不影响常规新单。
 
 日报和回复只写四项：计划与实际、已发链接、未发原因、差异。只依据工作单和事件写已知结果，不增加计费栏目、待核实提示或查账建议。
 
