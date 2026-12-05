@@ -17,6 +17,19 @@ FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：�
 REPORTING=reporting_question([])
 READY='团队已经就绪，回我「彩排」就开始'
 BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
+WORKSPACE='改现有团队还是另建一支？回我「沿用品牌，新建工作单」或「更新现有团队」就行。'
+
+def brand_question(current_merchant=None):
+    # Only a currently confirmed value may be supplied, never an account memory guess.
+    example=(current_merchant+'，先介绍我们的产品') if current_merchant else '我的品牌，先介绍我们的产品'
+    return '这次为哪个品牌做内容，先介绍什么？回我「'+example+'」就行。'
+
+def validate_question(text):
+    import re
+    if ('？' in text or '?' in text) and not re.search(r'回我[「『“][^」』”]+[」』”]',text):
+        raise ValueError('every setup question needs a copyable answer')
+    return text
+
 CONSENT='要让团队自动保存工作成果吗？回我「同意自动保存」就行。'
 
 # Check every owner-visible response, not tool results or internal instructions.
@@ -33,6 +46,7 @@ def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False
         raise ValueError('no additional permission question during setup')
     if stage=='permissions' and text!=BUILT:raise ValueError('use exact built/continue reply')
     if stage=='ready' and text!=READY:raise ValueError('use exact ready/rehearsal reply')
+    validate_question(text)
     return text
 
 def pending_choice(text):
