@@ -1,0 +1,12 @@
+# 开通登记并共享已核实的X账号
+
+账号唯一来源是已有X连接GET /users/me（get_me）的原始service_id/id/username。老板的唯一组队同意包含接给团队成员；不增加账号确认问句。X只读服务只接给发布员，工作室等岗只读共享记录。
+
+content_resources.py同时定义工作单COLUMNS和控制页CONTROL_COLUMNS/CONTROL_HEADERS/CONTROL_INDEX。控制页原14列原位保留，追加第15列verified_account（表头X账号JSON）；ContentControl由range_table生成并覆盖整行15格。值为get_me原始{service_id,id,username}的紧凑JSON。不要手抄账号或猜列；不能只存owner记忆、Role或checkpoint。
+
+1. 开通服务配置回合：核对12槽和ContentControl新范围定义；全员Google及发布员X通过后，用content_control.persist_x_account读取ContentControl，按CONTROL_INDEX只替换verified_account，保留其他格，RAW写入，再完整读回逐列比较。失败停在配置阶段，不问频率、不建班。升级也迁移同一控制字段并读回，保留旧控制值。
+2. 常规日程创建前再次读同一ContentControl，与get_me记录的三个原值比对。第二阶段只读核对已有记录，缺失或不符就结束，另轮完成开通/升级。
+3. 每次开新工作项，从该记录派生account=@username，写入COLUMNS唯一来源定位的input_binding.account；服务ID和稳定用户ID保留在控制JSON。工作单和回执的account均使用同一派生值。content_control.bind_account按字段名复用，不抄长串。写入和读回按write-helper.md，不把账号写进not_before或media_ref。
+4. 员工有活后读ContentControl，从同一JSON核对本槽input_binding.account及媒体回执；工作室无需X服务授权或再次get_me，就可在暂停状态下完成rehearsal占位回执。发布员仍用自己的X GET /users/me核稳定用户ID；不以username相同替代稳定ID核对。控制页始终员工只读，员工不能修账号、成员或排班。
+
+content_control.py是离线参考，不是新增平台工具。真实调用仍用现有Sheets工具及命名范围，schema/operations同源生成。
