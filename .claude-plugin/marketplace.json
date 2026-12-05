@@ -1502,7 +1502,7 @@
       "name": "metacortex-content-team-setup",
       "source": "./metacortex-content-team-setup",
       "description": "为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。",
-      "version": "1.28",
+      "version": "1.29",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1512,7 +1512,7 @@
       "name": "metacortex-content-voice-review-workflow",
       "source": "./metacortex-content-voice-review-workflow",
       "description": "只审读者价值、品牌语气和原创表达，按文图同轮记录交给下一位。",
-      "version": "1.28",
+      "version": "1.29",
       "keywords": [
         "ai-employee",
         "workflow"
