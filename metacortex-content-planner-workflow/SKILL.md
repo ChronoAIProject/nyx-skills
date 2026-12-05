@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-planner-workflow
 description: 只把线索变成可写的选题，按文图同轮记录交给下一位。
-version: '1.32'
+version: '1.34'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.32
+  - metacortex-content-handoff-workflow@1.34
 ---
 
 ## Overview
