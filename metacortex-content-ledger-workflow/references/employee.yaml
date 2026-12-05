@@ -2,7 +2,7 @@ role: content-ledger
 title:
   zh: 内容账房
   en: Content ledger
-status: draft-1.28-not-published
+status: draft-1.30-not-published
 employee_count: 1
 spawn:
   name: content-ledger
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-ledger
-  version: '1.28'
+  version: '1.30'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -21,6 +21,7 @@ scope: 只做内容工作对账和日报
 actor_key: ledger
 allowed_stages:
 - report
+- failed
 handoff:
   to: 老板所选汇报
   artifact: 计划与实际、已发链接、未发原因、差异
@@ -207,7 +208,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
