@@ -2,7 +2,7 @@ role: content-planner
 title:
   zh: 选题员
   en: Content planner
-status: draft-1.26-not-published
+status: draft-1.25-not-published
 employee_count: 1
 spawn:
   name: content-planner
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-planner
-  version: '1.26'
+  version: '1.25'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -92,10 +92,7 @@ reporting:
   destination: verified-report-employee-route
   discovery_reference: connections-reporting.md
   offer_current_web_thread: false
-  native_notice_always: true
-  reporting_question_required: true
-  default_answer: 每天 21:00 NyxID 手机推送
-  telegram_groups_allowed: true
+  mobile_needs_device_evidence: true
   combination_member: defer-to-combination-final-step
   acceptance:
   - actual-trigger

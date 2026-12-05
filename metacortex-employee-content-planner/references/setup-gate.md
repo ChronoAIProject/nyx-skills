@@ -17,7 +17,7 @@ NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报
 3. 这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。授权与限制是两个调用，短暂有较宽的服务权限，但grant只更新授权，不创建运行；无任务/日程/入口就不会由本流程触发访问。它不是原子或零风险保证，不声称平台自动暂停。若限制实际失败则维持无入口、无任务、无日程，保存断点并有限重试；平台要求的action card照常处理，不能绕过。全部岗位通过前绝不排班或派活。
 4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“不用汇报”或“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程、读回、就绪并结束。
 
-离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.26.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
+离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.25.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
 
 > 从零开通先读onboarding.md，严格按“同意→建队并结束→老板继续→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
@@ -62,6 +62,3 @@ NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报
 
 
 X连接确认、发布员完整只读授权、真实汇报位置三项按connections-reporting.md；任何一项缺失不得报开通完成。
-
-
-汇报选择硬规则：频率答复后必须问汇报，网页/API无频道也一样。NyxID手机推送及自身通知永远可用，默认建议可照抄“每天 21:00 NyxID 手机推送”，同时保留“不用汇报”，另列已连接且可投递的Telegram私聊或群。不以设备证据或频道发现结果跳过此问；等待老板明确选择再建员工自己的汇报安排，owner不给自己排汇报。详见connections-reporting.md。

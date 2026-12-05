@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-growth
 description: 内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.24'
+version: '1.25'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.24
-  - metacortex-content-handoff-workflow@1.24
+  - metacortex-content-team-setup@1.25
+  - metacortex-content-handoff-workflow@1.25
   - metacortex-employee-brand-watch@1.7
 ---
 
@@ -31,7 +31,7 @@ metadata:
 2. **整理公司资料** 整理你的产品介绍、可公开素材和品牌语气，供各位同事共用。
    Uses: metacortex-company-facts-workflow
 
-3. **连接工作账号** 沿用已连接的Google、X、配图及检索账号，不另连专用Google账号；确实缺连接才请你点击。要让团队自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排；这只记录首轮模式，仍要完成全部开通安排，不立即开跑。
+3. **连接工作账号** 沿用已有Google、X、配图及检索账号，不另连专用账号；先核实X账号，请你确认实际用户名，确认过就沿用。要让团队自动保存成果吗？回我“同意自动保存”就行。配图不可用可选先彩排；这只记录首轮模式，仍要完成全部开通安排，不立即开跑。
    Uses: metacortex-content-team-setup · Asks you
 
 4. **安排各位同事** 老板同意后，这轮只建好各位同事，并确认各自负责的事。只回“团队已经建好，回我『继续』我把大家的工作安排好”，本轮结束。等下一轮“继续”才把大家接下来的工作准备好；全部完成才问日常节奏和汇报。不建群、不群聊或私信派活，不代写业务材料，不给NyxBot自己安排核对。
@@ -40,7 +40,7 @@ metadata:
 5. **安排舆情同事** 建立舆情分析师，持续整理公开口碑，遇到需要公开回应的负面问题先请你决定。
    Uses: metacortex-employee-brand-watch
 
-6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问：什么时候、多久收到汇报，发到哪里？回我“每天21点，发这里”，或“不用汇报”。选好后建妥每位同事的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
+6. **安排日常与汇报** 先问：每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。回我“每天三轮”或你想要的时间就行。等回答再问，只列能收到汇报的位置，请你选时间和位置，也可以“不用汇报”；给一句能照抄的回答。没有可用位置就只问是否“不用汇报”，不默认发到当前对话。选好后建妥各位的日常安排，只回“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-team-setup · Asks you
 
 7. **第二阶段：安排后结束** 团队已就绪后，等你下一轮说彩排或加急才安排。确认团队可用，清理已完成的本团队旧安排，再排两轮员工工作；不给NyxBot自己另排任何核对、收尾或汇报。最后确认无误，只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不建群、不群聊或私信派活、不代写业务材料、不等待，不继续安排日常或汇报。
@@ -52,6 +52,8 @@ Needs: 公司资料、自有Google/X、平台配图服务、内容方向与节�
 Produces: 5位独立同事、首份文图、真实带图发布记录和所选汇报。
 
 ## Details
+
+先读references/connections-reporting.md：账号在连接工作账号时已确认；完整授权回合必须连同Google配齐发布员X GET /users/me并完整读回，保存独立publisher_x；缺一不得就绪。汇报先探真实位置再问，彩排不补授权、不再问账号。
 
 开通严格分建队/下一轮授权两个回合，先读references/onboarding.md和call-budget.md；同意后只创建/设定/装技能并结束，老板回“继续”才授权，禁止合并。已知根preview与岗位材料只读一次，技能revision写前/后各核一次，不重复搜索工具。
 

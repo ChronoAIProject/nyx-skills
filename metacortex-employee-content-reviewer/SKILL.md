@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-reviewer
 description: 建立一位综合审稿，只审稿，分别检查事实和语气，自动交接成果并按你的选择汇报。
-version: '1.26'
+version: '1.25'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.26
-  - metacortex-content-reviewer-workflow@1.26
+  - metacortex-content-team-setup@1.25
+  - metacortex-content-reviewer-workflow@1.25
 ---
 
 ## Overview
