@@ -2,7 +2,7 @@ role: content-writer
 title:
   zh: 写手
   en: Content writer
-status: draft-1.32-not-published
+status: draft-1.34-not-published
 employee_count: 1
 spawn:
   name: content-writer
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-writer
-  version: '1.32'
+  version: '1.34'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only

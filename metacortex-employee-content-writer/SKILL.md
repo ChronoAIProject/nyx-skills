@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-writer
 description: 建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。
-version: '1.32'
+version: '1.34'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.32
-  - metacortex-content-writer-workflow@1.32
+  - metacortex-content-team-setup@1.34
+  - metacortex-content-writer-workflow@1.34
 ---
 
 ## Overview
