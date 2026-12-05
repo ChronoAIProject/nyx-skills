@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-publisher-workflow
 description: 只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。
-version: '1.27'
+version: '1.28'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.27
-  - metacortex-x-approved-publishing@1.27
+  - metacortex-content-handoff-workflow@1.28
+  - metacortex-x-approved-publishing@1.28
 ---
 
 ## Overview
@@ -42,4 +42,4 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、revision-binding.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
