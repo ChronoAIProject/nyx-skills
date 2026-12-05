@@ -2,7 +2,7 @@ role: content-publisher
 title:
   zh: 发布员
   en: Content publisher
-status: draft-1.28-not-published
+status: draft-1.30-not-published
 employee_count: 1
 spawn:
   name: content-publisher
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.28'
+  version: '1.30'
 service_slugs:
 - api-google-workspace
 - api-twitter
@@ -212,7 +212,6 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
-
 x_account_setup:
   confirm_at: connect-work-accounts
   permission_at: next-turn-permissions-with-google
@@ -222,7 +221,6 @@ x_account_setup:
   complete_readback_required: true
   checkpoint: publisher_x
   repair_during_rehearsal: false
-
 setup_replies:
   reference: onboarding-replies.md
   consent: once
