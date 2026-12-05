@@ -1652,7 +1652,7 @@
       "name": "metacortex-employee-content-writer",
       "source": "./metacortex-employee-content-writer",
       "description": "建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。",
-      "version": "1.24",
+      "version": "1.25",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1733,7 +1733,7 @@
       "name": "metacortex-employee-social-media",
       "source": "./metacortex-employee-social-media",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.24",
+      "version": "1.25",
       "keywords": [
         "ai-employee",
         "combination"
