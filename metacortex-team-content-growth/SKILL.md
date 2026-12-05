@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-growth
 description: 内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.27'
+version: '1.29'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.27
-  - metacortex-content-handoff-workflow@1.27
+  - metacortex-content-team-setup@1.29
+  - metacortex-content-handoff-workflow@1.29
   - metacortex-employee-brand-watch@1.7
 ---
 
@@ -25,7 +25,7 @@ metadata:
 
 ## Approach
 
-1. **确认内容目标** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的方向、素材和节奏直接沿用，真缺信息才问：你想先发什么内容？回我“这周介绍新品，每天一条”就行。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分开；只更新就回复已更新。团队已开通时，彩排或加急直接执行最后一步，不再走开通或日常安排。
+1. **确认内容目标** 员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。已有的方向、素材和节奏直接沿用，真缺信息才问：你想先发什么内容？回我“这周介绍新品，每天一条”就行。更新已有团队也逐人核对自动工作安排，缺了先补好；确认每位都能自己按时工作后才说更新完成。更新与彩排分开；只更新就回复已更新。团队已开通时，彩排或加急直接执行最后一步，不再走开通或日常安排。 品牌例只用本商户或中性写法；每问附可照抄回答，含改/新建与保存。
    Uses: metacortex-employee-goal-intake · Asks you
 
 2. **整理公司资料** 整理你的产品介绍、可公开素材和品牌语气，供各位同事共用。
@@ -53,7 +53,7 @@ Produces: 5位独立同事、首份文图、真实带图发布记录和所选汇
 
 ## Details
 
-先读references/onboarding-replies.md：自动保存同意只问一次并跨回合沿用，涵盖本工作区后续标准配置；建队/就绪回复必须逐字使用指定句，不能增加机制、版本或核对说明。
+先读references/onboarding-replies.md：自动保存同意只问一次并跨回合沿用，涵盖本工作区后续标准配置；建队/就绪回复必须逐字使用指定句，不能增加机制、版本或核对说明。所有问句附可照抄回答；品牌例不得借其他商户记忆，精简版也不得以“团队已可彩排”替代固定就绪句。
 
 先读references/connections-reporting.md：账号在连接工作账号时已确认；完整授权回合必须连同Google配齐发布员X GET /users/me并完整读回，保存独立publisher_x；缺一不得就绪。汇报先探真实位置再问，彩排不补授权、不再问账号。
 
@@ -61,7 +61,7 @@ Produces: 5位独立同事、首份文图、真实带图发布记录和所选汇
 
 开通使用已有Google连接，不另连专用账号；新员工空闲、无任务/日程/入口时按setup-gate逐岗grant_subagent→set_agent_operations→完整读回，先授权再立即限制是标准顺序，不再询问老板。频率与汇报各问一句并等明确回答，笼统同意不能代选。
 
-owner首次开通先读references/onboarding.md，再读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；范围只用resource-table.md的原样名称；不执行员工空班门禁；以下仅员工日程入口。
+owner首次开通先读references/onboarding.md，再读references/phases.md；开通或升级先读references/call-budget.md、setup.md和setup-gate.md，以operations_validator预检全部完整载荷；单岗替换失败先核前面成功岗后停，不排班，重试从失败岗续做、成功岗不重写；逐岗核对12槽与真实operations，通过前不建工作班次、不报完成；GET/append范围用resource-table.md；工作单PUT用write-helper.json固定映射；不执行员工空班门禁；以下仅员工日程入口。
 
 ### 第1步：先判断再加载
 
@@ -69,4 +69,4 @@ owner首次开通先读references/onboarding.md，再读references/phases.md；�
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
-常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
