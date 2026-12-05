@@ -1,7 +1,7 @@
 {
   "kind": "sheet",
   "file_name": "社媒运营｜工作单",
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "slotCount": 12,
   "tabs": [
     {
@@ -285,7 +285,8 @@
           "日程映射JSON",
           "状态契约",
           "时区",
-          "最后汇报窗口"
+          "最后汇报窗口",
+          "X账号JSON"
         ]
       ]
     },
@@ -342,7 +343,7 @@
       "startRowIndex": 1,
       "endRowIndex": 2,
       "startColumnIndex": 0,
-      "endColumnIndex": 14
+      "endColumnIndex": 15
     },
     "ContentMembers": {
       "tab": "控制",

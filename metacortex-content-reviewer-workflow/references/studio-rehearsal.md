@@ -15,3 +15,5 @@
 
 
 退改接续必须读revision-recovery.md：按本槽当前状态处理本岗位的事，起始轮次不是相等过滤条件；旧稿通过不使新稿跳过，专用窗口后由常规班次续做。
+
+账号只读control-account.md约定的ContentControl.verified_account，按CONTROL_INDEX解析，核对本槽input_binding.account；get_me原始id/username已由owner登记。彩排工作室不需要自己的X服务，不向老板另问账号或授权。
