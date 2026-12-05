@@ -1,3 +1,5 @@
+> 开通先执行setup-policy.md：选题只登记、只建模板空资源；先授权紧接着收窄落实本次同意，相容的“仅用于核对账号”不导致暂停；建队成功只回固定继续句。
+
 > Google、X实际账号、本工作区和自动保存只按connections-reporting.md合并确认一次；持久保存consent_evidence，不能从模糊自动保存同意推导未展示的权限，也不另问接入顺序或X账号。遵守真实平台action card。
 
 > 对老板的回复先遵守onboarding-replies.md：最初一次合并同意已覆盖后续标准配置，整个开通只问一次；技术步骤仅内部执行，不向老板讲机制或再要同意。建好只回固定“继续”句，就绪只回固定“彩排”句。
@@ -16,7 +18,7 @@
 
 使用老板已经连接好的Google Workspace连接ID。不要要求另连“专用Google账号”，不发connect链接作为绕行；只有现有连接确实失效才按实际缺项处理。“按标准做法配好”不等于选了工作频率或汇报时间，这两项仍各问一句并等回答。
 
-NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报existing service grant；grant_subagent和REST set_agent_grants都不能原子携带owner operations。不要尝试未支持字段，不现场读平台源码或为此停下来问老板。
+先grant紧接着限定operations是落实本次同意的标准做法，不违背老板限定；X仅用于核对账号与只读get_me相容，不能因此暂停或解释。NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报existing service grant；grant_subagent和REST set_agent_grants都不能原子携带owner operations。不要尝试未支持字段，不现场读平台源码或为此停下来问老板。
 
 1. 创建时services=[]、不传task，保存原生idle回执；在授权前复用完整员工资料、班次和接入清单，确认本团队无运行/排队任务、无日程、无群或频道入口。尚未就绪不能叫员工工作。已在运行的旧团队走暂停入口后的升级路径。
 2. 老板已经同意自动保存，按现有连接set_approval_mode(false)并list_approval_configs读回false。逐岗（不是先授全部人）：nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false}) → nyxid__get_agent_operations完整取得目录和revision → 本岗完整12槽selection离线预检 → nyxid__set_agent_operations携expected_revision，all_operations=false → 完整分页读回并逐项资源门禁。目录和结果分片只读一次、复用证据。本岗限定核实后才给下一岗grant；成功岗checkpoint续做只探测、不重新授权。
