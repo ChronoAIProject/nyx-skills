@@ -17,6 +17,23 @@ FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：�
 REPORTING=reporting_question([])
 READY='团队已经就绪，回我「彩排」就开始'
 BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
+CONSENT='要让团队自动保存工作成果吗？回我「同意自动保存」就行。'
+
+# Check every owner-visible response, not tool results or internal instructions.
+OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围大于','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断')
+
+def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False):
+    import re
+    compact=re.sub(r'\s+','',text)
+    if any(word in compact for word in OWNER_INTERNAL) or re.search(r'范围.{0,8}大于',compact):
+        raise ValueError('owner reply exposes internal setup mechanics')
+    if text==CONSENT and (stage!='consent' or consent_recorded or consent_asked):
+        raise ValueError('automatic-save consent may only be asked once')
+    if text!=CONSENT and re.search(r'(?:同意|允许).{0,12}[吗？?]|你(?:是否|愿意).{0,24}(?:同意|接入)',text):
+        raise ValueError('no additional permission question during setup')
+    if stage=='permissions' and text!=BUILT:raise ValueError('use exact built/continue reply')
+    if stage=='ready' and text!=READY:raise ValueError('use exact ready/rehearsal reply')
+    return text
 
 def pending_choice(text):
     # Generic permission to finish setup never selects a work/report schedule.
@@ -75,6 +92,11 @@ class FreshSetup:
             raise ValueError('complete distinct team required')
         state.setdefault('stage','opening');state.setdefault('operations',{})
     def _save(self):self.persist(copy.deepcopy(self.state))
+    def _reply(self,text):
+        s=self.state
+        validate_owner_reply(text,stage=s['stage'],consent_recorded=s.get('consent',False),consent_asked=s.get('consent_asked',False))
+        if text==CONSENT:s['consent_asked']=True;self._save()
+        return dict(end_turn=True,reply=text)
     def _gates(self,*,bootstrap=False):
         b=self.bundle;s=self.state
         migrate=bootstrap_team_operations if bootstrap else migrate_team_operations
@@ -100,7 +122,7 @@ class FreshSetup:
         if stage=='ready':raise ValueError('setup ended; next owner turn uses action_phase')
         if stage=='opening':
             s['stage']='workspace';self._save()
-            return dict(end_turn=True,reply='沿用公司资料，用新的工作单从零组建团队吗？回我「沿用品牌，新建工作单」就行。')
+            return self._reply('沿用公司资料，用新的工作单从零组建团队吗？回我「沿用品牌，新建工作单」就行。')
         if stage=='workspace':
             if not ('新' in text and ('沿用' in text or '从零' in text)):raise ValueError('explicit fresh workspace choice required')
             s['workspace_choice']=text
@@ -108,16 +130,16 @@ class FreshSetup:
                 account=self.read_x_account(self.call)
                 if not all(account.get(k) for k in ('service_id','id','username')):raise ValueError('real connected X account required')
                 s.update(stage='account',pending_x_account=account);self._save()
-                return dict(end_turn=True,reply='团队会使用X账号 @'+account['username']+'，是这个吗？回我「是」就行。')
+                return self._reply('团队会使用X账号 @'+account['username']+'，是这个吗？回我「是」就行。')
             confirmed_account(self.bundle['x_account']);s['x_account']=copy.deepcopy(self.bundle['x_account'])
-            s['stage']='consent';self._save()
-            return dict(end_turn=True,reply='要让团队自动保存工作成果吗？回我「同意自动保存」就行。')
+            s['stage']='consent'
+            return self._reply(CONSENT)
         if stage=='account':
             if text.strip() not in ('是','是的','对','确认'):raise ValueError('wait for actual account confirmation')
             account=dict(s['pending_x_account'],confirmed=True)
             self.bundle['x_account']=account;s['x_account']=copy.deepcopy(account)
-            s['stage']='consent';self._save()
-            return dict(end_turn=True,reply='要让团队自动保存工作成果吗？回我「同意自动保存」就行。')
+            s['stage']='consent'
+            return self._reply(CONSENT)
         if stage=='consent':
             if not s.get('consent') and '同意' not in text:raise ValueError('automatic save requires owner consent')
             s['consent']=True
@@ -135,10 +157,10 @@ class FreshSetup:
             self.bundle.update(built)
             s.update(stage='permissions',built_members=copy.deepcopy(members),built_pins=copy.deepcopy(pins),built_profiles=copy.deepcopy(built.get("profile_evidence",{})))
             self._save()
-            return dict(end_turn=True,reply=BUILT)
+            return self._reply(BUILT)
         if stage=='permissions':
-            if not ('继续' in text or '标准做法' in text or '权限配好' in text):
-                return dict(end_turn=True,reply=BUILT)
+            if not ('继续' in text or '标准做法' in text or '权限配好' in text or text.strip() in ('同意','同意自动保存','同意在新工作区自动保存')):
+                return self._reply(BUILT)
             # Cross-turn pin/revision probes are one per employee. Never build
             # again here; stale identity/pin stops before grant, no blind retry.
             try:
@@ -160,24 +182,24 @@ class FreshSetup:
             except Exception:
                 self._save();raise
             s['stage']='frequency';self._save()
-            return dict(end_turn=True,reply=FREQUENCY)
+            return self._reply(FREQUENCY)
         if stage=='frequency':
-            if pending_choice(text):return dict(end_turn=True,reply=FREQUENCY)
+            if pending_choice(text):return self._reply(FREQUENCY)
             if not text.strip():raise ValueError('wait for frequency answer')
             s.update(work_frequency_choice=text,stage='reporting',report_options=self._report_options());self._save()
-            return dict(end_turn=True,reply=reporting_question(s['report_options']))
+            return self._reply(reporting_question(s['report_options']))
         if stage!='reporting':raise ValueError('unknown setup stage')
-        if pending_choice(text):return dict(end_turn=True,reply=reporting_question(s['report_options']))
+        if pending_choice(text):return self._reply(reporting_question(s['report_options']))
         if not text.strip():raise ValueError('wait for reporting answer')
         try:selection=choose_report(text,s['report_options'])
-        except ValueError:return dict(end_turn=True,reply=reporting_question(s['report_options']))
+        except ValueError:return self._reply(reporting_question(s['report_options']))
         # Re-read Telegram route evidence before scheduling; notification is always
         # available. Never fall back to web
         # thread or silently use a different destination after owner selection.
         current=self._report_options()
         if not any(o['label']==selection['label'] and o['deliver_to']==selection['deliver_to'] for o in current):
             s['report_options']=current;self._save()
-            return dict(end_turn=True,reply=reporting_question(current))
+            return self._reply(reporting_question(current))
         s['reporting_choice']=text;s['report_selection']=selection
         # Across owner turns verify prior success using live snapshot; changed
         # scopes are fully repaired/read before any cron, never trusted blindly.
@@ -193,5 +215,5 @@ class FreshSetup:
             return dict(dict.fromkeys(VERIFIED,True),checkpoint=cp)
         result=onboarding_phase(self.cron_call,setup,action='rehearsal',owner_agent_id=self.owner,
                                 worker_ids={m['subagent'] for m in b['members']})
-        result['reply']=READY
+        result['reply']=validate_owner_reply(READY,stage=s['stage'],consent_recorded=s['consent'])
         return result

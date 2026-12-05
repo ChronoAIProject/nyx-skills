@@ -1,6 +1,8 @@
+> 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
+
 ## 开通必须补齐：账号与可投递汇报（优先规则）
 
-连接工作账号这一步先用老板已有X连接的原生get_me（GET /users/me）读取真实id/username，让老板确认“团队会使用X账号 @实际用户名，是这个吗？回我『是』就行。”将真实X连接/id/username写进发布员运行定位（description/Role，不能只留owner记忆），保存confirmed_x_account={service_id,id,username,confirmed:true}，已有明确确认直接沿用；不编造用户名，不另连专用账号。之后才问自动保存和建队。不把账号确认留给彩排。
+连接工作账号这一步先用老板已有X连接的原生get_me（GET /users/me）读取真实id/username，让老板确认“团队会使用X账号 @实际用户名，是这个吗？回我『是』就行。”将真实X连接/id/username写进发布员运行定位（description/Role，不能只留owner记忆），保存confirmed_x_account={service_id,id,username,confirmed:true}，已有明确确认直接沿用；自动保存同意也只问一次，已记录就直接续办；不编造用户名，不另连专用账号。之后才问自动保存和建队。不把账号确认留给彩排。
 
 老板下一轮“继续”的完整授权回合，不仅是Google：保持员工空闲无入口，按Google既定顺序配齐各岗12槽后，给发布员nyxid__grant_subagent({subagent:发布员ID,services:[已确认的X连接ID]})，完整get_agent_operations取该连接真实目录/revision，准确匹配GET /users/me（catalog operationId=get_me，不是users_me）；set_agent_operations({subagent,service_id,selection:{expected_revision,all_operations:false,endpoint_ids:[真实GET /users/me的endpoint_id],inputs:{}}})，再完整分页读回确认。不能用Google的service_id或revision替代X连接。提交前同一operations_validator预检；失败核此前已成功岗位后存断点并停，不排班。这里只授权彩排必需的X只读操作，不POST /tweets、不顺便放开发布/删除。正式发布依旧走真实配图与审稿/发布授权门禁。其他岗位不加X。独立保存publisher_x={actor,account,revision,snapshot,passed}到就绪checkpoint；它必须来自完整读回，不能仅看提交回执。所有Google+发布员X都通过才问频率，开通完成时X已齐备。
 

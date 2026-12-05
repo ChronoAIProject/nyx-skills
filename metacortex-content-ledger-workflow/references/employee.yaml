@@ -2,7 +2,7 @@ role: content-ledger
 title:
   zh: 内容账房
   en: Content ledger
-status: draft-1.26-not-published
+status: draft-1.27-not-published
 employee_count: 1
 spawn:
   name: content-ledger
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-ledger
-  version: '1.26'
+  version: '1.27'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
@@ -207,3 +207,9 @@ setup_gate:
   all_slots: 12
   exact_ranges: true
   complete_operations: true
+
+setup_replies:
+  reference: onboarding-replies.md
+  consent: once
+  built: 团队已经建好，回我『继续』我把大家的工作安排好
+  ready: 团队已经就绪，回我『彩排』就开始
