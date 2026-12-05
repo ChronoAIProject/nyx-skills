@@ -1,3 +1,5 @@
+> 开通先执行setup-policy.md：选题只登记、只建模板空资源；先授权紧接着收窄落实本次同意，相容的“仅用于核对账号”不导致暂停；建队成功只回固定继续句。
+
 > 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.drive_version；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
 
 > 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
