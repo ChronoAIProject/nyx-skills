@@ -1,10 +1,12 @@
 > 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
 
-完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；首次同意沿用，不重问。
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；首次合并同意沿用，不重问X或接入机制。
 
 ## 开通必须补齐：账号与可投递汇报（优先规则）
 
-连接工作账号这一步先用老板已有X连接的原生get_me（GET /users/me）读取真实id/username，让老板确认“团队会使用X账号 @实际用户名，是这个吗？回我『是』就行。”将真实X连接/id/username写进发布员运行定位（description/Role，不能只留owner记忆），保存confirmed_x_account={service_id,id,username,confirmed:true}，已有明确确认直接沿用；自动保存同意也只问一次，已记录就直接续办；不编造用户名，不另连专用账号。之后才问自动保存和建队。不把账号确认留给彩排。
+连接工作账号先用已有X连接的GET /users/me读取真实id/username；只读发现不是确认。不要先单问“是这个X账号吗”。把实际用户名替换进唯一问句：“团队会用你的 Google 和 X（@实际用户名）在这个工作区保存成果、自动干活，可以吗？回我『同意团队用我的 Google 和 X 在这个工作区里自动干活』就行。”这一次同时确认自动保存、Google接入、发布员X只读接入、本工作区和实际X账号。用老板本次已有个人连接，不另连专用账号，不编造用户名。
+
+保存consent_evidence={scope:{resources,google_services,x_account:{service_id,id,username},purposes},question,owner_reply}及confirmed_x_account；真实成员ID在建队后绑定，后续不得换连接/工作区/账号。老板对这条明确合并提案回复“同意自动保存”或“同意，先彩排”也属于接受，不能因为没有逐字复述X用户名而另问；“是/继续”、沉默、不同意、只同意其中一部分、换账号均不算接受全案。部分同意/变更先停并澄清真实差异，不静默扩权。正常开通确认问句仅此一条；同意后跨回合/失败续做直接沿用，不另问X或接入顺序。频率和汇报仍各问偏好，不混入这次同意。原生真实action card继续按平台处理，不用聊天同意绕过；不凭空造卡或二次风险确认。
 
 老板下一轮“继续”的完整授权回合，不仅是Google：保持员工空闲无入口，按Google既定顺序配齐各岗12槽后，给发布员nyxid__grant_subagent({subagent:发布员ID,services:[已确认的X连接ID]})，完整get_agent_operations取该连接真实目录/revision，准确匹配GET /users/me（catalog operationId=get_me，不是users_me）；set_agent_operations({subagent,service_id,selection:{expected_revision,all_operations:false,endpoint_ids:[真实GET /users/me的endpoint_id],inputs:{}}})，再完整分页读回确认。不能用Google的service_id或revision替代X连接。提交前同一operations_validator预检；失败核此前已成功岗位后存断点并停，不排班。这里只授权彩排必需的X只读操作，不POST /tweets、不顺便放开发布/删除。正式发布依旧走真实配图与审稿/发布授权门禁。其他岗位不加X。独立保存publisher_x={actor,account,revision,snapshot,passed}到就绪checkpoint；它必须来自完整读回，不能仅看提交回执。所有Google+发布员X都通过才问频率，开通完成时X已齐备。
 
