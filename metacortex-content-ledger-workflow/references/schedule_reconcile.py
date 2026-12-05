@@ -245,13 +245,17 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
             offset = (round_ - 1) * cycle + (offsets[role] if role in offsets else 0)
             at = (base + timedelta(minutes=offset)).isoformat().replace('+00:00', 'Z')
             key = f'content-shift:{batch}:{role}:{round_}'
-            context = {k: request[k] for k in ('work_id', 'revision', 'run_id', 'run_mode', 'shift_batch_id', 'slot', 'doc_id')}
+            context = {k: request[k] for k in ('work_id', 'run_id', 'run_mode', 'shift_batch_id', 'slot', 'doc_id')}
+            context['initial_revision']=request['revision']
+            context['shift_end_at']=(base+timedelta(minutes=2*cycle)).isoformat().replace('+00:00','Z')
             context.update(shift_id=key, role=role, round=round_, state_range=request['state_range'])
             import json
             instruction = ('先判断再加载：先sheets_get_values只读'+request['state_range']+'；未轮到本岗立即结束，不读references、不全表扫描、不写等待事件。\n'+key + '\n' + spec['instruction']
                            + '\n限定上下文=' + json.dumps(context, ensure_ascii=False, sort_keys=True)
-                           + '\n仅处理此行；上游未就绪静默结束，不写waiting-upstream事件，第二轮已预建。'
-                           + '复用已有事件，非账房终态跳过；账房仅对已有实际结果对账。控制/成员/日程及N列只读，只写认领槽的两格范围。'
+                           + '\n仅处理此行；按本槽当前状态处理本岗位的事，initial_revision只作起始下界，退改不退出。'
+                           + '第二轮与后续常规班次接续当前编辑轮次；revise由写手改稿，重登draft_ref、工作室重绑、审稿重审、发布重核。'
+                           + '真无本岗工作才静默结束，不写waiting-upstream事件，第二轮已预建。'
+                           + '只复用同work/run/当前编辑轮次及draft_ref的本岗事件，旧稿通过不算新稿通过；非账房终态跳过；账房仅对已有实际结果对账。控制/成员/日程及N列只读，只写认领槽的两格范围。'
                            + ('彩排工作室只加载studio-rehearsal.md及占位清单，不读Doc或正式配图资料，只写回执/绑定media_ref/推进checked。' if role == 'studio' and request['run_mode'] == 'rehearsal' else '')
                            + '暂停只拦正式生产，run_mode=rehearsal照常接力，不真上传、不真发帖，不恢复正式生产；撤回仍停止。'
                            + '不建改日程、不派活、不等通知。')
