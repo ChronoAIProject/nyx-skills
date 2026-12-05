@@ -130,6 +130,9 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
     from content_connections import verify_publisher_x
     x=checkpoint.get('publisher_x',{})
     verify_publisher_x(shared,next(m for m in members if m['role']=='publisher'),x.get('account'),x)
+    from content_control import read_x_account,bind_account
+    account=read_x_account(shared,resources,x['account'])
+    request=bind_account(dict(verified_account=account),request)
     result=start_request(shared,specs,request,require_existing_regular=True,**options)
     closed=True  # The final schedule fence completed; no further tool is permitted.
     return dict(result,phase='action',end_turn=True,reply=REHEARSAL if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
