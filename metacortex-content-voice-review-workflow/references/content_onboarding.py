@@ -23,7 +23,8 @@ def brand_question(current_merchant=None):
 
 def validate_question(text):
     import re
-    if ('？' in text or '?' in text) and not re.search(r'回我[「『“][^」』”]+[」』”]',text):
+    visible=re.sub(r'https?://[^\s)]+','',text)
+    if ('？' in visible or '?' in visible) and not re.search(r'回我[「『“][^」』”]+[」』”]',text):
         raise ValueError('every setup question needs a copyable answer')
     return text
 
@@ -230,6 +231,8 @@ class FreshSetup:
                 if self.authorize(shared) is not True:raise ValueError('automatic save not verified')
                 s['resource_gates']=self._gates(bootstrap=True)
                 configure_publisher_x(shared,self._publisher(),self.bundle['x_account'],s.setdefault('publisher_x',{}))
+                from content_control import persist_x_account
+                s['control_x_account']=persist_x_account(shared,self.bundle['resources'],self.bundle['x_account'])
             except Exception:
                 self._save();raise
             s['stage']='frequency';self._save()
@@ -256,6 +259,11 @@ class FreshSetup:
         # scopes are fully repaired/read before any cron, never trusted blindly.
         s['resource_gates']=self._gates()
         verify_publisher_x(self.call,self._publisher(),self.bundle['x_account'],s['publisher_x'])
+        from content_control import read_x_account
+        read_x_account(self.call,self.bundle['resources'],self.bundle['x_account'])
+        from content_connections import push_setup_notice
+        notice=push_setup_notice(self.call,selection)
+        if notice:s['push_setup_notice']=notice
         specs=bind_report_delivery(self.schedule_specs(s['work_frequency_choice'],s['reporting_choice']),selection)
         b=self.bundle
         def setup(shared):
@@ -267,4 +275,7 @@ class FreshSetup:
         result=onboarding_phase(self.cron_call,setup,action='rehearsal',owner_agent_id=self.owner,
                                 worker_ids={m['subagent'] for m in b['members']})
         result['reply']=validate_owner_reply(READY,stage=s['stage'],consent_recorded=s['consent'])
+        # Owner adapter emits this one-line setup reminder before the final READY
+        # response, with no extra owner turn and no change to the delivery choice.
+        if notice:result['notices']=[notice]
         return result
