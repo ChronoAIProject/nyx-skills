@@ -2,7 +2,7 @@ role: content-scout
 title:
   zh: 情报员
   en: Content scout
-status: draft-1.30-not-published
+status: draft-1.31-not-published
 employee_count: 1
 spawn:
   name: content-scout
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-scout
-  version: '1.30'
+  version: '1.31'
 service_slugs:
 - api-google-workspace
 - api-tavily
@@ -45,6 +45,7 @@ operation_intent:
   - sheets_update_values
   - sheets_append_values
   - docs_get_document
+  - drive_get_file
   api-tavily:
   - search
   twitterapi.io:
