@@ -32,10 +32,38 @@ def draft_ref(item):
         raise ValueError('exact document revision required')
     return dict(ref)
 
+class BindingMismatch(ValueError):
+    """Copied/indexed refs disagree: stop, no edit-round increment or Doc write."""
+
+class DocumentReadIncomplete(ValueError):
+    """Wrong resource or partial read is not evidence of a changed document."""
+
+class DocumentRevisionChanged(ValueError):
+    """A complete read of the mapped Doc differs from the canonical writer ref."""
+
+def verify_binding(item,*refs):
+    """Use the slot's writer binding, never the most recent downstream event.
+
+    Callers supply same-work/round writer, media and stage refs after validating
+    actor/run identity. Copy objects directly from parsed tool data; an opaque
+    token is never retyped, normalized, trimmed or reconstructed by the model.
+    """
+    canonical=draft_ref(item)
+    for ref in refs:
+        if ref!=canonical:raise BindingMismatch('binding-mismatch; reread producer data, keep round and reviews unchanged')
+    return canonical
+
+def verify_document(doc,ref):
+    if (doc.get('documentId')!=ref['doc_id'] or not doc.get('revisionId')
+            or doc.get('truncated') or doc.get('ref')):
+        raise DocumentReadIncomplete('complete mapped document read required; do not infer an edit')
+    if doc['revisionId']!=ref['revisionId']:
+        raise DocumentRevisionChanged('new document revision; invalidate reviews and begin next round')
+    return doc
+
 def read_draft(item,read):
     ref=draft_ref(item);doc=read(ref)
-    if doc.get('documentId')!=ref['doc_id'] or doc.get('revisionId')!=ref['revisionId'] or doc.get('truncated'):
-        raise ValueError('new document revision; invalidate reviews and begin next round')
+    verify_document(doc,ref)
     from content_output import require_plain
     require_plain(content(doc))
     return doc
@@ -44,6 +72,10 @@ def content(doc):
     return ''.join(e.get('textRun',{}).get('content','') for p in doc.get('body',{}).get('content',[]) for e in p.get('paragraph',{}).get('elements',[]))
 
 def write_draft(call,item,prose,sources,brief,image_link=''):
+    text=writer_text(prose,sources,brief,image_link)  # Reject oversized content before any side effect.
+    # Complete name metadata BEFORE taking or publishing the content binding.
+    # This is preventative; the observed 1.27 failure did not prove rename changed it.
+    invoke(call,'writer','drive_update_file',{'fileId':item['doc_id'],'fields':'id,name','name':'社媒运营｜稿件｜'+item['work_id']+'｜'+item['title']})
     doc=invoke(call,'writer','docs_get_document',{'documentId':item['doc_id'],'fields':META_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
     rev=doc.get('revisionId');end=max((p.get('endIndex',0) for p in doc.get('body',{}).get('content',[])),default=0)
     if not rev or end<2:raise ValueError('incomplete document positions')
@@ -52,7 +84,6 @@ def write_draft(call,item,prose,sources,brief,image_link=''):
     if before.get('revisionId')!=rev or not content(before).startswith(HEADER):raise ValueError('header or document changed; stop for repair')
     start=1+len(HEADER.encode('utf-16-le'))//2
     if end-1<start:raise ValueError('fixed header missing; stop for setup repair')
-    text=writer_text(prose,sources,brief,image_link)
     if end>SLOT_INDEX_MAX:raise ValueError('slot exceeds content contract; simplify before rewrite')
     requests=[]
     if end-1>start:requests.append({'deleteContentRange':{'range':{'startIndex':start,'endIndex':end-1}}})
@@ -61,8 +92,7 @@ def write_draft(call,item,prose,sources,brief,image_link=''):
     new=result.get('writeControl',{}).get('requiredRevisionId')
     if not new:raise ValueError('write outcome uncertain; reread before any retry')
     fresh=invoke(call,'writer','docs_get_document',{'documentId':item['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
-    if fresh.get('revisionId')!=new:raise ValueError('concurrent edit; new round, never overwrite')
-    invoke(call,'writer','drive_update_file',{'fileId':item['doc_id'],'fields':'id,name','name':'社媒运营｜稿件｜'+item['work_id']+'｜'+item['title']})
+    verify_document(fresh,{'doc_id':item['doc_id'],'revisionId':new})
     return {'doc_id':item['doc_id'],'revisionId':new}
 
 # Content-quality limits, not transport maxima. Detailed derivations and
@@ -78,21 +108,22 @@ def write_daily(call,doc_id,revision,sections):
         'requests':[{'insertText':{'location':{'index':1},'text':text}}]})
 
 
-def review(call,item,role,passed,score,issues,advice):
+def review(call,item,role,passed,score,issues,advice,*,binding_refs=()):
     if role not in ('fact-review','voice-review','reviewer'):raise ValueError('not independent reviewer')
+    verify_binding(item,*binding_refs)
     read=lambda ref:invoke(call,role,'docs_get_document',{'documentId':ref['doc_id'],'fields':READ_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
     read_draft(item,read)
     # The actual review is done from this transient Doc read. No text is saved.
     fresh=invoke(call,role,'docs_get_document',{'documentId':item['doc_id'],'fields':REV_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
-    if fresh.get('revisionId')!=draft_ref(item)['revisionId']:raise ValueError('document changed during review')
+    verify_document(fresh,draft_ref(item))
     from content_output import human_values
     human_values((issues,advice))
     return {'passed':passed,'score':score,'issue_paragraphs':issues,'advice':advice,'draft_ref':draft_ref(item)}
 
-def claim_publish(call,item,token):
-    ref=draft_ref(item)
+def claim_publish(call,item,token,*,binding_refs=()):
+    ref=verify_binding(item,*binding_refs)
     doc=invoke(call,'publisher','docs_get_document',{'documentId':ref['doc_id'],'fields':READ_FIELDS,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
-    if doc.get('revisionId')!=ref['revisionId']:raise ValueError('reviewed revision changed')
+    verify_document(doc,ref)
     from content_output import require_plain
     require_plain(content(doc))
     if any(n.startswith('publish-intent/') for n in doc.get('namedRanges',{})):raise ValueError('existing publish intent; reconcile, never reacquire')

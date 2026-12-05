@@ -132,6 +132,3 @@ documentId/fileId只取首次固定的12槽映射；账房另有固定日报Doc�
 ### 读取预算与日志定义
 GET只使用整槽ContentOrderNN，不读Tail或七段PUT名；认领、租约及每次两格写后都整槽读回。每条one_of项目上限90，原生100留10余量。范围定义总数115不等于某条授权的值数。GET为18/19，PUT为84；生成规则不得按本次使用槽裁剪。
 ContentEvents/ContentMedia/ContentArchive是整页日志列。Google读回可将省略的endRowIndex具体化为当前分页rowCount；门禁校验同次元数据的当前总行数，不要求删掉已合法的行尾。起点0可省略，分页和列宽仍严格核对；短范围拒绝。无需反复更新这三处定义。
-
-
-工作单任何更新（含认领/退改/完成）只走write-helper.md及content_write.write_fields；输入按列名，原值绑定，固定A1由content_resources生成，写后逐列核对，错一列即停并记真实failed事件。GET/append保留命名范围；PUT用生成的A1对应命名范围，不再手拼两格。升级按同一生成器完整核对全部12槽授权，不按当前槽修补。

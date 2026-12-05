@@ -4,7 +4,7 @@ No network, model hashes, saved body copies, or service transaction is invented.
 """
 import json
 HEADER='状态以工作单为准\n'
-from content_resources import COLUMNS
+COLUMNS=('slot','doc_id','work_id','revision','state','state_version','claim_role','claim_actor','claim_token','lease_until','attempts','draft_ref','media_ref','input_binding','last_event_id','not_before')
 from content_resources import GATE_RANGE, ranges_for, ARCHIVE_RANGE
 META_FIELDS='revisionId,body(content(endIndex))'
 READ_FIELDS='documentId,revisionId,body(content),namedRanges'

@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-studio-workflow",
-  "version": "1.27",
+  "version": "1.28",
   "description": "只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。"
 }

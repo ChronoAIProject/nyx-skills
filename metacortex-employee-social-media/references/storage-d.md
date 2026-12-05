@@ -14,11 +14,11 @@ owner NyxBot只在开通/经老板授权的升级迁移时建12个单标签页Do
 
 api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fields=revisionId,body(content(endIndex))用于编辑定位；审稿fields=documentId,revisionId,body(content),namedRanges；复核fields=documentId,revisionId,namedRanges。单标签页，suggestionsViewMode=SUGGESTIONS_INLINE；不新增标签页。不使用Drive revision/headRevisionId，也不由模型算SHA、字数或逐字比对副本。所有员工用同一个商户Google连接身份，revisionId不可跨用户比较，且仅对有编辑权的Google身份返回；员工的operations仍可只读。
 
-写手先get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对；没有返回/结果不明先读Doc，禁止盲重写。写本行draft_ref再drive_update_file仅改name。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
+写手先drive_update_file仅改name，再get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对documentId/版号，把工具返回原值直接存本行draft_ref及draft事件并读回。登记后不再改名/写Doc；没有返回/结果不明先读Doc，禁止盲重写。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
 
 工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
-审稿员读正文及revisionId，必须等于draft_ref，审完再get复核。不同就撤销本轮结论、revision+1退revise，由写手整理新一轮；只因返回新ID也保守重审，不推断老板实际改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+revisionId，编辑轮次/账号/模式等另外逐项核对。
+审稿员先按revision-binding.md核对本槽L/原始writer事件/媒体及image事件的绑定，再读正确Doc正文及revisionId，审完再get复核。引用不一致记binding-mismatch停下，不增加轮次、不判正文修改；只有绑定一致且完整读取正确Doc确有新ID才撤销本轮结论、revision+1退revise，由写手整理新一轮。不推断谁改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+revisionId，编辑轮次/账号/模式等另外逐项核对。
 
 ## 发布意图：只写元数据，绝不写正文
 
@@ -62,3 +62,5 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 ## 内容质量和完整授权预检
 
 有活后读content-bounds.md：写手整稿4096、日报一期3072，超长先精简后一次重写，禁止拆写规避；Sheet仅短索引。开通/升级按setup-gate.md运行operations_validator完整载荷校验（含每个上限依据及最坏JSON≤64KiB），不能只核one_of。某岗替换失败先完整读回确认已成功岗位，保存checkpoint后停下、不排班；重试只读确认前面成功岗，从失败岗续做，不重复写。
+
+有活后遵守revision-binding.md：只传原始版号，先区分引用抄错与正确Doc实际换版，禁止凭下游抄错的事件推进编辑轮次。

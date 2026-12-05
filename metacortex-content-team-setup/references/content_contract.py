@@ -11,9 +11,6 @@ LITE=('writer','reviewer','studio','publisher')
 STAGES={'scout':{'signal'},'planner':{'brief'},'writer':{'draft'},'studio':{'image-request','image'},
  'fact-review':{'review-fact'},'voice-review':{'review-voice'},'reviewer':{'review-fact','review-voice'},
  'publisher':{'publish-intent','published','unknown','failed','rehearsal-passed'},'ledger':{'report'}}
-# A failed worksheet write is a conclusion, never a positive stage product.
-# Reuse publisher's existing failed stage for every role's bounded error evidence.
-for stages in STAGES.values():stages.add('failed')
 def digest(value):
     """Canonical comparison only; never a required model-computed SHA."""
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)

@@ -1,7 +1,7 @@
 """Single source for native Google paths, named ranges and setup coverage.
 
 This is an offline reference, not an employee impersonation or network tool.
-Runtime uses canonical named aliases; their A1 coordinates are generated here.
+Every runtime range is a literal name. Grid coordinates are owner setup only.
 """
 from copy import deepcopy
 
@@ -12,18 +12,9 @@ SCHEDULES_RANGE = 'ContentSchedules'
 EVENTS_RANGE = 'ContentEvents'
 MEDIA_RANGE = 'ContentMedia'
 ARCHIVE_RANGE = 'ContentArchive'
-# One column source for schemas, role write plans, A1 transport and operations.
-COLUMNS = ('slot','doc_id','work_id','revision','state','state_version',
-           'claim_role','claim_actor','claim_token','lease_until','attempts',
-           'draft_ref','media_ref','input_binding','last_event_id','not_before')
-COLUMN_INDEX = {name: i for i, name in enumerate(COLUMNS)}
 # All employee PUTs span two cells; none crosses owner-only N.
-PART_COLUMNS = {'identity': ('work_id','revision'), 'state': ('state','state_version'),
-    'claim': ('claim_role','claim_actor'), 'lease': ('claim_token','lease_until'),
-    'attempts': ('lease_until','attempts'), 'refs': ('draft_ref','media_ref'),
-    'outcome': ('last_event_id','not_before')}
-WORKER_PARTS = {part: (COLUMN_INDEX[first], COLUMN_INDEX[last]+1)
-                for part,(first,last) in PART_COLUMNS.items()}
+WORKER_PARTS = {'identity': (2, 4), 'state': (4, 6), 'claim': (6, 8),
+                'lease': (8, 10), 'attempts': (9, 11), 'refs': (11, 13), 'outcome': (14, 16)}
 # Native one_of: 1..100 per value rule; reserve ten values for growth.
 NATIVE_ONE_OF_LIMIT = 100
 RULE_HEADROOM = 10
@@ -48,22 +39,9 @@ def slot_range(slot, part='order'):
     return f'{stem}{slot:02d}'
 
 
-def write_a1(slot, part):
-    """A1 diagnostic coordinate; transport uses its generated named alias."""
-    slot_range(slot)
-    start, end = WORKER_PARTS[part]
-    return "'工作单'!%s%d:%s%d" % (chr(65+start), slot+1, chr(64+end), slot+1)
-
-
-def write_range_table():
-    return {write_a1(slot, part): dict(tab='工作单', startRowIndex=slot,
-        endRowIndex=slot+1, startColumnIndex=a, endColumnIndex=b)
-        for slot in range(1,13) for part,(a,b) in WORKER_PARTS.items()}
-
-
 def range_table():
     rows = {
-        GATE_RANGE: ('工作单', 1, 13, 0, COLUMN_INDEX['attempts']+1),
+        GATE_RANGE: ('工作单', 1, 13, 0, 11),
         CONTROL_RANGE: ('控制', 1, 2, 0, 14),
         MEMBERS_RANGE: ('控制', 1, 2, 7, 8),
         SCHEDULES_RANGE: ('控制', 1, 2, 10, 11),
@@ -72,7 +50,7 @@ def range_table():
         ARCHIVE_RANGE: ('归档', 0, None, 0, 4),
     }
     for slot in range(1, 13):
-        for part, (start, end) in {'order': (0, len(COLUMNS)), 'tail': (COLUMN_INDEX['draft_ref'], len(COLUMNS)), **WORKER_PARTS}.items():
+        for part, (start, end) in {'order': (0, 16), 'tail': (11, 16), **WORKER_PARTS}.items():
             rows[slot_range(slot, part)] = ('工作单', slot, slot + 1, start, end)
     return {name: dict(tab=tab, startRowIndex=sr, endRowIndex=er,
                        startColumnIndex=sc, endColumnIndex=ec)
@@ -214,7 +192,7 @@ def check_coverage(role, resources, actual_rules):
 
 def check_worker_writes(role, resources, rules):
     """Independent negative checks, including values spilling past named ranges."""
-    table = write_range_table() | range_table()
+    table = range_table()
     for tool in ('sheets_update_values', 'sheets_append_values'):
         rule = rules.get(tool)
         if not rule: raise ValueError('missing worker write rules')
@@ -238,6 +216,32 @@ def check_worker_writes(role, resources, rules):
                     or spec['startColumnIndex'] <= 13 < spec['endColumnIndex']):
                     raise ValueError('employee write overlaps fixed IDs or owner input')
     return True
+
+
+def write_slot_pairs(call, resources, slot, expected, desired, *, held, read_current):
+    """Optimistic native PUT adapter: two-cell pairs, state/version last.
+
+    read_current assembles the original row plus trusted owner context. This is
+    not a transaction. No side effect before the complete claim is verified.
+    """
+    validate_resources(resources);slot_range(slot)
+    from content_limits import LIMITS
+    if any(len(str(v))>LIMITS['state_cell']['max_length'] for v in desired[2:]):raise ValueError('index cell exceeds content contract; simplify before any pair write')
+    if len(expected) != 16 or len(desired) != 16 or not held(slot): raise ValueError('no verified slot ownership')
+    if any(expected[i] != desired[i] for i in (0, 1, 13)):
+        raise ValueError('employee cannot change fixed IDs or owner input_binding')
+    if read_current() != expected: raise ValueError('slot changed before write')
+    if not all(isinstance(v, str) for v in expected + desired): raise ValueError('native cells must be strings')
+    working = list(expected)
+    for part in ('identity', 'claim', 'lease', 'attempts', 'refs', 'outcome', 'state'):
+        start, end = WORKER_PARTS[part]
+        if working[start:end] == desired[start:end]: continue
+        if not held(slot) or read_current() != working: raise ValueError('claim changed; stop partial update')
+        call('sheets_update_values', {'spreadsheetId': resources['sheet_id'], 'range': slot_range(slot, part),
+             'valueInputOption': 'RAW', 'majorDimension': 'ROWS', 'values': [desired[start:end]]})
+        working[start:end] = desired[start:end]
+        if read_current() != working: raise ValueError('partial update not confirmed; no completion or side effect')
+    return working
 
 
 def selected_rules(selection):

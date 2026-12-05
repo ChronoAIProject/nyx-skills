@@ -9,6 +9,3 @@
 5. 绑定一致后，完整读取正确Doc确有新revisionId，才按原规则revision+1退revise、撤销旧审稿与媒体，重新审；只凭ID变化不能推断谁改了哪段。Google也允许内部因素改变ID，仍保守重审。字段缺失/分片未取全/读错Doc或连接身份不一致先修读取，不当作改稿；不可把当前版号直接换进draft_ref沿用旧结论。审后再读核对。审稿/发布始终不写正文/快照。
 
 content_docs.py的verify_binding/verify_document区分引用不一致、读取不完整和真实版号不同；这是离线参考，不是平台新增拦截层。模型实际执行也须遵守此顺序。不新增事件类型、端点或范围；遇到无法证明的原值保留阻塞，不猜值。
-
-
-工作单任何更新（含认领/退改/完成）只走write-helper.md及content_write.write_fields；输入按列名，原值绑定，固定A1由content_resources生成，写后逐列核对，错一列即停并记真实failed事件。GET/append保留命名范围；PUT用生成的A1对应命名范围，不再手拼两格。升级按同一生成器完整核对全部12槽授权，不按当前槽修补。
