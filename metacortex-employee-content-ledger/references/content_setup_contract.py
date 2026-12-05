@@ -11,15 +11,29 @@ FREQUENCY='先每天9点、13点、17点各工作一轮，每天额度区间：�
 READY='团队已经就绪，回我「彩排」就开始'
 BUILT='团队已经建好，回我「继续」我把大家的工作安排好'
 WORKSPACE='改现有团队还是另建一支？回我「沿用品牌，新建工作单」或「更新现有团队」就行。'
-CONSENT='要让团队自动保存工作成果吗？回我「同意自动保存」就行。'
+CONSENT='团队会用你的 Google 和 X（@实际用户名）在这个工作区保存成果、自动干活，可以吗？回我「同意团队用我的 Google 和 X 在这个工作区里自动干活」就行。'
+
+def consent_question(account):
+    username=account.get('username','')
+    if not username or not re_full_username(username):raise ValueError('real X username required')
+    return CONSENT.replace('实际用户名',username)
+
+def re_full_username(username):
+    import re
+    return re.fullmatch(r'[A-Za-z0-9_]{1,15}',username) is not None
+
+def is_consent_question(text):
+    prefix,suffix=CONSENT.split('实际用户名')
+    return text==CONSENT or (text.startswith(prefix) and text.endswith(suffix) and re_full_username(text[len(prefix):-len(suffix)]))
+
 REHEARSAL='彩排已经安排好，团队会接着做，结果会写进日报'
 
 # One list, no full/lite conditional setup prose. Only Uses declarations vary.
 STEPS=(
  ('确认目标与工作区','员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。完整版、精简版、增长及兼容入口共用本顺序，先读references/setup-sequence.md。品牌例只用本商户或中性写法；每问附可照抄回答。'+WORKSPACE+'已有团队更新与彩排分轮；只更新不提彩排。',True),
- ('连接工作账号','沿用已有Google、X、配图及公司资料，不另连专用账号；先核实X账号，请你确认实际用户名，确认过就沿用。'+CONSENT+'整个开通只问这一次，已同意直接沿用。先彩排只记录首轮模式，不立即开跑，不跳过开通。',True),
- ('建好各位同事','最初自动保存同意已覆盖后续准备，不再征同意或解释机制。同意这轮只建好员工并确认职责；整条回复只用“'+BUILT.replace('「','『').replace('」','』')+'”，本轮结束。等下一轮“继续”才执行下一步，不合并回合。不建群、不群聊或私信派活、不代写业务材料。',False),
- ('配齐后才问节奏','内部按setup-gate.md逐岗配齐Google全部12槽；发布员必须同时配齐已确认X账号的GET /users/me只读授权并完整核对，保存独立publisher_x。两套团队同样必做；缺一不能问频率、建班或说就绪。沿用首次同意，不向老板解释机制、不另问同意。彩排只核既有证明，不补授权、不再问账号。',False),
+ ('连接工作账号','沿用已有Google、X、配图及公司资料，不另连专用账号；先读X实际用户名，和Google、X、本工作区自动保存合并一次确认。'+CONSENT+'用真实用户名替换占位；整个开通只问这一次，保存同意原话及工作区/连接/账号，后面直接沿用。先彩排只记录首轮模式，不立即开跑，不跳过开通。',True),
+ ('建好各位同事','最初一次合并同意已覆盖后续准备，不再征同意或解释机制。同意这轮只建好员工并确认职责；整条回复只用“'+BUILT.replace('「','『').replace('」','』')+'”，本轮结束。等下一轮“继续”才执行下一步，不合并回合。不建群、不群聊或私信派活、不代写业务材料。',False),
+ ('配齐后才问节奏','内部按setup-gate.md逐岗配齐Google全部12槽；发布员必须同时配齐已确认X账号的GET /users/me只读授权并完整核对，保存独立publisher_x。两套团队同样必做；缺一不能问频率、建班或说就绪。沿用首次合并同意，不向老板解释机制、不另问同意。彩排只核既有证明，不补授权、不再问账号。',False),
  ('问工作频率','只在上步全部通过后问：“'+FREQUENCY.replace('「','『').replace('」','』')+'”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。',True),
  ('安排日常与汇报','频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“'+READY.replace('「','『').replace('」','』')+'”，本轮结束。',True),
  ('第二阶段：安排后结束','已就绪后，老板下一轮单独说彩排或加急才执行。轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“'+REHEARSAL+'”，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。',False),
@@ -37,5 +51,5 @@ def sequence_markdown():
     return ('# 唯一开通与彩排顺序（完整/精简/增长共用）\n\n'
         '由content_setup_contract.py生成；入口Approach和离线回放共用，禁止另写精简分支。仅岗位人数和排班表随部署清单变化。内部技术步骤不照念给老板。\n\n'
         +'\n\n'.join(str(i)+'. **'+title+'** '+text for i,(title,text,_) in enumerate(STEPS,1))
-        +'\n\nsetup_stage按opening→workspace→account→consent→建队并结束→下一轮permissions（Google全岗及发布员X）→frequency→reporting→常规日程及ready并结束；下一轮彩排才进入action。先彩排不改顺序。唯一一次同意跨回合保留，机制不对外展示。\n'
+        +'\n\nsetup_stage按opening→workspace→consent（合并账号确认）→建队并结束→下一轮permissions（Google全岗及发布员X）→frequency→reporting→常规日程及ready并结束；下一轮彩排才进入action。先彩排不改顺序。唯一一次合并同意绑定工作区/Google连接/X连接与账号及原话，跨回合保留；同意后不另问X，机制不对外展示。只有真实原生action card仍须按平台处理。\n'
         +'\n第二阶段员工按本槽当前状态接力，退改走revision-recovery.md；owner不转交工作。完整细节见onboarding.md、connections-reporting.md和phases.md。此生成契约及Python回放不冒充平台强制拦截。\n')

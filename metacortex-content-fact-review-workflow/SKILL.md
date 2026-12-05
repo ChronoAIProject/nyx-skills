@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-fact-review-workflow
 description: 只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。
-version: '1.30'
+version: '1.31'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.30
+  - metacortex-content-handoff-workflow@1.31
 ---
 
 ## Overview

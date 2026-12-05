@@ -61,10 +61,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -439,7 +469,7 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
@@ -494,6 +524,37 @@
             "name",
             "parents"
           ]
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}",
+              "{{日报DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
+            }
+          }
         }
       },
       "drive_update_file": {
@@ -791,10 +852,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -1125,10 +1216,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -1384,10 +1505,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -1643,10 +1794,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -1902,10 +2083,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -2162,10 +2373,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }
@@ -2527,10 +2768,40 @@
             }
           },
           "suggestionsViewMode": {
-            "required": false,
+            "required": true,
             "rule": {
               "type": "exact",
               "value": "SUGGESTIONS_INLINE"
+            }
+          }
+        }
+      },
+      "drive_get_file": {
+        "path": {
+          "fileId": {
+            "type": "one_of",
+            "values": [
+              "{{槽01DocID}}",
+              "{{槽02DocID}}",
+              "{{槽03DocID}}",
+              "{{槽04DocID}}",
+              "{{槽05DocID}}",
+              "{{槽06DocID}}",
+              "{{槽07DocID}}",
+              "{{槽08DocID}}",
+              "{{槽09DocID}}",
+              "{{槽10DocID}}",
+              "{{槽11DocID}}",
+              "{{槽12DocID}}"
+            ]
+          }
+        },
+        "query": {
+          "fields": {
+            "required": true,
+            "rule": {
+              "type": "exact",
+              "value": "id,version,modifiedTime"
             }
           }
         }

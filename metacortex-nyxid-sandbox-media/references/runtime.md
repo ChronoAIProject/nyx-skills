@@ -8,23 +8,23 @@ owner NyxBot只在开通/经老板授权的升级迁移时建12个单标签页Do
 
 每个Doc首行固定“状态以工作单为准”，下面依次正文、来源、图意、配图链接。提示是约定不可改的首行，不是Google局部只读ACL。正文/来源/图意只在此处保存；Sheet和事件禁止text/text_snapshot/source_snapshot/input_snapshot/would_publish_text等正文副本。首稿给老板看原Doc链接；彩排结果也指向该Doc，不复制到Sheet。
 
-工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/请求范围标记；完整班次与日程回执只在owner写的ContentSchedules，失败和resume_state在事件；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
+工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId,drive_version}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/请求范围标记；完整班次与日程回执只在owner写的ContentSchedules，失败和resume_state在事件；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
 
 控制与媒体回执保留既有列；调度/频率/槽ID映射可在现有JSON字段里存，不能移动旧列。归档页记录work_id、archive_doc_id、final_state、publish_url。事件只追加身份、结论passed/score/问题段落编号/修改意见/draft_ref及小型元数据；不写正文、日报全文或快照。情报/选题的URL与选题标签只作索引，长说明进本槽Doc的来源/图意部分，由写手保存。
 
 ## 版本端点和条件写入
 
-api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fields=revisionId,body(content(endIndex))用于编辑定位；审稿fields=documentId,revisionId,body(content),namedRanges；复核fields=documentId,revisionId,namedRanges。单标签页，suggestionsViewMode=SUGGESTIONS_INLINE；不新增标签页。不使用Drive revision/headRevisionId，也不由模型算SHA、字数或逐字比对副本。所有员工用同一个商户Google连接身份，revisionId不可跨用户比较，且仅对有编辑权的Google身份返回；员工的operations仍可只读。
+api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fields=revisionId,body(content(endIndex))用于编辑定位；审稿fields=documentId,revisionId,body(content),namedRanges；复核fields=documentId,revisionId,namedRanges。单标签页，suggestionsViewMode=SUGGESTIONS_INLINE；不新增标签页。同稿使用Drive version；不使用Drive revisions历史/headRevisionId，也不由模型算SHA、字数或逐字比对副本。所有员工用同一个商户Google连接身份，revisionId不可跨用户比较，且仅对有编辑权的Google身份返回；员工的operations仍可只读。
 
 写手先get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对；没有返回/结果不明先读Doc，禁止盲重写。写本行draft_ref再drive_update_file仅改name。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
 
 工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
-审稿员读正文及revisionId，必须等于draft_ref，审完再get复核。不同就撤销本轮结论、revision+1退revise，由写手整理新一轮；只因返回新ID也保守重审，不推断老板实际改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+revisionId，编辑轮次/账号/模式等另外逐项核对。
+审稿员读正文及revisionId，必须等于draft_ref，审完再get复核。不同就撤销本轮结论、revision+1退revise，由写手整理新一轮；只因返回新ID也保守重审，不推断老板实际改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+drive_version，编辑轮次/账号/模式等另外逐项核对。
 
 ## 发布意图：只写元数据，绝不写正文
 
-发布员核对两审同draft_ref、独立角色、当期账号、时窗、控制、预算、去重、首份文图接受和敏感同意。重新get当前Doc必须等于已审revisionId。正式发布前仅调用batchUpdate的createNamedRange，range={startIndex:1,endIndex:2}锚定提示首字，name=publish-intent/<work_id>/r<revision>/<claim_token>，带requiredRevisionId=已审版本。此原子条件写入只改命名范围元数据，不改一字正文；publisher的body约束只允许createNamedRange，绝不授insertText/deleteContentRange/replaceAllText。
+发布员核对两审同draft_ref、独立角色、当期账号、时窗、控制、预算、去重、首份文图接受和敏感同意。Drive-Doc-Drive读取前后version必须等于已审drive_version。正式发布前仅调用batchUpdate的createNamedRange，range={startIndex:1,endIndex:2}锚定提示首字，name=publish-intent/<work_id>/r<revision>/<claim_token>，带requiredRevisionId=发布员刚读取的本地Docs令牌。此原子条件写入只改命名范围元数据，不改一字正文；publisher的body约束只允许createNamedRange，绝不授insertText/deleteContentRange/replaceAllText。
 
 成功后的Doc版本会变化：事件同时记draft_ref（审稿版本）和intent_revisionId（本次元数据写入后版本），不把它伪装成新正文或绕过重审。先写并查回publish-intent事件、命名范围和新revisionId，真正发帖前再次核对仍为intent_revisionId、自己持有认领且无既有结果，才直接从先前已审Doc读取的正文发一次。任何其他版本变化均停止、下一轮重审。CAS失败不改用新版本重抢；已有任意publish-intent命名范围或结果不明，只核实既有X结果，不重发。X请求超时记unknown；Doc+X之间无跨服务事务，最后复核后老板仍可能编辑，无法保证这段窗口零竞争，必须实测单发布者/并发/崩溃恢复。
 

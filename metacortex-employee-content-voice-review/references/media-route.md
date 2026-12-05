@@ -38,4 +38,4 @@ image-request 在生成前绑定 job_id、work_id、revision、draft_ref 和 job
 
 明确run_mode=rehearsal时优先references/rehearsal.md：不调用沙箱/图片/媒体上传，核对固定占位图hash后写标记回执；不伪造media_id、OCR通过或有效期。彩排通过不能解除正式阻塞。
 
-1.13 输入绑定只含draft_ref={doc_id,revisionId}和媒体回执的账号/轮次/模式等小型元数据。job_digest兼容字段只填job_id等既有引用，不算正文SHA；图意从原Doc临时读取后传给沙箱，绝不保存正文或来源快照。图片字节和已审脚本的SHA由程序计算。
+1.13 输入绑定只含draft_ref={doc_id,revisionId,drive_version}和媒体回执的账号/轮次/模式等小型元数据。job_digest兼容字段只填job_id等既有引用，不算正文SHA；图意从原Doc临时读取后传给沙箱，绝不保存正文或来源快照。图片字节和已审脚本的SHA由程序计算。

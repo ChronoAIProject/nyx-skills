@@ -1,4 +1,4 @@
-# 升级与彩排调用预算（1.27 两阶段已批准）
+# 升级与彩排调用预算（1.31 两阶段已批准）
 
 ## 必须保留的门禁
 
@@ -54,3 +54,6 @@
 1.27只取消手机推送的额外设备门槛，不新增API调用。频率后必须问汇报，无频道仍给NyxID推送及不用汇报；已连接Telegram私聊或群按既有发现列出。预算维持上述保守计数。
 
 1.27只统一一次自动保存同意与对老板固定结果句；consent_asked随既有checkpoint保存，回复检查为本地纯函数，不新增服务调用或合并开通回合。各构造最坏预算保守维持不变。
+
+
+1.31增加固定Drive元数据只读规则后重新估算：{"upgradeAllScopes": 184, "actionLargeCleanup": 187}；从零各回合：{"opening": 51, "workspaceInitialization": 114, "accountConfirmation": 6, "consentBuildMembers": 147, "consentAllScopes": 154, "frequencyQuestion": 14, "choicesThenRegulars": 58}。已计结果分片和有限重试。accountConfirmation仅作已并入工作区/同意回合的保守记账，不再单问X；原有工作区及建队预算各额外计2次保存/读取。全部门禁仍严格<200。

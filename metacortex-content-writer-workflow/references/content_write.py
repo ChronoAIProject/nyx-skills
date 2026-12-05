@@ -47,7 +47,7 @@ def resolve(binding,sources):
     if isinstance(binding,dict) and set(binding)=={'doc_result'}:
         doc=sources[binding['doc_result']]
         if doc.get('truncated') or doc.get('ref'):raise ValueError('incomplete original Doc result')
-        return {'doc_id':doc['documentId'],'revisionId':doc['revisionId']}
+        return {'doc_id':doc['documentId'],'revisionId':doc['revisionId'],'drive_version':doc['drive_version']}
     raise ValueError('value must bind original parsed tool output')
 
 
@@ -65,9 +65,9 @@ def encode_field(name,value,doc_id):
     if name in ('state_version','attempts') and value=='':raise ValueError(name+' cannot be cleared')
     if name=='draft_ref' and value!='':
         if isinstance(value,str):value=json.loads(value)
-        if (not isinstance(value,dict) or set(value)!={'doc_id','revisionId'} or
+        if (not isinstance(value,dict) or set(value)!={'doc_id','revisionId','drive_version'} or
             value['doc_id']!=doc_id or not isinstance(value['revisionId'],str) or
-            not 0<len(value['revisionId'])<=256):raise ValueError('wrong original draft_ref')
+            not 0<len(value['revisionId'])<=256 or not isinstance(value['drive_version'],str) or not value['drive_version'].isascii() or not value['drive_version'].isdigit() or len(value['drive_version'])>20):raise ValueError('wrong original draft_ref')
         return json.dumps(value,ensure_ascii=False,separators=(',',':'))
     if name in ('revision','state_version','attempts') and value!='':
         if isinstance(value,bool) or not str(value).isascii() or not str(value).isdigit():raise ValueError(name+' requires nonnegative integer')

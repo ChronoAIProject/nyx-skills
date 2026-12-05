@@ -1,6 +1,10 @@
-> 对老板的回复先遵守onboarding-replies.md：最初自动保存同意已覆盖后续标准配置，整个开通只问一次；技术步骤仅内部执行，不向老板讲机制或再要同意。建好只回固定“继续”句，就绪只回固定“彩排”句。
+> 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.drive_version；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
 
-完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；首次同意沿用，不重问。
+> Google、X实际账号、本工作区和自动保存只按connections-reporting.md合并确认一次；持久保存consent_evidence，不能从模糊自动保存同意推导未展示的权限，也不另问接入顺序或X账号。遵守真实平台action card。
+
+> 对老板的回复先遵守onboarding-replies.md：最初一次合并同意已覆盖后续标准配置，整个开通只问一次；技术步骤仅内部执行，不向老板讲机制或再要同意。建好只回固定“继续”句，就绪只回固定“彩排”句。
+
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；首次合并同意沿用，不重问X或接入机制。
 
 > 先按connections-reporting.md核实X账号、发布员只读授权与真实汇报目的地；这是就绪硬门禁。
 
@@ -18,7 +22,7 @@ NyxID dev与线上兼容898fdf24都要求先grant再operations，反过来会报
 
 1. 创建时services=[]、不传task，保存原生idle回执；在授权前复用完整员工资料、班次和接入清单，确认本团队无运行/排队任务、无日程、无群或频道入口。尚未就绪不能叫员工工作。已在运行的旧团队走暂停入口后的升级路径。
 2. 老板已经同意自动保存，按现有连接set_approval_mode(false)并list_approval_configs读回false。逐岗（不是先授全部人）：nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false}) → nyxid__get_agent_operations完整取得目录和revision → 本岗完整12槽selection离线预检 → nyxid__set_agent_operations携expected_revision，all_operations=false → 完整分页读回并逐项资源门禁。目录和结果分片只读一次、复用证据。本岗限定核实后才给下一岗grant；成功岗checkpoint续做只探测、不重新授权。
-3. 最初自动保存同意已覆盖本工作区、已确认Google/X连接的后续标准配置；这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。只在内部执行并核对，不另造确认问句或转述工具/源码机制。若实际失败则维持无入口、无任务、无日程，保存断点并有限重试；只有原生真实返回必要action card才按其要求处理，不能绕过，也不能凭空假设。全部岗位通过前绝不排班或派活。
+3. 最初一次合并同意已覆盖本工作区、已确认Google/X连接的后续标准配置；这是在上述空闲条件下安全的标准搭建顺序，照做，不要停下来问老板。只在内部执行并核对，不另造确认问句或转述工具/源码机制。若实际失败则维持无入口、无任务、无日程，保存断点并有限重试；只有原生真实返回必要action card才按其要求处理，不能绕过，也不能凭空假设。全部岗位通过前绝不排班或派活。
 4. 全部通过后只问工作频率（带“每天三轮”示例），等回答再问汇报时间与位置（带“每天 21:00 NyxID 手机推送”与“不用汇报”示例）。不得自行决定09/13/17或汇报时间，不把笼统同意当作这两个答案。之后才建员工常规日程并读回；成功只回“团队已经就绪，回我『彩排』就开始”，立即结束，不另列过程。
 
 离线参考bootstrap_team_operations/FreshSetup覆盖无任何grant的八岗起点；真实工具仍是grant_subagent，不存在NyxBot set_agent_grants工具。源码证据见research/regressions-1.27.md（发布仓库）；本节已给确定顺序，不需开通时重新查源码。
