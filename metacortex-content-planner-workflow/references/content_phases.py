@@ -73,19 +73,23 @@ def onboarding_phase(call,setup,*,action=None,owner_agent_id,worker_ids):
     return result
 
 
-def seal_upgrade_checkpoint(members,resources,operations,pins,specs):
+def seal_upgrade_checkpoint(members,resources,operations,pins,specs,*,publisher_x):
     """Only call AFTER the five complete Stage-1 gates and persisted readback.
 
     pins is an adapter's exact per-agent {pin,revision} evidence from complete
     get_agent_skills responses. Not a new native API response shape.
     """
+    from content_connections import confirmed_account
+    confirmed_account(publisher_x.get('account'))
+    if publisher_x.get('passed') is not True or publisher_x.get('actor')!=next(m['subagent'] for m in members if m['role']=='publisher'):
+        raise ValueError('complete publisher X proof required')
     keys={m['subagent'] for m in members}
     if {m['role']:m['subagent'] for m in members}!={s['role']:s['agent'] for s in specs}:
         raise ValueError('team members and schedule actors differ')
     if set(pins)!=keys or any(not p.get('pin') or type(p.get('revision')) is not int for p in pins.values()):
         raise ValueError('complete exact pin evidence required')
     return dict(passed=True,phase=1,binding=_digest([members,resources,specs]),
-                operations=copy.deepcopy(operations),pins=copy.deepcopy(pins))
+                operations=copy.deepcopy(operations),pins=copy.deepcopy(pins),publisher_x=copy.deepcopy(publisher_x))
 
 
 def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,request,**options):
@@ -118,6 +122,9 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
         if live.get('complete') is not True or {k:live.get(k) for k in ('pin','revision')}!=saved:
             raise ValueError('需要先更新好团队，再安排这次工作')
     verify_team_checkpoint(shared,members,resources,checkpoint['operations'])
+    from content_connections import verify_publisher_x
+    x=checkpoint.get('publisher_x',{})
+    verify_publisher_x(shared,next(m for m in members if m['role']=='publisher'),x.get('account'),x)
     result=start_request(shared,specs,request,require_existing_regular=True,**options)
     closed=True  # The final schedule fence completed; no further tool is permitted.
     return dict(result,phase='action',end_turn=True,reply='彩排已经安排好，团队会接着做，结果会写进日报' if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
