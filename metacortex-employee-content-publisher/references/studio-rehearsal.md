@@ -1,5 +1,7 @@
 # 工作室彩排最短路径
 
+暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。同一规则适用于完整8岗和精简4岗（含综合审稿、发布检查与对账），不得因ContentControl=paused跳过彩排。先核对本槽受信绑定的run_mode/run_id及班次，不能靠口头“彩排”绕过其他门禁；未知模式不放行。
+
 彩排专走短路径：核对本槽轮次和draft_ref后，复用固定占位图清单写媒体回执，绑定media_ref并推进checked。不读Doc正文、不构思图片、不搜索素材、不重算哈希、不做OCR/视觉、不调沙箱或上传；检查记not-run-rehearsal。已有同轮回执就补状态，不重复追加。不读写排班或成员映射。
 
 1. 门禁确认drafted后，按两格范围认领并读回。只读本槽元数据核对work_id/revision/run_id/run_mode、账号、draft_ref；不读Doc正文或正式配图资料。

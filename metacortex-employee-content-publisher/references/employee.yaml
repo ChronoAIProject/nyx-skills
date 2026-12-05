@@ -2,7 +2,7 @@ role: content-publisher
 title:
   zh: 发布员
   en: Content publisher
-status: draft-1.26-not-published
+status: draft-1.27-not-published
 employee_count: 1
 spawn:
   name: content-publisher
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.26'
+  version: '1.27'
 service_slugs:
 - api-google-workspace
 - api-twitter
@@ -222,3 +222,9 @@ x_account_setup:
   complete_readback_required: true
   checkpoint: publisher_x
   repair_during_rehearsal: false
+
+setup_replies:
+  reference: onboarding-replies.md
+  consent: once
+  built: 团队已经建好，回我『继续』我把大家的工作安排好
+  ready: 团队已经就绪，回我『彩排』就开始
