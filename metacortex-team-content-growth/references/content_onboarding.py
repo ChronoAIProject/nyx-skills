@@ -61,6 +61,24 @@ def validate_setup_consent(text):
     return text
 
 
+def validate_connection_consent(text):
+    """Explicit account-to-team agreement; a generic continue is not that act.
+
+    Persist the original semantic agreement once, then resume failed roles from
+    its checkpoint. Recognize both the copyable reply and the real full-r15
+    wording without requiring the owner to recite internal tool names.
+    """
+    import re
+    answer=re.sub(r'\s+','',text)
+    if any(w in answer for w in ('不同意','不要接','不接给','只接Google','只接X','换账号','别接')):
+        raise ValueError('account connection not agreed')
+    account=any(w in answer for w in ('账号','账户','Google','谷歌','Workspace','X连接'))
+    team=any(w in answer for w in ('团队','成员','同事','员工'))
+    connect=any(w in answer for w in ('接给','连接给','接上','连给','授给','授权给','接到','接入','连接接给'))
+    if not (account and team and connect):raise ValueError('explicit account-to-team agreement required')
+    return text
+
+
 def pending_choice(text):
     # Generic permission to finish setup never selects a work/report schedule.
     return ('标准做法' in text or text.strip() in ('彩排','先彩排','先做内部彩排','加急','好了','好','继续','同意','同意自动保存'))
@@ -108,7 +126,7 @@ class FreshSetup:
 
     Opening/workspace messages do not execute business actions. At workspace
     choice, the existing resource adapter builds only fresh empty resources. Consent builds idle employees with full Role/Persona and pins,
-    then ENDS. Only the next owner turn can grant/narrow. build_team must return
+    then ENDS. Only the next explicit account-connection owner turn can grant/narrow. build_team must return
     actual members, pins and complete verified profile evidence; no guessed IDs.
     authorize performs native approval consent/readback before this object's
     per-role native grant then immediate full operation narrowing.
@@ -211,8 +229,14 @@ class FreshSetup:
             return self._reply(BUILT)
         if stage=='permissions':
             self._verify_setup_context()
-            if not ('继续' in text or '标准做法' in text or '权限配好' in text or text.strip() in ('同意','同意自动保存','同意在新工作区自动保存')):
-                return self._reply(BUILT)
+            if not s.get('connection_consent_evidence'):
+                try:validate_connection_consent(text)
+                except ValueError:return self._reply(BUILT)
+                s['connection_consent_evidence']=dict(context=copy.deepcopy(s['consent_evidence']['context']),
+                    question=BUILT,owner_reply=text)
+                self._save()
+            if s['connection_consent_evidence']['context']!=s['consent_evidence']['context']:
+                raise ValueError('account connection agreement context changed')
             # Cross-turn pin/revision probes are one per employee. Never build
             # again here; stale identity/pin stops before grant, no blind retry.
             try:
