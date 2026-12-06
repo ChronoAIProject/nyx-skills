@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-lite
 description: 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.36'
+version: '1.37'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.36
-  - metacortex-content-handoff-workflow@1.36
+  - metacortex-content-team-setup@1.37
+  - metacortex-content-handoff-workflow@1.37
 ---
 
 ## Overview
@@ -30,7 +30,7 @@ metadata:
 2. **连接工作账号** 沿用已有Google、X、配图及公司资料，不另连专用账号；用get_me读取X账号并保存原始结果。建队与自动保存只问固定一句：要开始组队、让团队把成果自动保存到这个工作区吗？回我「同意，开始组队」。建队同意只问这一次，保存同意原话及工作区/连接/账号，后面按记录续做。先彩排只记录首轮模式，不立即开跑，不跳过开通。
    Uses: metacortex-content-team-setup · Asks you
 
-3. **建好各位同事** 第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。同意这轮只建好员工并确认职责；整条回复只用“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，本轮结束。等下一轮“把账号接给团队”或同义表达才执行下一步，不合并回合。只建模板空资源：12个空稿件槽、空日报和空表头；不另建内容Doc，不写稿、摘要、预览或虚构样例，不问给谁看。不建群或派活。
+3. **建好各位同事** 第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。职责设定按profile-checkpoint.md保存的本次写入凭据确认。同意这轮只建好员工并确认职责；整条回复只用“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，本轮结束。等下一轮“把账号接给团队”或同义表达才执行下一步，不合并回合。仅建12个空槽、空日报和空表头，不另建内容Doc；不写稿、摘要、预览或样例，不建群或派活。
    Uses: metacortex-content-team-setup · Asks you
 
 4. **配齐后才问节奏** 第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。按setup-gate.md逐岗执行配置服务→提交本岗完整载荷→完整分页读回核对→下一岗。Google含全部12槽；发布员同时配置get_me核实的X账号GET /users/me并保存publisher_x；按control-account.md写入控制记录并读回。记录通过岗位和revision；全员通过才问频率。彩排按已有就绪证明轻量核对。
@@ -42,7 +42,7 @@ metadata:
 6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-handoff-workflow · Asks you
 
-7. **第二阶段：安排后结束** 已就绪后，老板下一轮单独说彩排或加急才执行。轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
+7. **第二阶段：安排后结束** 已就绪后，老板下一轮单独说彩排或加急才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
    Uses: metacortex-content-handoff-workflow
 
 ## Needs and produces
@@ -52,13 +52,15 @@ Produces: 4位独立同事、首份文图、真实带图发布记录和所选汇
 
 ## Details
 
+内容团队Role/Persona按references/profile-checkpoint.md：创建/更新时保存提交全文与成功返回；彩排前只核skill pin、operations、日程和checkpoint。名单截断不阻断就绪，不要求全文重读。
+
 开通按references/setup-policy.md登记选题并建模板空资源；老板同意组队后，按本流程配置各岗位所需服务。按当前阶段配置并核对，员工建好只回固定继续句并结束。
 
 按references/onboarding-replies.md保存一次组队同意并使用本阶段固定回复。每个问句附可照抄答案；品牌例使用当前商户或中性写法。
 
 按references/connections-reporting.md保存实际X账号，开通配置Google和发布员X GET /users/me并完整读回，保存publisher_x；汇报列出真实可投递选项，彩排核对已有证明。
 
-开通严格分建队/下一轮授权两个回合，先读references/onboarding.md和call-budget.md；同意后只创建/设定/装技能并结束，老板回“继续”才授权，禁止合并。已知根preview与岗位材料只读一次，技能revision写前/后各核一次，不重复搜索工具。
+开通严格分建队/下一轮授权两个回合，先读references/onboarding.md和call-budget.md；同意后只创建/设定/装技能并结束，老板回“把账号接给团队”才授权，禁止合并。已知根preview与岗位材料只读一次，技能revision写前/后各核一次，不重复搜索工具。
 
 开通使用已有Google连接；按setup-gate逐岗grant_subagent→set_agent_operations完整载荷→完整读回核对→下一岗。频率与汇报各问一句并等明确回答。
 
