@@ -30,7 +30,7 @@ def validate_question(text):
 
 
 # Check every owner-visible response, not tool results or internal instructions.
-OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对')
+OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对','待复核','名单被截断','职责全文','语气设置还无法完整核对')
 
 def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False):
     import re
@@ -127,7 +127,7 @@ class FreshSetup:
     Opening/workspace messages do not execute business actions. At workspace
     choice, the existing resource adapter builds only fresh empty resources. Consent builds idle employees with full Role/Persona and pins,
     then ENDS. Only the next explicit account-connection owner turn can grant/narrow. build_team must return
-    actual members, pins and complete verified profile evidence; no guessed IDs.
+    actual members, pins and verified native profile write evidence; no guessed IDs.
     authorize performs native approval consent/readback before this object's
     per-role native grant then immediate full operation narrowing.
     The resource adapter must verify idle profiles, empty pending work and no
@@ -216,7 +216,8 @@ class FreshSetup:
             # This owner turn builds only: grant/narrow cannot follow creation.
             if self.authorize(self.call) is not True:raise ValueError('automatic save not verified')
             built=self.build_team(self.call,s.setdefault('build_checkpoint',{}))
-            if not built.get('profiles_verified'):raise ValueError('complete Role/Persona readback required')
+            from content_profiles import verify_profile_writes
+            verify_profile_writes(built['members'],built.get('profile_writes'))
             members=built['members'];pins=built['pins']
             if ({m['role'] for m in members}!=ROLE_SETS[self.mode]
                     or len({m['subagent'] for m in members})!=len(members)
@@ -224,7 +225,7 @@ class FreshSetup:
                     or any(not m.get('root_skill_id') for m in members)):
                 raise ValueError('complete real members, root GUIDs and exact pin proofs required')
             self.bundle.update(built)
-            s.update(stage='permissions',built_members=copy.deepcopy(members),built_pins=copy.deepcopy(pins),built_profiles=copy.deepcopy(built.get("profile_evidence",{})))
+            s.update(stage='permissions',built_members=copy.deepcopy(members),built_pins=copy.deepcopy(pins),built_profiles=copy.deepcopy(built["profile_writes"]))
             self._save()
             return self._reply(BUILT)
         if stage=='permissions':
@@ -243,6 +244,8 @@ class FreshSetup:
                 from operations_result_parts import ResultParts
                 shared=ResultParts(self.call)
                 if self.bundle['members']!=s['built_members']:raise ValueError('built team changed')
+                from content_profiles import verify_profile_writes
+                verify_profile_writes(self.bundle['members'],s['built_profiles'])
                 for member in self.bundle['members']:
                     from content_setup_reads import skill_proof
                     live=skill_proof(shared('nyxid__get_agent_skills',dict(agent=member['subagent'],skill_id=member['root_skill_id'])),member['subagent'],member['root_skill_id'])
@@ -293,7 +296,7 @@ class FreshSetup:
         def setup(shared):
             ids=reconcile(shared,specs,mode=self.mode,owner_agent_id=self.owner)
             s['regular_schedule_ids']=ids
-            cp=seal_upgrade_checkpoint(b['members'],b['resources'],s['operations'],b['pins'],specs,publisher_x=s['publisher_x'])
+            cp=seal_upgrade_checkpoint(b['members'],b['resources'],s['operations'],b['pins'],specs,publisher_x=s['publisher_x'],profile_writes=s['built_profiles'])
             s.update(checkpoint=cp,stage='ready');self._save()
             return dict(dict.fromkeys(VERIFIED,True),checkpoint=cp)
         result=onboarding_phase(self.cron_call,setup,action='rehearsal',owner_agent_id=self.owner,
