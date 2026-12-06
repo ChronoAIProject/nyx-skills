@@ -10,7 +10,7 @@
 
 ## 从零开通优先入口
 
-先读onboarding-replies.md及onboarding.md；第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。同意后本轮只建员工、装技能、写完整设定并核对，回复“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”后结束；下一轮“把账号接给团队”按setup-gate.md逐岗grant_subagent→set_agent_operations完整载荷→完整读回核对→下一岗，全部通过才问频率，等回答再问汇报，再建/核员工常规cron。保存setup_stage跨回合续做。“同意自动保存，先做内部彩排”不能触发第二阶段；不得绕过频率/汇报问题，不建群、不post_to_group，不代员工写业务Doc/表。最后只说“团队已经就绪，回我『彩排』就开始”，结束；老板下一句“彩排”才建at。完整顺序与写入边界以onboarding.md为准。
+先读onboarding-replies.md及onboarding.md；第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。同意后本轮只建员工、装技能、写完整设定并按profile-checkpoint.md核对本次写入返回，回复“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”后结束；下一轮“把账号接给团队”按setup-gate.md逐岗grant_subagent→set_agent_operations完整载荷→完整读回核对→下一岗，全部通过才问频率，等回答再问汇报，再建/核员工常规cron。保存setup_stage跨回合续做。“同意自动保存，先做内部彩排”不能触发第二阶段；不得绕过频率/汇报问题，不建群、不post_to_group，不代员工写业务Doc/表。最后只说“团队已经就绪，回我『彩排』就开始”，结束；老板下一句“彩排”才建at。完整顺序与写入边界以onboarding.md为准。
 
 ## 第一阶段：首次开通或升级，然后结束本轮
 
@@ -18,15 +18,15 @@
 
 老板同时说更新和彩排/加急：先保存意图，当前轮只升级。不预约at班次、不建立彩排工作、不触发员工、不等待。老板只说更新时也只升级，回复不得提彩排。
 
-保留公司事实、真实员工ID、时区/频率/暂停和汇报选择；核精确pin、完整description/Role和persona/Persona、完整12槽operations、所有固定资源与命名范围、每人自己的常规cron。按setup-gate与schedule-reconcile执行，缺常规入口在本阶段修好；有限失败核前面成功岗后保存断点并结束，重试从失败岗续做。完整授权预检视图复用、set后完整核对；已成功且原生snapshot/revision/目标不变的岗位只探测一次；同ref分片不重读。
+保留公司事实、真实员工ID、时区/频率/暂停和汇报选择；核精确pin、按profile-checkpoint.md保存的description/Role和persona/Persona写入成功凭据、完整12槽operations、所有固定资源与命名范围、每人自己的常规cron。按setup-gate与schedule-reconcile执行，缺常规入口在本阶段修好；有限失败核前面成功岗后保存断点并结束，重试从失败岗续做。完整授权预检视图复用、set后完整核对；已成功且原生snapshot/revision/目标不变的岗位只探测一次；同ref分片不重读。
 
-五项门禁都通过后，将可信upgrade checkpoint写入owner控制记录并读回：团队/表/12Doc/成员映射、目标精确pins与技能revision、operations完整证明、常规schedule规格和ID、profile完整核对结论。只存解码后的证据，不跨轮保存ref。程序指纹仅权限契约用途，不算稿件哈希。对老板不讲checkpoint。
+五项门禁都通过后，将可信upgrade checkpoint写入owner控制记录并读回：团队/表/12Doc/成员映射、目标精确pins与技能revision、operations完整证明、常规schedule规格和ID、每岗实际提交全文与创建/更新成功返回的profile_write凭据及pin绑定。只存解码后的证据，不跨轮保存ref。程序指纹仅权限契约用途，不算稿件哈希。对老板不讲checkpoint。
 
 同时要求彩排：只回“已经升级好了，回我『彩排』就开始”；同时要求加急：只回“已经升级好了，回我『加急』就开始”。只要求更新：只回“已经升级好了”。以上回复后必须结束本轮；即使最初请求已经写了“彩排”，也不能自行执行第二阶段。content_phases.upgrade_phase阻断at/派活，返回end_turn=True。
 
 ## 第二阶段：只排班，不重做升级
 
-老板下一轮说彩排/加急，才进入本阶段。先读取同团队可信checkpoint和最新精确pins，用get_agent_skills(agent=员工ID,skill_id=根GUID)的完整限定结果逐岗核pin/技能revision；用get_agent_operations(subagent,service_id,limit=1)的原生全视图snapshot和revision对照此前完整证明，不能只核revision或部分页内容。团队/资源/目标映射也必须一致。snapshot绑定caller/key/thread；换对话或身份导致不一致就重新升级，不能硬转移证明。read_subagent只读最近消息，不是完整员工资料工具。
+老板下一轮说彩排/加急，才进入本阶段。先按profile-checkpoint.md核对同团队可信checkpoint内每岗写入凭据及pin绑定，无需重读设定全文；再读取最新精确pins，用get_agent_skills(agent=员工ID,skill_id=根GUID)的完整限定结果逐岗核pin/技能revision；用get_agent_operations(subagent,service_id,limit=1)的原生全视图snapshot和revision对照此前完整证明，不能只核revision或部分页内容。团队/资源/目标映射也必须一致。snapshot绑定caller/key/thread；换对话或身份导致不一致就重新升级，不能硬转移证明。read_subagent只读最近消息，不是完整员工资料工具。
 
 缺证明、pin过期、授权/目录/revision变化或任一证据不完整：不继续分页、不set、不修权限，不清理班次、不新建工作、不建at、不派活；只说“需要先更新好团队，再安排这次彩排；回我『更新』就行”，加急同理，然后结束。不能在第二阶段调用migrate_team_operations兜底。content_resources.verify_team_checkpoint是只读且无完整迁移回退的门禁。
 
