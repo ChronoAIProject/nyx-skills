@@ -71,7 +71,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 
 ## 对外与升级
 
-老板改Doc后按新一轮重审，旧结论及首稿接受不沿用；Persona只用自然话说“你改过内容，我会重新检查后再安排”，不讲版本号或实现。owner开通/升级先nyxid__remember偏好“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID才算记下。用nyxid__update_subagent按新模板完整重渲description和persona（完整Role、Persona），保留公司事实及固定12槽映射；按实际员工ID完整读回，不用截断列表冒充成功。只保留五类关卡。reporting_choice先问时间/位置，可不用汇报，不因无汇报停工作。不让老板去Conversation Routes或后台排查；内容员工没有来宾。老板只看成果和一个下一步，所有诊断内部保存。
+老板改Doc后按新一轮重审，旧结论及首稿接受不沿用；Persona只用自然话说“你改过内容，我会重新检查后再安排”，不讲版本号或实现。owner开通/升级先nyxid__remember偏好“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID才算记下。用nyxid__update_subagent按新模板完整重渲description和persona（完整Role、Persona），保留公司事实及固定12槽映射；按profile-checkpoint.md核对本次成功返回与提交全文，保存写入凭据；不要求完整名单。只保留五类关卡。reporting_choice先问时间/位置，可不用汇报，不因无汇报停工作。不让老板去Conversation Routes或后台排查；内容员工没有来宾。老板只看成果和一个下一步，所有诊断内部保存。
 
 ### 更新完成前：逐人补齐日程，禁止统筹回退
 
@@ -164,3 +164,6 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 
 账号登记门禁见control-account.md：开通用get_me原值写入ContentControl.verified_account并逐格读回；只有owner可写控制。常规排班前与第二阶段各只读核一次；本槽input_binding.account从同一记录派生。不能只留owner checkpoint，不能让工作室另问X授权。
+
+
+内容团队设定核对统一按profile-checkpoint.md：创建/更新时保存真实提交全文及成功返回，彩排前只核skill pin、operations、员工日程和checkpoint，不以截断名单的全文核对阻断流程。开通通过固定只回“团队已经就绪，回我「彩排」就开始”。

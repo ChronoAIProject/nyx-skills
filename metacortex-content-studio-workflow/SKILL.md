@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-studio-workflow
 description: 只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。
-version: '1.36'
+version: '1.37'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.36
-  - metacortex-nyxid-sandbox-media@1.36
+  - metacortex-content-handoff-workflow@1.37
+  - metacortex-nyxid-sandbox-media@1.37
 ---
 
 ## Overview

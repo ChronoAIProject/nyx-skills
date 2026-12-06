@@ -15,7 +15,7 @@ from operations_result_parts import ResultParts
 ACTIONS=('rehearsal','urgent')
 BANNED=('message_subagent','wait_for_subagents','list_notifications','run_schedule_now',
         'create_group','post_to_group','update_group','add_group_members','post_to_chat')
-VERIFIED=('profiles','skills','operations','resources','regular_schedules','checkpoint_saved')
+VERIFIED=('profile_writes','skills','operations','resources','regular_schedules','checkpoint_saved')
 
 def _digest(value):
     # Python structural fingerprint for setup evidence, never manuscript hashes.
@@ -56,6 +56,10 @@ def upgrade_phase(call,upgrade,*,action=None,regular_ids=(),owner_agent_id=None,
     cp=proof.get('checkpoint')
     if not isinstance(cp,dict) or cp.get('passed') is not True or cp.get('phase')!=1 or not all(cp.get(k) for k in ('binding','operations','pins')):
         raise ValueError('persisted complete upgrade checkpoint required')
+    from content_profiles import verify_profile_writes
+    verify_profile_writes([{'subagent':agent} for agent in cp['pins']],cp.get('profile_writes'))
+    if cp.get('profile_pin_binding')!=_digest([cp['profile_writes'],cp['pins']]):
+        raise ValueError('profile checkpoint pin binding required')
     closed=True
     if onboarding:
         from content_setup_contract import READY
@@ -78,12 +82,14 @@ def onboarding_phase(call,setup,*,action=None,owner_agent_id,worker_ids):
     return result
 
 
-def seal_upgrade_checkpoint(members,resources,operations,pins,specs,*,publisher_x):
+def seal_upgrade_checkpoint(members,resources,operations,pins,specs,*,publisher_x,profile_writes):
     """Only call AFTER the five complete Stage-1 gates and persisted readback.
 
     pins is an adapter's exact per-agent {pin,revision} evidence from complete
     get_agent_skills responses. Not a new native API response shape.
     """
+    from content_profiles import verify_profile_writes
+    verify_profile_writes(members,profile_writes)
     from content_connections import confirmed_account
     confirmed_account(publisher_x.get('account'))
     if publisher_x.get('passed') is not True or publisher_x.get('actor')!=next(m['subagent'] for m in members if m['role']=='publisher'):
@@ -94,7 +100,8 @@ def seal_upgrade_checkpoint(members,resources,operations,pins,specs,*,publisher_
     if set(pins)!=keys or any(not p.get('pin') or type(p.get('revision')) is not int for p in pins.values()):
         raise ValueError('complete exact pin evidence required')
     return dict(passed=True,phase=1,binding=_digest([members,resources,specs]),
-                operations=copy.deepcopy(operations),pins=copy.deepcopy(pins),publisher_x=copy.deepcopy(publisher_x))
+                operations=copy.deepcopy(operations),pins=copy.deepcopy(pins),publisher_x=copy.deepcopy(publisher_x),
+                profile_writes=copy.deepcopy(profile_writes),profile_pin_binding=_digest([profile_writes,pins]))
 
 
 def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,request,**options):
@@ -108,6 +115,10 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
     if (checkpoint.get('passed') is not True or checkpoint.get('phase')!=1
             or checkpoint.get('binding')!=_digest([members,resources,specs])):
         raise ValueError('需要先更新好团队，再安排这次工作')
+    from content_profiles import verify_profile_writes
+    verify_profile_writes(members,checkpoint.get('profile_writes'))
+    if checkpoint.get('profile_pin_binding')!=_digest([checkpoint['profile_writes'],checkpoint['pins']]):
+        raise ValueError('profile checkpoint binding changed; update team first')
     if latest_pins!={k:v['pin'] for k,v in checkpoint['pins'].items()}:
         raise ValueError('需要先更新好团队，再安排这次工作')
     closed=False;workers={m['subagent'] for m in members};owner=options.get('owner_agent_id')

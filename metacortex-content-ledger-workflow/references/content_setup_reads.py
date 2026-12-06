@@ -43,14 +43,14 @@ def skill_proof(value,agent,skill):
     return value
 
 
-def build_members(call,checkpoint,plans,read_profiles,persist):
+def build_members(call,checkpoint,plans,persist):
     """Offline creation-only replay using native tools and verified templates.
 
-    read_profiles is the existing complete-profile adapter, not a new tool.
+    Profile proof uses native write receipts, not the truncated team roster.
     Persist real spawn receipts immediately so retry does not create duplicates.
     Uncertain spawn without a receipt requires reconciliation before retry.
     """
-    from employee_lifecycle import select_profile,verify_profile
+    from content_profiles import profile_write_receipt,verify_profile_write,update_profile
     reader=SetupReads(call);members=[];pins={};profiles={}
     for plan in plans:
         role=plan['role'];entry=checkpoint.setdefault(role,{})
@@ -61,11 +61,17 @@ def build_members(call,checkpoint,plans,read_profiles,persist):
         if 'id' not in entry:
             if entry.get('spawn_pending'):raise ValueError('reconcile uncertain spawn before retry')
             entry['spawn_pending']=True;persist(checkpoint)
-            receipt=reader.call('nyxid__spawn_subagent',dict(name=plan['name'],services=[],account_read=False,**expected))
+            args=dict(name=plan['name'],services=[],account_read=False,**expected)
+            receipt=reader.call('nyxid__spawn_subagent',args)
             agent=receipt.get('subagent',{}).get('id')
             if not agent:raise ValueError('real idle spawn receipt required')
             entry.update(id=agent,spawn_pending=False);persist(checkpoint)
+            entry['profile_write']=profile_write_receipt('nyxid__spawn_subagent',args,receipt,agent_id=agent)
+            persist(checkpoint)
         agent=entry['id'];root=plan['root_skill_id']
+        if not entry.get('profile_write'):
+            entry['profile_write']=update_profile(reader.call,agent,expected);persist(checkpoint)
+        verify_profile_write(entry['profile_write'],agent,expected)
         if not entry.get('pin'):
             ref=reader.preview(root,plan['version'])['reference']
             before=reader.call('nyxid__get_agent_skills',dict(agent=agent))
@@ -79,10 +85,5 @@ def build_members(call,checkpoint,plans,read_profiles,persist):
             if proof['pin']!=root+'@'+ref['version']+':'+ref['sha256']:raise ValueError('installed pin mismatch')
             entry['pin']=proof;persist(checkpoint)
         members.append(dict(role=role,subagent=agent,service_id=plan['service_id'],root_skill_id=root))
-        pins[agent]=entry['pin'];profiles[agent]=expected
-    payload=read_profiles(reader.call,members)
-    evidence={}
-    for agent,expected in profiles.items():
-        actual=select_profile(payload,agent);verify_profile({},actual,expected)
-        evidence[agent]={k:actual[k] for k in ("id","description","persona")}
-    return dict(members=members,pins=pins,profiles_verified=True,profile_evidence=evidence)
+        pins[agent]=entry['pin'];profiles[agent]=copy.deepcopy(entry['profile_write'])
+    return dict(members=members,pins=pins,profile_writes=profiles)
