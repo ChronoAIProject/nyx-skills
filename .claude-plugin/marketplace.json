@@ -1492,7 +1492,7 @@
       "name": "metacortex-content-studio-workflow",
       "source": "./metacortex-content-studio-workflow",
       "description": "只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。",
-      "version": "1.36",
+      "version": "1.37",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1502,7 +1502,7 @@
       "name": "metacortex-content-team-setup",
       "source": "./metacortex-content-team-setup",
       "description": "为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。",
-      "version": "1.36",
+      "version": "1.37",
       "keywords": [
         "ai-employee",
         "workflow"
