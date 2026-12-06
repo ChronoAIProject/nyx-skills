@@ -11,7 +11,8 @@ def rehearsal_studio(call, item, *, owns, advance):
     from content_docs import verify_binding
     canonical = dict(item,doc_id=item.get('doc_id',ref.get('doc_id')))
     verify_binding(canonical,*item.get('binding_refs',()))
-    if set(ref) != {'doc_id', 'revisionId', 'drive_version'} or not all(ref.values()): raise ValueError('upstream draft_ref required')
+    from content_resources import validate_draft_reference
+    validate_draft_reference(ref)
     eid = f"{item['work_id']}/{item['revision']}/{item['run_id']}/image/studio"
     receipt = dict(event_id=eid, rehearsal=True, runtime='rehearsal-placeholder', run_id=item['run_id'],
         account=item['account'], sha256=REHEARSAL_SHA, asset='package:references/rehearsal-placeholder.png.b64',

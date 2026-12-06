@@ -1,8 +1,8 @@
-> 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定继续句。
+> 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定接账号句。
 
-> 老板同意组队后，按本流程配置各岗位所需服务。按connections-reporting.md记录实际账号、工作区及consent_evidence。
+> 第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。按connections-reporting.md记录实际账号、工作区及consent_evidence。
 
-> 对老板的回复按onboarding-replies.md使用本阶段固定句；建好回“继续”句，就绪回“彩排”句。
+> 对老板的回复按onboarding-replies.md使用本阶段固定句；建好回接账号句，就绪回“彩排”句。
 
 完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；同意记录按当前setup_stage沿用。
 
@@ -10,15 +10,15 @@
 
 ## 从零开通分轮硬边界（先于下面授权说明）
 
-同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent并读回，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好，回我『继续』我把大家的工作安排好”，立即结束，零后续工具。老板下一轮回“继续”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
+同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent并读回，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，立即结束，零后续工具。老板下一轮回“把账号接给团队”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
 
 一次完整精确preview按(root GUID,version)复用；共享依赖pin已由preview核实就不另preview每个依赖。已知工具名直接使用，不反复search_tools；工具确实未暴露时只发现一次并复用。get_agent_skills每岗只保留写前revision与写后完整核对；权限回合只做一次限定pin/revision探测，变化才处理，不能反复全量读。新员工在spawn直接写完整description/persona，不立即update同一内容。完整员工资料沿用既有真实读取方法，全队完整结果本地按ID核对；不发明get_subagent或list过滤参数，读不全不报成功。所有真实分片/outline/source分页必须读完，每(ref,part)及同源offset只读一次；SetupReads是离线参考，不是新工具。
 
 ### 新员工服务配置步骤
 
-老板同意组队后，按本流程配置各岗位所需服务。这次同意覆盖Google各岗和发布员X连接。
+第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。
 
-1. 读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+1. 核对已保存的建队同意及账号接入同意。读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
 2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
 3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
 4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。
@@ -28,7 +28,7 @@
 
 bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。
 
-> 从零开通先读onboarding.md，严格按“同意→建队并结束→老板继续→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
+> 从零开通先读onboarding.md，严格按“同意→建队并结束→老板明确接账号→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
 > 入口必须先读phases.md：更新和彩排分属两个老板回合，第一阶段结束后不能继续；第二阶段变更即结束，不迁移或补常规日程。
 

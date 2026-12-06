@@ -1416,6 +1416,23 @@
     "last_event_id",
     "not_before"
   ],
+  "draftRef": {
+    "column": "draft_ref",
+    "fields": [
+      "doc_id",
+      "revisionId",
+      "modifiedTime"
+    ],
+    "identityFields": [
+      "doc_id",
+      "modifiedTime"
+    ],
+    "maxLengths": {
+      "doc_id": 128,
+      "revisionId": 256,
+      "modifiedTime": 35
+    }
+  },
   "controlColumns": [
     "company",
     "mode",

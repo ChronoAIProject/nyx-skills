@@ -66,6 +66,30 @@
       "letter": "P"
     }
   },
+  "draftRef": {
+    "column": "draft_ref",
+    "fields": [
+      "doc_id",
+      "revisionId",
+      "modifiedTime"
+    ],
+    "identityFields": [
+      "doc_id",
+      "modifiedTime"
+    ],
+    "maxLengths": {
+      "doc_id": 128,
+      "revisionId": 256,
+      "modifiedTime": 35
+    },
+    "sourceSelector": {
+      "draft_sources": {
+        "doc": "<original Docs result key>",
+        "drive": "<original Drive result key>"
+      }
+    },
+    "comparison": "exact raw modifiedTime; revisionId is provenance/local CAS only; no transcription"
+  },
   "roleIntents": {
     "scout": {
       "claim": [
