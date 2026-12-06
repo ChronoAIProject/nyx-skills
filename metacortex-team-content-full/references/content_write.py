@@ -9,7 +9,8 @@ from copy import deepcopy
 from datetime import datetime
 import json
 from content_resources import (COLUMNS, COLUMN_INDEX, WORKER_PARTS, write_a1,
-    slot_range, validate_resources, EVENTS_RANGE)
+    slot_range, validate_resources, EVENTS_RANGE, DRAFT_REF_FIELDS, DRAFT_IDENTITY_FIELDS,
+    DRAFT_REF_MAX_LENGTHS, validate_draft_reference, draft_reference_from_results)
 
 ROLES=('scout','planner','writer','studio','fact-review','voice-review','reviewer','publisher','ledger')
 # Complete role intent inventory, also emitted as recipes for tool-only runtimes.
@@ -47,7 +48,11 @@ def resolve(binding,sources):
     if isinstance(binding,dict) and set(binding)=={'doc_result'}:
         doc=sources[binding['doc_result']]
         if doc.get('truncated') or doc.get('ref'):raise ValueError('incomplete original Doc result')
-        return {'doc_id':doc['documentId'],'revisionId':doc['revisionId'],'drive_version':doc['drive_version']}
+        return draft_reference_from_results(doc)
+    if isinstance(binding,dict) and set(binding)=={'draft_sources'}:
+        keys=binding['draft_sources']
+        if not isinstance(keys,dict) or set(keys)!={'doc','drive'}:raise ValueError('raw Docs and Drive sources required')
+        return draft_reference_from_results(sources[keys['doc']],sources[keys['drive']])
     raise ValueError('value must bind original parsed tool output')
 
 
@@ -65,9 +70,7 @@ def encode_field(name,value,doc_id):
     if name in ('state_version','attempts') and value=='':raise ValueError(name+' cannot be cleared')
     if name=='draft_ref' and value!='':
         if isinstance(value,str):value=json.loads(value)
-        if (not isinstance(value,dict) or set(value)!={'doc_id','revisionId','drive_version'} or
-            value['doc_id']!=doc_id or not isinstance(value['revisionId'],str) or
-            not 0<len(value['revisionId'])<=256 or not isinstance(value['drive_version'],str) or not value['drive_version'].isascii() or not value['drive_version'].isdigit() or len(value['drive_version'])>20):raise ValueError('wrong original draft_ref')
+        value=validate_draft_reference(value,doc_id)
         return json.dumps(value,ensure_ascii=False,separators=(',',':'))
     if name in ('revision','state_version','attempts') and value!='':
         if isinstance(value,bool) or not str(value).isascii() or not str(value).isdigit():raise ValueError(name+' requires nonnegative integer')
@@ -123,6 +126,28 @@ def plan_fields(resources,slot,role,intent,expected,changes,*,sources):
     return plans
 
 
+def validate_write_request(resources,role,args,actual_rules=None):
+    """Validate original flat tool args; no A1/path reconstruction or null cells.
+
+    Empty strings release I/J and are distinct from a missing field or null.
+    The state counter/attempt counter guard applies only to F/K, never I/J.
+    """
+    from content_docs import operation_inputs
+    from content_resources import matches_input
+    from operations_validator import guard_request
+    from content_limits import validate_call
+    if set(args)!={'spreadsheetId','range','valueInputOption','majorDimension','values'}:
+        raise ValueError('exact worksheet PUT shape required')
+    rules=actual_rules if actual_rules is not None else operation_inputs(role,resources)
+    split=dict(path={k:args[k] for k in ('spreadsheetId','range')},
+        query={'valueInputOption':args['valueInputOption']},
+        body={k:args[k] for k in ('majorDimension','values')})
+    if not matches_input(rules['sheets_update_values'],split):
+        raise ValueError('worksheet PUT path/query/body differs from complete role rules')
+    validate_call(role,'sheets_update_values',args);guard_request('sheets_update_values',args)
+    return split
+
+
 class WriteMismatch(ValueError):pass
 
 def write_fields(call,resources,slot,role,intent,expected,changes,*,sources,held,read_current,record_error=None):
@@ -135,7 +160,15 @@ def write_fields(call,resources,slot,role,intent,expected,changes,*,sources,held
     for plan in plans:
         before=read_current()
         if not held(slot) or before!=plan['before']:raise WriteMismatch('claim/row changed; stop before PUT')
-        call('sheets_update_values',deepcopy(plan['args']))
+        validate_write_request(resources,role,plan['args'])
+        try:call('sheets_update_values',deepcopy(plan['args']))
+        except Exception as exc:
+            error={'kind':'worksheet-request-rejected','slot':slot,'role':role,'intent':intent,
+                'range':plan['args']['range'],'differences':{'request':{'expected':plan['args'],
+                'actual':str(exc)}}}
+            if record_error is not None:record_error(error)
+            else:record_write_error(call,resources,slot,role,expected,error)
+            raise WriteMismatch('native worksheet request rejected; retain exact path and error') from exc
         actual=read_current()
         if not isinstance(actual,list):actual=[]
         differences={name:{'expected':plan['after'][i],'actual':actual[i] if i<len(actual) else None}
@@ -187,6 +220,9 @@ def contract():
     """Generated fixed mappings are the only runtime write recipes."""
     return {'generatedFrom':'content_resources.COLUMNS + content_write.INTENTS; do not hand-edit',
         'columns':{c:{'index':i,'letter':chr(65+i)} for i,c in enumerate(COLUMNS)},
+        'draftRef':{'column':'draft_ref','fields':list(DRAFT_REF_FIELDS),'identityFields':list(DRAFT_IDENTITY_FIELDS),
+            'maxLengths':dict(DRAFT_REF_MAX_LENGTHS),'sourceSelector':{'draft_sources':{'doc':'<original Docs result key>','drive':'<original Drive result key>'}},
+            'comparison':'exact raw modifiedTime; revisionId is provenance/local CAS only; no transcription'},
         'roleIntents':{r:{i:list(fields) for i,fields in intents.items()} for r,intents in INTENTS.items()},'opaqueFields':sorted(OPAQUE),
         'slots':{str(s):{p:{'range':slot_range(s,p),'a1':write_a1(s,p),'columns':list(COLUMNS[a:b])}
             for p,(a,b) in WORKER_PARTS.items()} for s in range(1,13)}}
