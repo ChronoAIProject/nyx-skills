@@ -1,3 +1,5 @@
+> Role/Persona采用profile-checkpoint.md的写入凭据门禁；内容团队不沿用通用完整名单核对。彩排只核pin、operations、日程及checkpoint，名单截断不拦就绪。
+
 > 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定接账号句。
 
 > 第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。按connections-reporting.md记录实际账号、工作区及consent_evidence。
@@ -10,9 +12,9 @@
 
 ## 从零开通分轮硬边界（先于下面授权说明）
 
-同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent并读回，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，立即结束，零后续工具。老板下一轮回“把账号接给团队”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
+同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent，按profile-checkpoint.md核对成功返回与提交全文并保存凭据，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，立即结束，零后续工具。老板下一轮回“把账号接给团队”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
 
-一次完整精确preview按(root GUID,version)复用；共享依赖pin已由preview核实就不另preview每个依赖。已知工具名直接使用，不反复search_tools；工具确实未暴露时只发现一次并复用。get_agent_skills每岗只保留写前revision与写后完整核对；权限回合只做一次限定pin/revision探测，变化才处理，不能反复全量读。新员工在spawn直接写完整description/persona，不立即update同一内容。完整员工资料沿用既有真实读取方法，全队完整结果本地按ID核对；不发明get_subagent或list过滤参数，读不全不报成功。所有真实分片/outline/source分页必须读完，每(ref,part)及同源offset只读一次；SetupReads是离线参考，不是新工具。
+一次完整精确preview按(root GUID,version)复用；共享依赖pin已由preview核实就不另preview每个依赖。已知工具名直接使用，不反复search_tools；工具确实未暴露时只发现一次并复用。get_agent_skills每岗只保留写前revision与写后完整核对；权限回合只做一次限定pin/revision探测，变化才处理，不能反复全量读。新员工在spawn直接写完整description/persona，不立即update同一内容。Role/Persona只核本次创建/更新返回与提交全文，保存真实ID/工具返回/精确pin绑定；无需读取完整员工名单，不发明get_agent/get_subagent或list过滤参数。所有真实分片/outline/source分页必须读完，每(ref,part)及同源offset只读一次；SetupReads是离线参考，不是新工具。
 
 ### 新员工服务配置步骤
 
@@ -38,7 +40,7 @@ bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用�
 
 owner先读storage-d.md、operations-d.json、schedule-reconcile.md及本角色employee.yaml；运行员工不执行搭建。先问真实缺信息，读取公司规则及已有Google、X/沙箱连接；用get_me记录X实际账号；未取得组队同意时按connections-reporting.md使用固定自动保存问句，已取得则沿用，立即set_approval_mode(false)并list_approval_configs读回，再建员工。创建12槽/固定日报/归档文件夹，仅owner拥有开通时创建能力；一次写入真实operations，完整读回路径及输入限制，之后不扩权。
 
-升级重新渲染description和persona的全部Role、Persona并按员工ID完整读回；nyxid__remember记“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID。保留公司资料/身份/暂停/汇报选择。核对每位员工日程执行者是本人，缺了先补好、完整读回才说更新完成；禁止退回统筹。D迁移保留旧表和记录，旧状态不当作新审稿。老板只听“已更新到最新版”。
+升级重新渲染description和persona的全部Role、Persona，按profile-checkpoint.md核对本次update_subagent成功返回并保存写入凭据；nyxid__remember记“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID。保留公司资料/身份/暂停/汇报选择。核对每位员工日程执行者是本人，缺了先补好、完整读回才说更新完成；禁止退回统筹。D迁移保留旧表和记录，旧状态不当作新审稿。老板只听“已更新到最新版”。
 
 开通常规日程先问：“团队先每天9点、13点、17点各工作一轮，每天大约消耗的额度区间：按实测更新。你想先用每天三轮，还是换个频率？回我『每天三轮』或你想要的时间就行。”记录work_frequency_choice，等回答后才建cron；已有明确选择沿用，账房每天一次。仅第一阶段/初次开通问汇报时间与位置，可不用汇报，reporting_choice保存后沿用。第二阶段不进入本节，不为彩排另建汇报。真实异步运行证据再判断能工作，不等员工跑完；正式须#3104修复上线并真实带图发帖。内容员工没有来宾，不让老板去Conversation Routes或后台排查。
 
