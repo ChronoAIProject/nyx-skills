@@ -1,3 +1,5 @@
+> Role/Persona采用profile-checkpoint.md的写入凭据门禁；内容团队不沿用通用完整名单核对。彩排只核pin、operations、日程及checkpoint，名单截断不拦就绪。
+
 > 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定接账号句。
 
 > 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.modifiedTime；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
@@ -12,9 +14,9 @@
 
 ## 从零开通分轮硬边界（先于下面授权说明）
 
-同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent并读回，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，立即结束，零后续工具。老板下一轮回“把账号接给团队”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
+同意自动保存后的这一轮只建员工、装精确技能、把完整Role/Persona一次放入spawn_subagent，按profile-checkpoint.md核对成功返回与提交全文并保存凭据，不grant、不set_agent_operations、不排班。全部建好后只回“团队已经建好了，回我『把账号接给团队』，大家就开始干活。”，立即结束，零后续工具。老板下一轮回“把账号接给团队”才使用下面逐岗授权顺序；这一轮不再spawn、update_subagent、preview或重装已经核对的技能。失败按build_checkpoint续做，不能把两个完整回合重新合并。“先彩排”不越过这个边界。
 
-一次完整精确preview按(root GUID,version)复用；共享依赖pin已由preview核实就不另preview每个依赖。已知工具名直接使用，不反复search_tools；工具确实未暴露时只发现一次并复用。get_agent_skills每岗只保留写前revision与写后完整核对；权限回合只做一次限定pin/revision探测，变化才处理，不能反复全量读。新员工在spawn直接写完整description/persona，不立即update同一内容。完整员工资料沿用既有真实读取方法，全队完整结果本地按ID核对；不发明get_subagent或list过滤参数，读不全不报成功。所有真实分片/outline/source分页必须读完，每(ref,part)及同源offset只读一次；SetupReads是离线参考，不是新工具。
+一次完整精确preview按(root GUID,version)复用；共享依赖pin已由preview核实就不另preview每个依赖。已知工具名直接使用，不反复search_tools；工具确实未暴露时只发现一次并复用。get_agent_skills每岗只保留写前revision与写后完整核对；权限回合只做一次限定pin/revision探测，变化才处理，不能反复全量读。新员工在spawn直接写完整description/persona，不立即update同一内容。Role/Persona只核本次创建/更新返回与提交全文，保存真实ID/工具返回/精确pin绑定；无需读取完整员工名单，不发明get_agent/get_subagent或list过滤参数。所有真实分片/outline/source分页必须读完，每(ref,part)及同源offset只读一次；SetupReads是离线参考，不是新工具。
 
 ### 新员工服务配置步骤
 
@@ -69,7 +71,7 @@ bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用�
 
 ### 调用预算与证据复用
 
-升级先读call-budget.md。全部旧载荷完整预检一次，替换复用它并携带expected_revision；替换后完整读回一次；同份结果直接用于所有门禁，不逐检查重读。已成功checkpoint必须含完整核对后保存的snapshot/revision/目标规则程序指纹；三者不变才用limit=1轻量核对，旧passed-only或任何变化必须完整分页。共享已解码结果；read_tool_result每个ref/part只读一次，不重取首片、不重放源写入。profile/Persona和精确pin仍完整核对，不因预算跳过。预算只按平台单次执行上限，估算须严格小于200，实际页/片/清理数量必须计入；两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
+升级先读call-budget.md。全部旧载荷完整预检一次，替换复用它并携带expected_revision；替换后完整读回一次；同份结果直接用于所有门禁，不逐检查重读。已成功checkpoint必须含完整核对后保存的snapshot/revision/目标规则程序指纹；三者不变才用limit=1轻量核对，旧passed-only或任何变化必须完整分页。共享已解码结果；read_tool_result每个ref/part只读一次，不重取首片、不重放源写入。Role/Persona按profile-checkpoint.md核对写入成功凭据，精确pin仍真实读回，不因预算跳过。预算只按平台单次执行上限，估算须严格小于200，实际页/片/清理数量必须计入；两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
 
 
 X连接确认、发布员完整只读授权、真实汇报位置三项按connections-reporting.md；任何一项缺失不得报开通完成。
