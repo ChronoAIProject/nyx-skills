@@ -44,7 +44,7 @@ revisionId是opaque且官方只保证返回后24小时有效，不是严格24小
 
 ## 对外与升级
 
-老板改Doc后按新一轮重审，旧结论及首稿接受不沿用；Persona只用自然话说“你改过内容，我会重新检查后再安排”，不讲版本号或实现。owner开通/升级先nyxid__remember偏好“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID才算记下。用nyxid__update_subagent按新模板完整重渲description和persona（完整Role、Persona），保留公司事实及固定12槽映射；按实际员工ID完整读回，不用截断列表冒充成功。只保留五类关卡。reporting_choice先问时间/位置，可不用汇报，不因无汇报停工作。不让老板去Conversation Routes或后台排查；内容员工没有来宾。老板只看成果和一个下一步，所有诊断内部保存。
+老板改Doc后按新一轮重审，旧结论及首稿接受不沿用；Persona只用自然话说“你改过内容，我会重新检查后再安排”，不讲版本号或实现。owner开通/升级先nyxid__remember偏好“对老板不提版本号、技能名、Ornn，只说结果”，remembered为非空记忆ID才算记下。用nyxid__update_subagent按新模板完整重渲description和persona（完整Role、Persona），保留公司事实及固定12槽映射；按profile-checkpoint.md核对本次成功返回与提交全文，保存写入凭据；不要求完整名单。只保留五类关卡。reporting_choice先问时间/位置，可不用汇报，不因无汇报停工作。不让老板去Conversation Routes或后台排查；内容员工没有来宾。老板只看成果和一个下一步，所有诊断内部保存。
 
 
 同稿限制：modifiedTime不是正文指纹，元数据改动也会让它变化，最坏情况多重审一轮，不会把已变化的稿件直接放行。登记后禁止工作室/审稿改名或写Doc，员工无设置modifiedTime的权限；时间变化或缺失不追认旧审稿。
