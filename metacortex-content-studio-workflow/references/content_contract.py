@@ -1,6 +1,6 @@
 """Offline reference checks for Sheets workers; no service or scheduling calls.
 
-Draft identity uses a native Docs revision; prose exists only in fixed Docs.
+Draft identity uses exact native Drive modifiedTime; prose exists only in fixed Docs.
 Only media programs and release tools compute cryptographic hashes.
 """
 import json
@@ -17,13 +17,13 @@ for stages in STAGES.values():stages.add('failed')
 def digest(value):
     """Canonical comparison only; never a required model-computed SHA."""
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
-from content_docs import draft_ref,read_draft,content
+from content_docs import draft_ref,read_draft,content,reference_identity,same_draft
 def content_reference(item):
     return draft_ref(item)
 def input_binding(item):
     fields=('work_id','revision','account','planned_at','publish_window_end','policy_revision','run_mode','run_id','image_event_id','image_sha')
     if any(k not in item or item[k] is None for k in fields):raise ValueError('incomplete release conditions')
-    return dict({k:item[k] for k in fields},draft_ref=draft_ref(item))
+    return dict({k:item[k] for k in fields},draft_ref=reference_identity(draft_ref(item)))
 def input_fingerprint(item):
     # Small metadata binding, never a hash or saved body.
     return input_binding(item)
@@ -49,7 +49,7 @@ def _reviews_ready(item,events,members):
     except (KeyError,TypeError,ValueError):return False
     for stage,allowed in [('review-fact',('fact-review','reviewer')),('review-voice',('voice-review','reviewer'))]:
         matches=[e for e in events if e['work_id']==item['work_id'] and e['revision']==item['revision'] and e['stage']==stage and e['role'] in allowed
-                 and e.get('run_mode')==item['run_mode'] and e.get('run_id')==item['run_id'] and e.get('input_binding')==binding and e.get('draft_ref')==draft_ref(item) and e.get('phase','final')=='final']
+                 and e.get('run_mode')==item['run_mode'] and e.get('run_id')==item['run_id'] and e.get('input_binding')==binding and same_draft(e.get('draft_ref'),draft_ref(item)) and e.get('phase','final')=='final']
         if len(matches)!=1:return False
         e=matches[0]
         if e['actor_id'] in (members.get('writer'),members.get('studio')) or e['payload'].get('passed') is not True or e['payload'].get('hard_fail'):return False
