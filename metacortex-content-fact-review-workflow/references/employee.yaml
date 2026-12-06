@@ -2,7 +2,7 @@ role: content-fact-review
 title:
   zh: 事实审稿
   en: Fact reviewer
-status: draft-1.35-not-published
+status: draft-1.36-not-published
 employee_count: 1
 spawn:
   name: content-fact-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-fact-review
-  version: '1.35'
+  version: '1.36'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
