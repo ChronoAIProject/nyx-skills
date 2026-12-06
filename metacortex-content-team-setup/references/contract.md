@@ -1,10 +1,10 @@
-> 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定继续句。
+> 开通先执行setup-policy.md：选题只登记、只建模板空资源；逐岗提交完整载荷并读回核对；建队成功只回固定接账号句。
 
-> 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.drive_version；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
+> 同稿门禁统一以revision-binding.md为准：跨岗位只比较draft_ref.modifiedTime；Docs revisionId仅当次条件写，不能用令牌不同判改稿。全部岗位获得固定槽Drive只读元数据端点，彩排发布不写Doc。
 
 > 开通对老板的文字遵守onboarding-replies.md；自动保存仅问一次并跨回合沿用。内部配置不另要同意、不转述机制；建队及最终就绪各只用指定的一句话。
 
-> 从零开通先读onboarding.md，严格按“同意→建队并结束→老板继续→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
+> 从零开通先读onboarding.md，严格按“同意→建队并结束→老板明确接账号→全部岗位完整授权→问频率→问汇报→常规日程→就绪并结束”续做。“先彩排”只记录首轮模式；未就绪不排at、不建群、不post_to_group、不代写团队业务Doc或表。
 
 > 入口必须先读phases.md：更新和彩排分属两个老板回合，第一阶段结束后不能继续；第二阶段变更即结束，不迁移或补常规日程。
 
@@ -35,23 +35,23 @@ owner NyxBot只在开通/经老板授权的升级迁移时建12个单标签页Do
 
 每个Doc首行固定“状态以工作单为准”，下面依次正文、来源、图意、配图链接。提示是约定不可改的首行，不是Google局部只读ACL。正文/来源/图意只在此处保存；Sheet和事件禁止text/text_snapshot/source_snapshot/input_snapshot/would_publish_text等正文副本。首稿给老板看原Doc链接；彩排结果也指向该Doc，不复制到Sheet。
 
-工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId,drive_version}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/请求范围标记；完整班次与日程回执只在owner写的ContentSchedules，失败和resume_state在事件；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
+工作单第2–13行固定，A:P严格为slot、doc_id、work_id、revision、state、state_version、claim_role、claim_actor、claim_token、lease_until、attempts、draft_ref、media_ref、input_binding、last_event_id、not_before。draft_ref仅{doc_id,revisionId,modifiedTime}。input_binding仅小型元数据：账号/计划时窗/公司规则修订/run_mode/run_id/urgent/暂停/首稿及敏感批准/请求范围标记；完整班次与日程回执只在owner写的ContentSchedules，失败和resume_state在事件；没有正文、来源原文或图意。state隐含下一岗位，状态表另列。媒体回执挂本行media_ref，图片hash只使用程序回执或彩排固定清单，不算正文hash。
 
 控制与媒体回执保留既有列；控制末尾追加verified_account，位置由CONTROL_COLUMNS生成，详见control-account.md；调度/频率/槽ID映射可在现有JSON字段里存，不能移动旧列。归档页记录work_id、archive_doc_id、final_state、publish_url。事件只追加身份、结论passed/score/问题段落编号/修改意见/draft_ref及小型元数据；不写正文、日报全文或快照。情报/选题的URL与选题标签只作索引，长说明进本槽Doc的来源/图意部分，由写手保存。
 
 ## 版本端点和条件写入
 
-api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fields=revisionId,body(content(endIndex))用于编辑定位；审稿fields=documentId,revisionId,body(content),namedRanges；复核fields=documentId,revisionId,namedRanges。单标签页，suggestionsViewMode=SUGGESTIONS_INLINE；不新增标签页。同稿使用Drive version；不使用Drive revisions历史/headRevisionId，也不由模型算SHA、字数或逐字比对副本。所有员工用同一个商户Google连接身份，revisionId不可跨用户比较，且仅对有编辑权的Google身份返回；员工的operations仍可只读。
+api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fields=revisionId,body(content(endIndex))用于编辑定位；审稿fields=documentId,revisionId,body(content),namedRanges；复核fields=documentId,revisionId,namedRanges。单标签页，suggestionsViewMode=SUGGESTIONS_INLINE；不新增标签页。同稿使用Drive modifiedTime；不使用Drive revisions历史/headRevisionId，也不由模型算SHA、字数或逐字比对副本。所有员工用同一个商户Google连接身份，revisionId不可跨用户比较，且仅对有编辑权的Google身份返回；员工的operations仍可只读。
 
-写手先drive_update_file仅改name，再get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。确认写入成功后，以Drive-Doc-Drive稳定读取核documentId及本次写入内容，把原始Docs revisionId与Drive version共同存入draft_ref及draft事件并读回。登记后不再改名/写Doc；没有返回/结果不明先读Doc，禁止盲重写。退改沿用同槽和退回时已加1的revision，写手不再加一次；作废旧审稿、配图绑定和老板批准，按revision-recovery.md重走。
+写手先drive_update_file仅改name，再get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。确认写入成功后，以Drive-Doc-Drive稳定读取核documentId及本次写入内容，把原始Docs revisionId与Drive modifiedTime共同存入draft_ref及draft事件并读回。登记后不再改名/写Doc；没有返回/结果不明先读Doc，禁止盲重写。退改沿用同槽和退回时已加1的revision，写手不再加一次；作废旧审稿、配图绑定和老板批准，按revision-recovery.md重走。
 
 工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
-审稿员先按revision-binding.md核对本槽L/原始writer事件/媒体及image事件的绑定，再读正确Doc正文及revisionId，审完再get复核。引用不一致记binding-mismatch停下，不增加轮次、不判正文修改；只有绑定一致且Drive version确有变化才撤销本轮结论、revision+1退revise，由写手整理新一轮。不推断谁改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+drive_version，编辑轮次/账号/模式等另外逐项核对。
+审稿员先按revision-binding.md核对本槽L/原始writer事件/媒体及image事件的绑定，再读正确Doc正文及revisionId，审完再get复核。引用不一致记binding-mismatch停下，不增加轮次、不判正文修改；只有绑定一致且Drive modifiedTime确有变化才撤销本轮结论、revision+1退revise，由写手整理新一轮。不推断谁改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+modifiedTime，编辑轮次/账号/模式等另外逐项核对。
 
 ## 发布意图：只写元数据，绝不写正文
 
-发布员核对两审同draft_ref、独立角色、当期账号、时窗、控制、预算、去重、首份文图接受和敏感同意。Drive-Doc-Drive读取前后version必须等于已审drive_version。正式发布前仅调用batchUpdate的createNamedRange，range={startIndex:1,endIndex:2}锚定提示首字，name=publish-intent/<work_id>/r<revision>/<claim_token>，带requiredRevisionId=发布员刚读取的本地Docs令牌。此原子条件写入只改命名范围元数据，不改一字正文；publisher的body约束只允许createNamedRange，绝不授insertText/deleteContentRange/replaceAllText。
+发布员核对两审同draft_ref、独立角色、当期账号、时窗、控制、预算、去重、首份文图接受和敏感同意。Drive-Doc-Drive读取前后modifiedTime必须等于已审modifiedTime。正式发布前仅调用batchUpdate的createNamedRange，range={startIndex:1,endIndex:2}锚定提示首字，name=publish-intent/<work_id>/r<revision>/<claim_token>，带requiredRevisionId=发布员刚读取的本地Docs令牌。此原子条件写入只改命名范围元数据，不改一字正文；publisher的body约束只允许createNamedRange，绝不授insertText/deleteContentRange/replaceAllText。
 
 成功后的Doc版本会变化：事件同时记draft_ref（审稿版本）和intent_revisionId（本次元数据写入后版本），不把它伪装成新正文或绕过重审。先写并查回publish-intent事件、命名范围和新revisionId，真正发帖前再次核对仍为intent_revisionId、自己持有认领且无既有结果，才直接从先前已审Doc读取的正文发一次。任何其他版本变化均停止、下一轮重审。CAS失败不改用新版本重抢；已有任意publish-intent命名范围或结果不明，只核实既有X结果，不重发。X请求超时记unknown；Doc+X之间无跨服务事务，最后复核后老板仍可能编辑，无法保证这段窗口零竞争，必须实测单发布者/并发/崩溃恢复。
 
@@ -67,7 +67,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 仅授sheets_get_values/sheets_update_values/sheets_append_values、docs_get_document/docs_batch_update_document、drive_update_file/drive_copy_file及可选drive_get_file。按岗位再缩小；审稿员没有任何Doc/Drive写操作。路径只绑定本表、12槽ID；账房另有固定日报ID；copy目的parents只能固定归档文件夹ID，metadata update闭合body只许name，不能trashed/parents/mimeType。Sheet append只用于事件/媒体回执/归档，工作单绝不append；get空班范围固定ContentGate。NyxID selection.inputs 用真实endpoint ID+path exact/one_of+closed query/body，细则见operations-d.json；不是只在文字里限制。不能用通配资源、all_operations，不能加drive_list_files/docs_create_document/删除端点/sheets_batch_update_spreadsheet。Google写审批使用建员工前已保存的consent_evidence，set_approval_mode(approval_required=false)后list_approval_configs读回；否则不报能自动工作。
 
-revisionId是opaque且官方只保证返回后24小时有效，不是严格24小时TTL。每次条件写前重新get当次Docs令牌；旧令牌失效先按Drive-Doc-Drive重新读取，不据此退改。只有Drive version变化才新一轮重审；Drive版本不变时使用新读到的本地令牌，不用targetRevisionId合并旧稿，不换回旧存储。Docs/Drive目录存在不等于某商户连接实调成功：开通须真实完成Doc读写/版号条件冲突、只读审稿、复制保留、日报前插等自检；403/端点不可用则停相应能力并如实留blocked，交负责人决定，不能自行删功能。并发命名范围占位的真实可靠性需双发布者冲突/超时实测；若不能证明，保持单发布者并停正式自动发布，不把离线测试当线上验收。
+revisionId是opaque且官方只保证返回后24小时有效，不是严格24小时TTL。每次条件写前重新get当次Docs令牌；旧令牌失效先按Drive-Doc-Drive重新读取，不据此退改。只有Drive modifiedTime变化才新一轮重审；Drive modifiedTime不变时使用新读到的本地令牌，不用targetRevisionId合并旧稿，不换回旧存储。Docs/Drive目录存在不等于某商户连接实调成功：开通须真实完成Doc读写/版号条件冲突、只读审稿、复制保留、日报前插等自检；403/端点不可用则停相应能力并如实留blocked，交负责人决定，不能自行删功能。并发命名范围占位的真实可靠性需双发布者冲突/超时实测；若不能证明，保持单发布者并停正式自动发布，不把离线测试当线上验收。
 
 ## 对外与升级
 
