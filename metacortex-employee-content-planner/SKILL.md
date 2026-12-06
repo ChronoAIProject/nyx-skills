@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-planner
 description: 建立一位选题员，只把线索变成可写的选题，自动交接成果并按你的选择汇报。
-version: '1.35'
+version: '1.36'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.35
-  - metacortex-content-planner-workflow@1.35
+  - metacortex-content-team-setup@1.36
+  - metacortex-content-planner-workflow@1.36
 ---
 
 ## Overview
