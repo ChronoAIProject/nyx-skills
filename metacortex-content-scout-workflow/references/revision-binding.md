@@ -1,22 +1,17 @@
-# 稿件版本引用：只传原值，不把传错当改稿
+# 同稿引用：原始 modifiedTime，溯源 revisionId
 
-退改入口先分岗位：state=revise的写手尚无本revision的draft事件，先核上一轮拒绝结论/固定Doc身份，再读Doc当前版号条件改稿；不能因本轮draft事件尚不存在而退出，也不再递增已加过的revision。state=drafted的工作室先核当前writer/draft与L；旧revision的media_ref/image属于历史，不参加当前输入绑定比较，重新生成并绑定本轮回执。审稿和发布仅比对当前编辑轮次的原稿/配图/结论，不能把历史事件混入当前引用链。新稿登记后仍逐项核当前原值，不能因此放过本轮r→j抄错。
+先判断有没有活，轮到本岗才加载。正文唯一存固定槽Doc；工作单L列draft_ref结构由content_resources.COLUMNS旁的DRAFT_REF_FIELDS唯一生成：{doc_id,revisionId,modifiedTime}。只有doc_id和modifiedTime参与同稿判断；revisionId保留写手原始Docs返回值作溯源，或用本人刚读到的令牌作本次条件写。Drive version和Docs revisionId不同都不退稿、不加编辑轮次。
 
+写手必须先改名，再取本人当前Docs revisionId条件写入正文，最后Drive→Doc→Drive稳定读取：drive_get_file(fields=id,version,modifiedTime)，统一同一商户连接和SUGGESTIONS_INLINE。两次原始modifiedTime完全相同，核本次正文写入后，把原始Docs documentId/revisionId和后一次Drive id/modifiedTime交write-helper.md的draft_sources选择器生成draft_ref；不手抄、格式化时间或长ID。L列和writer/draft事件写入后逐列读回。version只作诊断，不是判断条件。
 
-有活后才读本节。正文仍唯一存槽Doc；新增固定文件Drive只读元数据授权，完整集合仍按同一生成器核对。
+审稿和发布先核本slot/work_id/编辑轮次、账号/模式及当前writer/媒体/审稿引用。对draft_ref只比较doc_id+modifiedTime；引用中的revisionId不同只保留溯源，不能因此退稿。随后同样Drive→Doc→Drive读取，前后modifiedTime须等于写手登记值；审后重复核对。相同即视为同稿，即使version从12变14、Docs令牌改变。modifiedTime变了才撤销旧结论，revision+1退revise，由写手新一轮登记、配图重绑、审稿重审、发布重核；不推断谁改了什么。缺字段、截断、错误文件身份、无旧时间基线停下记录真实原因，不能补一个当前值冒充已审。
 
-# 稳定稿件版本（1.31）
+modifiedTime不是正文指纹，元数据改动也会让它变化，最坏情况多重审一轮，不会把已变化的稿件直接放行。登记后禁止工作室/审稿改名或写Doc，员工无设置modifiedTime的权限；时间变化或缺失不追认旧审稿。
 
-跨岗位的稿件身份是draft_ref={doc_id,revisionId,drive_version}。revisionId保留写手原始Docs返回值用于溯源，禁止把它与后续岗位的Docs令牌作同稿判断；同稿只比较Drive files.get的version原始字符串。不是headRevisionId（Google Doc不返回该字段），不是modifiedTime，不计算哈希、不复制正文或快照。Drive version包括元数据变更，因此改名必须在写手登记之前；登记后禁止工作室/审稿修改Doc或文件名，发布员只准正式发布的原子命名范围占位。彩排发布不写Doc。版本变化一律保守重审，不能默默追认。
+退改接续：写手在revise且尚无本revision的draft事件时，核上一轮拒绝结论和固定Doc身份后整理新稿，不因缺本轮draft而退出，不再次递增已加过的revision。工作室在drafted时只核当前writer/draft与L，旧revision的media_ref/image属于历史，重新绑定本轮回执。审稿与发布只用当前轮次结论，不能混入历史。
 
-先以固定fileId调用drive_get_file(fields=id,version,modifiedTime)，读Doc（READ_FIELDS或REV_FIELDS，统一SUGGESTIONS_INLINE、同一商户Google连接），再读同一Drive元数据。前后version完全相同且等于draft_ref.drive_version才算读到该稿；缺字段/身份不明/截断/缺旧基线都停止，不以当前version填补旧审稿。审后再按同一顺序复核。Docs revisionId即使变化，只要Drive版号不变，不退改、不加轮次；参数fields和suggestionsViewMode不用于推导稿件修改。
+审稿建议只追加事件，不写Doc建议/评论、正文、快照或文件名。工作室彩排只写Sheet占位回执，原样传递draft_ref，不读写Doc。发布员彩排只读Doc/Drive/审稿链、写Sheet检查结论，不建发布占位。正式发布通过同稿检查后，用发布员刚读到的本地revisionId作requiredRevisionId原子createNamedRange占位，不能用写手历史令牌；占位后只核原子回执及命名范围，不把自身占位导致的modifiedTime变化退为上游改稿。占位失败/结果不明不发、不盲重试。
 
-写手先改名、以当次Docs revisionId条件写正文，再按上面Drive-Doc-Drive稳定读取，核本次完整写入结果，将实际返回对象一次绑定到工作单与draft事件。后续仅用原值。旧团队已有两字段draft_ref没有Drive基线，不可补个当前值冒充已审；按新一轮交给写手重写/绑定，再重新配图、审稿。正式发布同稿核对完成后，用发布员刚读到的本地Docs revisionId作requiredRevisionId原子占位；绝不能用写手历史令牌，也不以过期令牌失败推断正文已改。占位失败不发、不盲重试；回执未知保留unknown。占位后只核原子回执和命名范围，不把自身占位引起的version变化当上游改稿。
+旧三字段{doc_id,revisionId,drive_version}或两字段引用缺少modifiedTime，不能按当前时间补认；按新一轮交写手重写/绑定并重新配图审稿。完整授权仍只含12槽固定Drive元数据端点，不加历史/列表/评论/删除。所有工作单写入只走write-helper.md及同源生成的命名范围，API不得换成诊断A1。
 
-审稿的建议只追加事件页，不写Doc建议/评论、正文或快照，不改名。工作室彩排只写Sheet占位回执，直接传递draft_ref，不读Doc。发布员彩排只读Doc+Drive和审稿链、写Sheet检查结果，不创建命名范围。全部资源只授权12个槽（日报员另有固定日报），Drive GET只给id,version,modifiedTime；不开放列表/历史/评论/删除。端点/范围/离线预检和coverage均由同一生成器更新。
-
-
-工作单任何更新（含认领/退改/完成）只走write-helper.md及content_write.write_fields；输入按列名，原值绑定，固定A1由content_resources生成，写后逐列核对，错一列即停并记真实failed事件。GET/append保留命名范围；PUT用生成的A1对应命名范围，不再手拼两格。升级按同一生成器完整核对全部12槽授权，不按当前槽修补。
-
-
-退改接续必须读revision-recovery.md：按本槽当前状态处理本岗位的事，起始轮次不是相等过滤条件；旧稿通过不使新稿跳过，专用窗口后由常规班次续做。
+content_fingerprint.py仅为仓库中的固定程序候选，未接入流程，无需等待执行器；不让模型手算哈希。

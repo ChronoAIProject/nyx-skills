@@ -2,17 +2,17 @@
 
 完整、精简、增长和兼容入口共用。先读当前setup_stage，只做本阶段；本节和setup-sequence.md为同源开通策略。
 
-## 组队同意记录
+## 两次同意记录
 
-要开始组队吗？我会把你的 Google 和 X 接给团队成员，大家只在这个工作区里工作。回我「同意，开始组队」
+要开始组队、让团队把成果自动保存到这个工作区吗？回我「同意，开始组队」
 
-老板同意组队后，按本流程配置各岗位所需服务。这次同意覆盖Google各岗和发布员X连接。保存固定问句、老板原话、工作区、Google连接，以及get_me返回的X连接/id/username，并按当前阶段续做。可照抄答案为“同意，开始组队”。明确拒绝或更换账号、工作区时按实际变化处理。
+第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。保存固定建队问句、老板原话、工作区、Google连接，以及get_me返回的X连接/id/username，并按当前阶段续做。可照抄答案为“同意，开始组队”。明确拒绝或更换账号、工作区时按实际变化处理。
 
 ### 新员工服务配置步骤
 
-老板同意组队后，按本流程配置各岗位所需服务。这次同意覆盖Google各岗和发布员X连接。
+第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。
 
-1. 读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
+1. 核对已保存的建队同意及账号接入同意。读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。
 2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。
 3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。
 4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。
@@ -28,6 +28,6 @@ bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用�
 
 ## 按阶段收口
 
-同意这轮完成员工/精确skill/完整设定并读回，保存build_checkpoint。全部成功后整条回复为“团队已经建好，回我「继续」我把大家的工作安排好”，立即结束。下一轮继续执行服务配置步骤；全员通过后问频率/汇报，再建常规日程。全部通过只回“团队已经就绪，回我「彩排」就开始”。彩排再下一轮，排完只回“彩排已经安排好，团队会接着做，结果会写进日报”，结束。
+同意这轮完成员工/精确skill/完整设定并读回，保存build_checkpoint。全部成功后整条回复为“团队已经建好了，回我「把账号接给团队」，大家就开始干活。”，立即结束。下一轮老板说“把账号接给团队”或同义表达后执行服务配置步骤；全员通过后问频率/汇报，再建常规日程。全部通过只回“团队已经就绪，回我「彩排」就开始”。彩排再下一轮，排完只回“彩排已经安排好，团队会接着做，结果会写进日报”，结束。
 
 content_onboarding.py的围栏和对话回放是离线参考；实际调用以完整原生结果核对。
