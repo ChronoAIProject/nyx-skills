@@ -4,7 +4,8 @@ No network, model hashes, saved body copies, or service transaction is invented.
 """
 import json
 HEADER='状态以工作单为准\n'
-from content_resources import COLUMNS
+from content_resources import (COLUMNS, validate_draft_reference, draft_reference_from_results,
+                               DRAFT_IDENTITY_FIELDS, valid_modified_time)
 from content_resources import GATE_RANGE, ranges_for, ARCHIVE_RANGE
 META_FIELDS='revisionId,body(content(endIndex))'
 READ_FIELDS='documentId,revisionId,body(content),namedRanges'
@@ -28,10 +29,15 @@ def invoke(call,role,tool,args):
     return call(tool,args)
 
 def draft_ref(item):
-    ref=item.get('draft_ref')
-    if not isinstance(ref,dict) or set(ref)!={'doc_id','revisionId','drive_version'} or not all(isinstance(v,str) and v for v in ref.values()) or ref['doc_id']!=item.get('doc_id'):
-        raise ValueError('exact document revision required')
-    return dict(ref)
+    return validate_draft_reference(item.get('draft_ref'),item.get('doc_id'))
+
+def reference_identity(ref):
+    ref=validate_draft_reference(ref)
+    return {k:ref[k] for k in DRAFT_IDENTITY_FIELDS}
+
+def same_draft(left,right):
+    try:return reference_identity(left)==reference_identity(right)
+    except (ValueError,TypeError,KeyError):return False
 
 class BindingMismatch(ValueError):
     """Copied/indexed refs disagree: stop, no edit-round increment or Doc write."""
@@ -51,37 +57,38 @@ def verify_binding(item,*refs):
     """
     canonical=draft_ref(item)
     for ref in refs:
-        if ref!=canonical:raise BindingMismatch('binding-mismatch; reread producer data, keep round and reviews unchanged')
+        if not same_draft(ref,canonical):raise BindingMismatch('binding-mismatch; reread producer data, keep round and reviews unchanged')
     return canonical
 
 def verify_document(doc,ref):
     if (doc.get('documentId')!=ref['doc_id'] or not doc.get('revisionId')
             or doc.get('truncated') or doc.get('ref')):
         raise DocumentReadIncomplete('complete mapped document read required; do not infer an edit')
-    if not doc.get('drive_version') or not str(doc['drive_version']).isdigit():
-        raise DocumentReadIncomplete('Drive version evidence missing; never infer an edit from an opaque Docs token')
-    if doc['drive_version']!=ref['drive_version']:
-        raise DocumentRevisionChanged('Drive file version changed; invalidate reviews and begin next round')
+    if not valid_modified_time(doc.get('modifiedTime')):
+        raise DocumentReadIncomplete('Drive modifiedTime missing; opaque Docs tokens cannot establish same manuscript')
+    if doc['modifiedTime']!=ref['modifiedTime']:
+        raise DocumentRevisionChanged('Drive modifiedTime changed; invalidate reviews and begin next round')
     return doc
 
-def file_version(call,role,doc_id):
+def file_modified_time(call,role,doc_id):
     meta=invoke(call,role,'drive_get_file',{'fileId':doc_id,'fields':DRIVE_FIELDS})
     if (meta.get('id')!=doc_id or meta.get('truncated') or meta.get('ref')
-            or not isinstance(meta.get('version'),str) or not meta['version'].isascii()
-            or not meta['version'].isdigit() or len(meta['version'])>20 or not meta.get('modifiedTime')):
-        raise DocumentReadIncomplete('complete Drive file version required')
-    return meta['version']
+            or not valid_modified_time(meta.get('modifiedTime'))):
+        raise DocumentReadIncomplete('complete Drive modifiedTime required')
+    return meta['modifiedTime']
 
 def stable_document(call,role,doc_id,fields=READ_FIELDS):
-    # Drive version is a server monotonic file generation, unlike expiring Docs
-    # revision tokens. Two surrounding metadata reads bind this exact Doc read.
-    before=file_version(call,role,doc_id)
+    # Owner-approved 1.36 identity is exact Drive modifiedTime. It is NOT a body
+    # fingerprint: metadata edits may cause an extra review. Never set timestamps
+    # or compare file version/opaque tokens to infer a new manuscript.
+    before=file_modified_time(call,role,doc_id)
     doc=invoke(call,role,'docs_get_document',{'documentId':doc_id,'fields':fields,'suggestionsViewMode':'SUGGESTIONS_INLINE'})
-    after=file_version(call,role,doc_id)
-    if before!=after:raise DocumentRevisionChanged('file changed during read; no approval')
+    after=file_modified_time(call,role,doc_id)
+    if before!=after:raise DocumentRevisionChanged('modifiedTime changed during read; no approval')
     if doc.get('documentId')!=doc_id or not doc.get('revisionId') or doc.get('ref') or doc.get('truncated'):
         raise DocumentReadIncomplete('complete same-connection document required')
-    return dict(doc,drive_version=after)
+    return dict(doc,modifiedTime=after)
+
 
 def read_draft(item,read):
     ref=draft_ref(item);doc=read(ref)
@@ -115,7 +122,7 @@ def write_draft(call,item,prose,sources,brief,image_link=''):
     if not new:raise ValueError('write outcome uncertain; reread before any retry')
     fresh=stable_document(call,'writer',item['doc_id'])
     if content(fresh) not in (HEADER+text,HEADER+text+'\n'):raise ValueError('written content not verified; never bind another edit')
-    return {'doc_id':item['doc_id'],'revisionId':fresh['revisionId'],'drive_version':fresh['drive_version']}
+    return draft_reference_from_results(fresh)
 
 # Content-quality limits, not transport maxima. Detailed derivations and
 # machine-readable per-field annotations live in content_limits.py.
