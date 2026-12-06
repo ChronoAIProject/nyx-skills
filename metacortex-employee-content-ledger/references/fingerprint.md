@@ -1,5 +1,7 @@
-# 同稿核对只用 Drive version
+# 同稿核对只比较 Drive modifiedTime
 
-draft_ref={doc_id,revisionId,drive_version}，跨岗位只比较Drive files.get的version；revisionId保留写手原值用于溯源，当次条件写使用刚读到的本地Docs令牌，不能用令牌不同判改稿，不能手算或用编辑轮次代替。审稿/发布事件只记录此引用与结论，没有正文、来源或快照副本。当前Doc变化触发新一轮；图片hash只读程序输出或固定占位清单。详细失败兜底见storage-d.md。
+draft_ref={doc_id,revisionId,modifiedTime}由COLUMNS同源schema生成。写手原值取Docs和Drive原始返回，通过write-helper.md的draft_sources绑定，不手抄。跨岗位只比较doc_id+modifiedTime；version和revisionId不同均不退稿，revisionId仅溯源及本次条件写。时间变化按新一轮重新配图、审稿与发布核对；旧引用缺时间不能补认。事件只记录引用与结论，不存正文或快照。
 
-有活后按revision-binding.md核原始writer事件、本槽L、媒体和image事件。opaque值直接复用工具原值，引用抄错不能当Doc换版，不加编辑轮次；正确Doc实际换版仍重审。
+modifiedTime不是正文指纹，元数据改动也会让它变化，最坏情况多重审一轮，不会把已变化的稿件直接放行。登记后禁止工作室/审稿改名或写Doc，员工无设置modifiedTime的权限；时间变化或缺失不追认旧审稿。
+
+详细读取、迁移与失败处理见revision-binding.md。content_fingerprint.py仅为未接入的候选，员工不计算正文哈希。
