@@ -2,7 +2,7 @@ role: content-publisher
 title:
   zh: 发布员
   en: Content publisher
-status: draft-1.36-not-published
+status: draft-1.37-not-published
 employee_count: 1
 spawn:
   name: content-publisher
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.36'
+  version: '1.37'
 service_slugs:
 - api-google-workspace
 - api-twitter
@@ -132,9 +132,7 @@ upgrade:
   - description
   - persona
   preserve_company_facts: true
-  readback_policy: exact-id-complete-profile-only
-  max_read_retries: 2
-  partial_readback_is_success: false
+  readback_policy: content-profile-write-receipt-v078
   preserve_identity_and_safety: true
   owner_success: 已更新到最新版
   schedule_reconciliation:
@@ -143,6 +141,11 @@ upgrade:
     verify: complete-readback-before-success
     fallback: none
     reference: schedule-reconcile.md
+  profile_reference: profile-checkpoint.md
+  profile_write_tools:
+  - nyxid__spawn_subagent
+  - nyxid__update_subagent
+  rehearsal_profile_read: false
 owner_communication_memory:
   at:
   - onboarding-start
@@ -224,6 +227,6 @@ x_account_setup:
   repair_during_rehearsal: false
 setup_replies:
   reference: onboarding-replies.md
-  consent: once
-  built: 团队已经建好，回我『继续』我把大家的工作安排好
-  ready: 团队已经就绪，回我『彩排』就开始
+  consent: build-then-account-connection
+  built: 团队已经建好了，回我「把账号接给团队」，大家就开始干活。
+  ready: 团队已经就绪，回我「彩排」就开始
