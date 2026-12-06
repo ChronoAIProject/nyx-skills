@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-publisher-workflow",
-  "version": "1.35",
+  "version": "1.36",
   "description": "只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。"
 }
