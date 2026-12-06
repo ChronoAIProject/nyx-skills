@@ -4,6 +4,8 @@ This is an offline reference, not an employee impersonation or network tool.
 Runtime uses canonical named aliases; their A1 coordinates are generated here.
 """
 from copy import deepcopy
+from datetime import datetime
+import re
 
 GATE_RANGE = 'ContentGate'
 CONTROL_RANGE = 'ContentControl'
@@ -17,6 +19,43 @@ COLUMNS = ('slot','doc_id','work_id','revision','state','state_version',
            'claim_role','claim_actor','claim_token','lease_until','attempts',
            'draft_ref','media_ref','input_binding','last_event_id','not_before')
 COLUMN_INDEX = {name: i for i, name in enumerate(COLUMNS)}
+
+# L/draft_ref schema shares the physical COLUMNS source; no new worksheet column.
+# revisionId is original provenance/local CAS only. Same manuscript compares
+# doc_id + the exact server modifiedTime; version is diagnostic, never a gate.
+DRAFT_REF_FIELDS = ('doc_id','revisionId','modifiedTime')
+DRAFT_IDENTITY_FIELDS = ('doc_id','modifiedTime')
+DRAFT_REF_MAX_LENGTHS = {'doc_id':128,'revisionId':256,'modifiedTime':35}
+
+def valid_modified_time(value):
+    # RFC3339 returned by Drive, up to 9 fractional digits and an explicit zone.
+    # Validate only: retain the exact original string, never parse/reformat it.
+    if not isinstance(value,str) or len(value)>DRAFT_REF_MAX_LENGTHS['modifiedTime']:
+        return False
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})',value) is None:
+        return False
+    try:datetime.fromisoformat(value.replace('Z','+00:00'))
+    except ValueError:return False
+    return True
+
+def validate_draft_reference(ref,doc_id=None):
+    if (not isinstance(ref,dict) or set(ref)!=set(DRAFT_REF_FIELDS)
+            or any(not isinstance(ref[k],str) or not 0<len(ref[k])<=DRAFT_REF_MAX_LENGTHS[k] for k in DRAFT_REF_FIELDS)
+            or (doc_id is not None and ref['doc_id']!=doc_id) or not valid_modified_time(ref['modifiedTime'])):
+        raise ValueError('complete original document/modifiedTime reference required; legacy refs need a new writer round')
+    return dict(ref)
+
+def draft_reference_from_results(document,metadata=None):
+    # Native callers bind BOTH raw responses. Offline stable_document carries
+    # the raw metadata field forward in its result, without model transcription.
+    metadata=document if metadata is None else metadata
+    if any(not isinstance(v,dict) or v.get('truncated') or v.get('ref') for v in (document,metadata)):
+        raise ValueError('complete original Docs and Drive results required')
+    did=document.get('documentId')
+    if metadata is not document and metadata.get('id')!=did:
+        raise ValueError('Docs and Drive refer to different fixed slots')
+    return validate_draft_reference(dict(doc_id=did,revisionId=document.get('revisionId'),modifiedTime=metadata.get('modifiedTime')))
+
 # Control layout shares this source too; original fourteen positions never move.
 CONTROL_COLUMNS = ('company','mode','policy_revision','daily_target','image_budget',
     'owner_report_choice','report_destination','members','run_mode','run_id',
@@ -187,6 +226,8 @@ def runtime_calls(role, resources):
                 if tool == 'sheets_append_values': query['insertDataOption'] = 'INSERT_ROWS'
                 add(tool, {'spreadsheetId': resources['sheet_id'], 'range': name}, query,
                     None if tool == 'sheets_get_values' else {'values': [['sample', '1']], 'majorDimension': 'ROWS'})
+                if tool=='sheets_update_values' and 'Lease' in name:
+                    add(tool, {'spreadsheetId': resources['sheet_id'], 'range': name}, query, {'values': [['', '']], 'majorDimension': 'ROWS'})
         elif tool == 'docs_get_document':
             for doc in resources['slot_doc_ids'] + ([resources['daily_doc_id']] if role == 'ledger' else []):
                 for fields in (META_FIELDS, READ_FIELDS, REV_FIELDS):
