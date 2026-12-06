@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-ledger
 description: 建立一位内容账房，只做内容工作对账和日报，自动交接成果并按你的选择汇报。
-version: '1.36'
+version: '1.37'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.36
-  - metacortex-content-ledger-workflow@1.36
+  - metacortex-content-team-setup@1.37
+  - metacortex-content-ledger-workflow@1.37
 ---
 
 ## Overview
