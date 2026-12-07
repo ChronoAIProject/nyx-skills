@@ -13,7 +13,7 @@ try:
 except ModuleNotFoundError:
     from schedule_reconcile import reconcile,ROLE_SETS
 
-from content_setup_contract import FREQUENCY,READY,BUILT,WORKSPACE,CONSENT,consent_question,is_consent_question
+from content_setup_contract import FREQUENCY,READY,BUILT,WORKSPACE,CONSENT,rehearsal_reply,consent_question,is_consent_question
 REPORTING=reporting_question([])
 
 def brand_question(current_merchant=None):
@@ -33,6 +33,7 @@ def validate_question(text):
 OWNER_INTERNAL=('权限','授权','收窄','接入账号','两步之间','授权工具','限缩','范围','逐岗接入','权限范围','授权顺序','范围较宽','权限会短暂','grant_subagent','set_agent_operations','读回','列表被截断','待核验','待验证','待核对','待复核','名单被截断','职责全文','语气设置还无法完整核对')
 
 def validate_owner_reply(text,*,stage,consent_recorded=False,consent_asked=False):
+    if stage=='action-rehearsal':return rehearsal_reply(text)
     import re
     compact=re.sub(r'\s+','',text)
     if any(word in compact for word in OWNER_INTERNAL):

@@ -1522,7 +1522,7 @@
       "name": "metacortex-content-writer-workflow",
       "source": "./metacortex-content-writer-workflow",
       "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
-      "version": "1.37",
+      "version": "1.38",
       "keywords": [
         "ai-employee",
         "workflow"
