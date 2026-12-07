@@ -4,7 +4,7 @@ Intent flags come from the owner's request. A combined request can NEVER run
 both functions in the same turn: upgrade_phase returns end_turn=True.
 """
 import copy,hashlib,json
-from content_setup_contract import REHEARSAL
+from content_setup_contract import REHEARSAL,rehearsal_reply
 from content_resources import verify_team_checkpoint
 try:
     from content_schedules import start_request
@@ -146,4 +146,4 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
     request=bind_account(dict(verified_account=account),request)
     result=start_request(shared,specs,request,require_existing_regular=True,**options)
     closed=True  # The final schedule fence completed; no further tool is permitted.
-    return dict(result,phase='action',end_turn=True,reply=REHEARSAL if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
+    return dict(result,phase='action',end_turn=True,reply=rehearsal_reply() if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
