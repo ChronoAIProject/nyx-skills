@@ -32,7 +32,7 @@
 
 ### 专用班次的员工入口与隔离
 
-员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态或仍被认领就静默结束，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位，取当前revision，核run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。只有真正处理后才写事件；不能把“没有工作”写成失败。两轮有限，不承诺任意延迟必能在110/190分钟完成。
+员工第1步先判断再加载：只读一次工作单ContentGate状态；上游未交付、非账房遇终态就静默结束；状态已轮到本岗却仍被有效认领时记failed原因，不加载references、不全表扫描、不写waiting-upstream或任何空班事件。状态轮到本岗后才加载本岗材料，按固定work_id重新定位，取当前revision，核run_id/run_mode/batch和控制，只做这一行。第二轮已预建，不自己改日程、不问NyxBot或等通知。真正无本岗工作不写事件；轮到本岗却受阻必须追加并读回failed原因，不能静默。两轮有限，不承诺任意延迟必能在110/190分钟完成。
 
 常规cron最多3条；仅在已核实shift_end_at之前跳过at-shifts行，窗口结束且无有效租约/未决发布意图就按当前状态续做，模式不变，缺失窗口不猜测；短班不改常规cron。每岗只保留一个常规工作日程，外加本次带唯一shift_id的有限at，不把at误判成“重复常规日程”而暂停。overlap=skip只约束单个trigger，不能声称跨日程互斥；仍须重读state/revision/state_version、有限claim_token/lease和写后读回，写副作用前再核所有权。第二轮发现旧租约未释放就跳过，已产出同event只补状态，不重做、不重发。对同一行不能由常规和专用入口同时认领；不得放宽成多发布者或声称Sheets原子CAS。
 
@@ -51,3 +51,19 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 
 退改接续必须读revision-recovery.md：按本槽当前状态处理本岗位的事，起始轮次不是相等过滤条件；旧稿通过不使新稿跳过，专用窗口后由常规班次续做。
+
+## 催办统一走加急（含退改与接力）
+
+老板说“让写手现在就按审稿意见改第2版，改完继续走配图、审稿和模拟发布”“不等下一班，现在让审稿员重新接手”“马上改完接着做”等，都是加急指令，不要求老板说出“加急”二字。先识别这个入口，再做其他工具调用；已有消息派活上下文也不能继续沿用。
+
+只读定位原work_id/槽Doc、当前revision/state、可信run_mode和有效认领；现有稿件保留原槽、当前轮次、审稿意见，urgent只改优先级，不把rehearsal改成production，不重置为brief。仅在没有未到期员工租约后，为本次加急建立新run_id/批次和两轮员工at班次，owner只更新自己的调度绑定，读回确认后结束。仍有有效租约或身份/权限/checkpoint不全，记录真实阻塞后结束，不消息唤醒、不等待、不轮询。不另建一个同题工作。
+
+所有create之后做最终完整清单核对，所有执行者均是本团队员工；无NyxBot日程。成功整条回复逐字固定“加急已经安排好，团队会接着做，结果会写进日报”。明确禁止调用nyxid__message_subagent、nyxid__wait_for_subagents（含无前缀别名）转交、催办或等待工作。post_to_group及通知轮询同样禁用，覆盖催改、重新接手、修订后接力或失败兜底；排完即结束。
+
+## 当前状态路由与受阻留证
+
+full：requested→scout，signal→planner，brief/revise→writer，drafted→studio，checked→fact-review，fact-checked→voice-review，reviewed/ready-auto/awaiting-approval→publisher；lite：brief/revise→writer，drafted→studio，checked→reviewer，reviewed/ready-auto/awaiting-approval→publisher。ledger对实际终态/异常结论对账。
+
+以E列state决定下一岗；G/H仅是上一位认领者。I/J为空或租约到期，G/H=studio不妨碍checked交给reviewer/fact-review；不要求G/H等于自己，也不以已作废旧事件替代当前状态。根skill、Role与日程instruction都必须携带本岗实际路由（content_gate.py从ROUTES生成），无需先读references才能知道“轮到谁”。
+
+当前状态轮到本岗，却因班次映射、本人ID、slot/Doc、轮次、有效认领、控制/时间、引用或其他门禁无法处理：必须追加并读回ContentEvents一条stage=failed的blocked结论，记录实际reason、work_id、当前revision/state_version、本人真实actor_id和班次，供日报与NyxBot查询；不改其他岗位的认领/状态，不凭猜测退稿。读取不全或没有事件写权限，当前运行明确报未能记原因，不得静默或报成功。同一班次/状态序号/原因去重。真正非本岗状态、非本班请求、没有到期工作才是空班，不写等待事件。详细门禁抛错或返回未处理也适用。
