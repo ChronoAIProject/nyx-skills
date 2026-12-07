@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-planner
-  version: '1.39'
+  version: '1.40'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only

@@ -257,7 +257,18 @@ class FreshSetup:
                 # Actual approval config is re-read by the existing adapter;
                 # already false means do not write set_approval_mode again.
                 if self.authorize(shared) is not True:raise ValueError('automatic save not verified')
+                # Complete every Google grant/operations readback first and
+                # persist that barrier before touching the separate X service.
+                # An X refusal must leave Google ready and retry only X.
                 s['resource_gates']=self._gates(bootstrap=True)
+                s['google_operations_checkpoint']=copy.deepcopy(s['resource_gates'])
+                self._save()
+                # This turn's live X read is deliberately AFTER all Google
+                # grants, scopes and their persisted barrier. An expired X
+                # connection cannot suppress any employee's Google setup.
+                live_account = self.read_x_account(shared)
+                if any(live_account.get(k) != self.bundle['x_account'].get(k) for k in ('service_id','id','username')):
+                    raise ValueError('X account changed; keep Google checkpoint and repair publisher X')
                 configure_publisher_x(shared,self._publisher(),self.bundle['x_account'],s.setdefault('publisher_x',{}))
                 from content_control import persist_x_account
                 s['control_x_account']=persist_x_account(shared,self.bundle['resources'],self.bundle['x_account'])
