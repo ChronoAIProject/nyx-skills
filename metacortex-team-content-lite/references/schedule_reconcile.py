@@ -250,7 +250,8 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
             context['shift_end_at']=(base+timedelta(minutes=2*cycle)).isoformat().replace('+00:00','Z')
             context.update(shift_id=key, role=role, round=round_, state_range=request['state_range'])
             import json
-            instruction = ('先判断再加载：先sheets_get_values只读'+request['state_range']+'；未轮到本岗立即结束，不读references、不全表扫描、不写等待事件。\n'+key + '\n' + spec['instruction']
+            from content_gate import role_gate_markdown
+            instruction = ((role_gate_markdown(role)+'\n' if role!='brand-watch' else '')+'先判断再加载：先sheets_get_values只读'+request['state_range']+'；未轮到本岗立即结束，不读references、不全表扫描、不写等待事件。\n'+key + '\n' + spec['instruction']
                            + '\n限定上下文=' + json.dumps(context, ensure_ascii=False, sort_keys=True)
                            + '\n仅处理此行；按本槽当前状态处理本岗位的事，initial_revision只作起始下界，退改不退出。'
                            + '第二轮与后续常规班次接续当前编辑轮次；revise由写手改稿，重登draft_ref、工作室重绑、审稿重审、发布重核。'
@@ -379,9 +380,21 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     existing = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if existing.get('found'):
         saved = existing['row']
-        if (any(saved.get(k) != request[k] for k in required)
+        if not request.get('urgent') and (any(saved.get(k) != request[k] for k in required)
                 or saved.get('dispatch_mode') != 'at-shifts'):
             raise IncompleteSetup('request context differs')
+        if request.get('urgent') and any(saved.get(k)!=request.get(k) for k in ('work_id','slot','doc_id','run_mode','revision')):
+            raise IncompleteSetup('urgent existing-work identity differs')
+        if request.get('urgent') and saved.get('shift_batch_id')!=request['run_id']+'/shifts':
+            from content_state import _epoch
+            lease=_epoch(saved.get('lease_until') or 0)
+            if lease is None or (saved.get('claim_token') and lease>instant(now).timestamp()):
+                raise IncompleteSetup('active or unknown lease; preserve worker, do not relay or wait')
+            saved=dict(saved,urgent=True,run_id=request['run_id'],dispatch_mode='at-shifts',shift_batch_id=request['run_id']+'/shifts',
+                       shift_start_at=base_at,shift_status='planning',shift_plan_json=[],shift_ids_json={},state_range=GATE_RANGE)
+            invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':saved,'valueInputOption':'RAW'})
+            invoke(call,'sheets_update_values',{'work_id':request['work_id'],'range':SCHEDULES_RANGE,'owner_schedule_map':True,
+                'patch':{k:saved[k] for k in ('shift_start_at','shift_status','shift_plan_json','shift_ids_json')},'valueInputOption':'RAW'})
         base_at = saved['shift_start_at']
     else:
         if instant(base_at) <= instant(now):
