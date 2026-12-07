@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-voice-review-workflow",
-  "version": "1.38",
+  "version": "1.39",
   "description": "只审读者价值、品牌语气和原创表达，按文图同轮记录交给下一位。"
 }
