@@ -41,10 +41,10 @@ STEPS=(
  ('确认目标与工作区','员工先判断有没有轮到自己的事，没有就结束，不展开资料或记空记录。对老板只说『已更新到最新版』，不说版本号、技能名或 Ornn。完整版、精简版、增长及兼容入口共用本顺序，先读references/setup-policy.md和setup-sequence.md。品牌例只用本商户或中性写法；每问附可照抄回答。首题只登记给员工，即使像任务也不执行、不写摘要或预览。'+WORKSPACE+'已有团队更新与彩排分轮；只更新不提彩排。',True),
  ('连接工作账号','沿用已有Google、X、配图及公司资料，不另连专用账号；用get_me读取X账号并保存原始结果。建队与自动保存只问固定一句：'+CONSENT+'。建队同意只问这一次，保存同意原话及工作区/连接/账号，后面按记录续做。先彩排只记录首轮模式，不立即开跑，不跳过开通。',True),
  ('建好各位同事',AUTHORIZATION_FACT+PROFILE_CHECK+'同意这轮只建好员工并确认职责；整条回复只用“'+BUILT.replace('「','『').replace('」','』')+'”，本轮结束。等下一轮“把账号接给团队”或同义表达才执行下一步，不合并回合。仅建12个空槽、空日报和空表头，不另建内容Doc；不写稿、摘要、预览或样例，不建群或派活。',True),
- ('配齐后才问节奏',AUTHORIZATION_FACT+'按setup-gate.md逐岗执行配置服务→提交本岗完整载荷→完整分页读回核对→下一岗。Google含全部12槽；发布员同时配置get_me核实的X账号GET /users/me并保存publisher_x；按control-account.md写入控制记录并读回。记录通过岗位和revision；全员通过才问频率。彩排按已有就绪证明轻量核对。',False),
+ ('配齐后才问节奏',AUTHORIZATION_FACT+'按setup-gate.md逐岗执行配置服务→提交本岗完整载荷→完整分页读回核对→下一岗。先配齐全员Google全部12槽并保存checkpoint，再按control-account.md配置发布员X GET /users/me和控制账号；X失效只保留发布员X待办，Google成功项保留，重试只续X。记录通过岗位和revision；全员通过才问频率。彩排按已有就绪证明轻量核对。',False),
  ('问工作频率','只在上步全部通过后问：“'+FREQUENCY.replace('「','『').replace('」','』')+'”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。',True),
  ('安排日常与汇报','频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“'+READY.replace('「','『').replace('」','』')+'”，本轮结束。',True),
- ('第二阶段：安排后结束','已就绪后，老板另轮要求彩排或催办（含现在改稿接着走）才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“'+REHEARSAL+'”，整条逐字固定，不加时间、样题、窗口或标点，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。',False),
+ ('第二阶段：安排后结束','已就绪后，老板另轮要求彩排或催办（含现在改稿接着走）才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理旧班并核容量；先按rehearsal.md登记本槽完整请求并核对工单号，再建两轮员工班次。最终核对含本槽完整请求及员工班次；撤销误建的NyxBot自己班次并读回。只回复“'+REHEARSAL+'”，整条逐字固定，不加时间、样题、窗口或标点，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。',False),
 )
 
 def render_approach(name):
@@ -65,13 +65,14 @@ def sequence_markdown():
 
 def authorization_markdown():
     return ('### 新员工服务配置步骤\n\n'+AUTHORIZATION_FACT+'\n\n'
-        '1. 核对已保存的建队同意及账号接入同意。读取已有Google连接、get_me核实的X账号及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。\n'
+        '1. 核对已保存的建队同意及账号接入同意。读取已有Google连接、已保存的X账号记录及build_checkpoint。核对员工services=[]、idle、无排队任务、无日程和频道入口；保存真实员工ID与精确pin。已有运行团队走升级入口。\n'
         '2. 按现有连接set_approval_mode(false)，用list_approval_configs核对false。按部署表逐岗执行以下顺序，本岗通过后处理下一岗。\n'
         '3. nyxid__grant_subagent({subagent:本岗ID,services:[已有Google连接ID],account_read:false})。随后get_agent_operations取完整目录/revision；用operations-d.json的rulesByRole填入真实员工、连接、12槽/日报/归档ID及目录endpoint ID，运行完整载荷预检。\n'
         '4. nyxid__set_agent_operations({subagent:本岗ID,service_id:已有Google连接ID,selection:{expected_revision:刚读revision,all_operations:false,endpoint_ids:本岗完整端点集合,rules:[],inputs:本岗完整生成规则}})。\n'
         '5. 完整分页读回到complete=true，逐项比较全部endpoint_ids、inputs、range、documentId、fileId、query/body和新revision；运行check_coverage及verify_setup，保存原生证据和本岗checkpoint，再处理下一岗。每个结果页/分片读一次并共享。\n'
-        '6. 发布员同时按connections-reporting.md配置已确认X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。用content_control.persist_x_account将get_me原始service_id/id/username写入ContentControl的verified_account，按CONTROL_COLUMNS生成位置并读回；各岗从同一记录派生账号。\n'
-        '7. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。\n\n'
+        '6. **Google 完成屏障**：先完成全部岗位的 Google grant、完整 operations 载荷、分页读回和 checkpoint；保存完整 Google 成功集合后，才能进入下一步。Google 已通过的岗位不因后面的 X 步骤失败而撤销或重做。\n'
+        '7. Google 屏障通过后，才用get_me实时核验已记录X账号；连接失效保留Google成功集合并停在发布员X待办。核验通过再按connections-reporting.md配置X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。用content_control.persist_x_account将get_me原始service_id/id/username写入ContentControl的verified_account，按CONTROL_COLUMNS生成位置并读回；各岗从同一记录派生账号。X失败时保留Google checkpoint，停在当前岗位；重试只从X步骤继续，不重做Google。\n'
+        '8. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。\n\n'
         'bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。\n')
 
 def setup_policy_markdown():
