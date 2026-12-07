@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-voice-review-workflow
 description: 只审读者价值、品牌语气和原创表达，按文图同轮记录交给下一位。
-version: '1.39'
+version: '1.40'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.39
+  - metacortex-content-handoff-workflow@1.40
 ---
 
 ## Overview
