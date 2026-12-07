@@ -50,3 +50,11 @@
 
 
 账号登记门禁见control-account.md：开通用get_me原值写入ContentControl.verified_account并逐格读回；只有owner可写控制。常规排班前与第二阶段各只读核一次；本槽input_binding.account从同一记录派生。不能只留owner checkpoint，不能让工作室另问X授权。
+
+## 催办统一走加急（含退改与接力）
+
+老板说“让写手现在就按审稿意见改第2版，改完继续走配图、审稿和模拟发布”“不等下一班，现在让审稿员重新接手”“马上改完接着做”等，都是加急指令，不要求老板说出“加急”二字。先识别这个入口，再做其他工具调用；已有消息派活上下文也不能继续沿用。
+
+只读定位原work_id/槽Doc、当前revision/state、可信run_mode和有效认领；现有稿件保留原槽、当前轮次、审稿意见，urgent只改优先级，不把rehearsal改成production，不重置为brief。仅在没有未到期员工租约后，为本次加急建立新run_id/批次和两轮员工at班次，owner只更新自己的调度绑定，读回确认后结束。仍有有效租约或身份/权限/checkpoint不全，记录真实阻塞后结束，不消息唤醒、不等待、不轮询。不另建一个同题工作。
+
+所有create之后做最终完整清单核对，所有执行者均是本团队员工；无NyxBot日程。成功整条回复逐字固定“加急已经安排好，团队会接着做，结果会写进日报”。明确禁止调用nyxid__message_subagent、nyxid__wait_for_subagents（含无前缀别名）转交、催办或等待工作。post_to_group及通知轮询同样禁用，覆盖催改、重新接手、修订后接力或失败兜底；排完即结束。

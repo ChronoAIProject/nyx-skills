@@ -1452,7 +1452,7 @@
       "name": "metacortex-content-planner-workflow",
       "source": "./metacortex-content-planner-workflow",
       "description": "只把线索变成可写的选题，按文图同轮记录交给下一位。",
-      "version": "1.38",
+      "version": "1.39",
       "keywords": [
         "ai-employee",
         "workflow"
