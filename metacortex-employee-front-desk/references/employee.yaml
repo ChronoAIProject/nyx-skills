@@ -2,7 +2,7 @@ role: front-desk
 title:
   zh: 前台接待
   en: Receptionist
-status: source-1.9
+status: source-1.10
 employee_count: 1
 spawn:
   name: front-desk
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-front-desk
-  version: '1.9'
+  version: '1.10'
 service_slugs:
 - api-google-workspace
 optional_services: []

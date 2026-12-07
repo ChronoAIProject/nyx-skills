@@ -1683,7 +1683,7 @@
       "name": "metacortex-employee-front-desk",
       "source": "./metacortex-employee-front-desk",
       "description": "建立一位前台接待，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.9",
+      "version": "1.10",
       "keywords": [
         "ai-employee",
         "employee"

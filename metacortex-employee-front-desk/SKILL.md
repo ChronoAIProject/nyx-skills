@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-front-desk
 description: 建立一位前台接待，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.9'
+version: '1.10'
 metadata:
   category: plain
   tag:
@@ -12,7 +12,7 @@ metadata:
   - metacortex-company-facts-workflow@1.7
   - metacortex-nyxid-employee-setup@1.7
   - metacortex-employee-routine-workflow@1.7
-  - metacortex-reception-workflow@1.7
+  - metacortex-reception-workflow@1.10
 ---
 
 ## Overview
@@ -117,3 +117,5 @@ NyxBot开通入口：选择模板即授权建立这一位前台接待，不先�
 源码固定898fdf24：docs/chat/09-nyxbot-orchestrator.md:1758；backend/src/services/assistant_links.rs:113；backend/src/handlers/assistant_team.rs:1941,3758,3832；backend/src/services/assistant_team_service.rs:1820,2859,3268；frontend/src/components/assistant/nyxbot-agent-details.tsx:655,855（Overview/Profile）。
 
 内部完整规则同时见references/channel-progress-reply.md。
+
+最终回复和保存的文字，先确定性清理：删除原生或扁平工具引用（citeturn…、turn数字view/search数字、【…†…】、专用引用符号），删除URL中utm_*及fbclid/gclid等追踪参数，保留业务参数；再全文复查，无残留才发送。来源只用真实普通链接，不编网址；内部ID不做替换。
