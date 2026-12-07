@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-voice-review
 description: 建立一位语气审稿，只审读者价值、品牌语气和原创表达，自动交接成果并按你的选择汇报。
-version: '1.38'
+version: '1.39'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.38
-  - metacortex-content-voice-review-workflow@1.38
+  - metacortex-content-team-setup@1.39
+  - metacortex-content-voice-review-workflow@1.39
 ---
 
 ## Overview
@@ -41,10 +41,12 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 
 ### 第1步：先判断再加载
 
-先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"ContentGate"})一次。A/B固定槽/Doc，C/D工作号/轮次，E/F状态/状态序号，G:K认领/租约/次数。没轮到本岗、有有效租约或不同请求就静默结束，不读references/Doc/整表，不写等待事件。账房仅对实际结果对账，其他岗位终态退出；短班只认指定请求，按本槽当前状态处理本岗位的事；revise交写手，退改轮次不跳过。
+本岗=voice-review；E列路由：完整：fact-checked。G/H是历史认领者；I/J空或到期不匹配G/H。轮到本岗先加载资料，其他门禁受阻须追加并读回ContentEvents的failed实际原因，不静默；仅非本岗状态、非本班请求/槽或无到期工作静默，不读references/Doc、不写等待事件。
+
+先且只sheets_get_values({spreadsheetId:Role中的表ID,range:"ContentGate"})一次。短班接续当前轮次，revise交写手。
 
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
-发送回复或写入前按references/output-policy.md检查全文；引用标记改为真实普通链接，复查通过才发送或保存。
+最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。

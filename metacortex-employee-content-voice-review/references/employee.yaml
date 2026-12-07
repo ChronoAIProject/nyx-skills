@@ -2,7 +2,7 @@ role: content-voice-review
 title:
   zh: 语气审稿
   en: Voice reviewer
-status: draft-1.38-not-published
+status: draft-1.39-not-published
 employee_count: 1
 spawn:
   name: content-voice-review
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-voice-review
-  version: '1.38'
+  version: '1.39'
 service_slugs:
 - api-google-workspace
 facts: customer-drive-only
