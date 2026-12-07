@@ -16,4 +16,4 @@ content_limits.py注释、operations-limits.json的每字段依据与operations-
 
 所有内容岗位（含scout、planner、writer、studio、fact-review、voice-review、reviewer、publisher、ledger）的运行回复、稿件、选题、来源、审稿意见、媒体说明、事件、日报和发帖正文，都禁止工具引用标记：cite、turn…view…（以及search/fetch/file/image变体）、【…†…】或工具专用符号。保存或发送前检查；来源用普通网址或文字名称。不要把工具返回里的引用格式原样拼到句尾，也不向老板解释清理过程。
 
-用content_output.require_plain检查待发文字；writer、日报和索引写入已接内容护栏。发现污染应先改写为普通来源再完整保存；不能删去必要来源。审稿员/发布员若在原Doc发现标记，拒绝该轮并交写手新一轮修改，不能自己改Doc、复制正文或写快照，也不能在没核对的情况下直接发布。opaque ID/revision不改写，正常URL保留。
+所有岗位按output-policy.md检查最终回复全文及每次写入的人类文本，尤其工具后补的句尾来源；citeturn330617search0、citeturn732117view0等改为真实普通链接后复查。content_output.plain_reply/prepare_output用于自身输出，require_plain及写前护栏拒绝遗留标记；writer、日报和索引写入已接内容护栏。发现污染应先改写为普通来源再完整保存；不能删去必要来源。审稿员/发布员若在原Doc发现标记，拒绝该轮并交写手新一轮修改，不能自己改Doc、复制正文或写快照，也不能在没核对的情况下直接发布。opaque ID/revision不改写，正常URL保留。
