@@ -101,6 +101,8 @@ def content(doc):
     return ''.join(e.get('textRun',{}).get('content','') for p in doc.get('body',{}).get('content',[]) for e in p.get('paragraph',{}).get('elements',[]))
 
 def write_draft(call,item,prose,sources,brief,image_link=''):
+    from content_output import sanitize_output
+    prose,sources,brief,image_link=sanitize_output((prose,sources,brief,image_link))
     text=writer_text(prose,sources,brief,image_link)  # Reject oversized content before any side effect.
     # Complete name metadata BEFORE taking or publishing the content binding.
     # This is preventative; the observed 1.27 failure did not prove rename changed it.
@@ -131,7 +133,8 @@ from content_limits import (LIMITS, SLOT_INDEX_MAX, WRITER_TEXT_MAX, DAILY_TEXT_
 
 
 def write_daily(call,doc_id,revision,sections):
-    text=daily_text(sections)  # One period, four sections; no chunking to evade bounds.
+    from content_output import sanitize_output
+    text=daily_text(sanitize_output(sections))  # One period, four sections; no chunking to evade bounds.
     return invoke(call,'ledger','docs_batch_update_document',{'documentId':doc_id,
         'writeControl':{'requiredRevisionId':revision},
         'requests':[{'insertText':{'location':{'index':1},'text':text}}]})
@@ -146,6 +149,8 @@ def review(call,item,role,passed,score,issues,advice,*,binding_refs=()):
     fresh=stable_document(call,role,item['doc_id'],REV_FIELDS)
     verify_document(fresh,draft_ref(item))
     from content_output import human_values
+    from content_output import sanitize_output
+    issues,advice=sanitize_output((issues,advice))
     human_values((issues,advice))
     return {'passed':passed,'score':score,'issue_paragraphs':issues,'advice':advice,'draft_ref':draft_ref(item)}
 
