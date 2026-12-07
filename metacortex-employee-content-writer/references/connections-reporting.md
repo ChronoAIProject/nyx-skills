@@ -2,7 +2,7 @@
 
 > 开通对老板的文字按onboarding-replies.md使用本阶段固定句；同意记录跨回合沿用。
 
-完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；同意记录按当前setup_stage沿用。
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。先完成全部Google并保存独立checkpoint，再补发布员X；X失效不撤销或阻塞其他岗位Google，缺publisher_x不进入就绪；同意记录按当前setup_stage沿用。
 
 ## 开通必须补齐：账号与可投递汇报（优先规则）
 
@@ -11,7 +11,7 @@
 保存consent_evidence={context:{resources,google_services,x_account:{service_id,id,username}},question,owner_reply}及get_me核实的账号。第一次同意记录建队和自动保存。建好后老板明确说“把账号接给团队”或同义表达，再记录账号接入同意，配置各岗Google及发布员X；两份原话分别记录当前团队、连接和工作区。对“同意自动保存”“同意，开始组队”“同意，先彩排”记录原话并续做。“是/继续”、沉默或明确拒绝不是本阶段的组队同意。工作区、连接、账号发生真实变化时核对配置记录；频率和汇报各自保存老板选择，真实action card按返回执行。
 
 
-老板下一轮“把账号接给团队”的完整授权回合，不仅是Google：保持员工空闲无入口，按Google既定顺序配齐各岗12槽后，给发布员nyxid__grant_subagent({subagent:发布员ID,services:[已确认的X连接ID]})，完整get_agent_operations取该连接真实目录/revision，准确匹配GET /users/me（catalog operationId=get_me，不是users_me）；set_agent_operations({subagent,service_id,selection:{expected_revision,all_operations:false,endpoint_ids:[真实GET /users/me的endpoint_id],inputs:{}}})，再完整分页读回确认。不能用Google的service_id或revision替代X连接。提交前同一operations_validator预检；失败核此前已成功岗位后存断点并停，不排班。这里只授权彩排必需的X只读操作，不POST /tweets、不顺便放开发布/删除。正式发布依旧走真实配图与审稿/发布授权门禁。其他岗位不加X。独立保存publisher_x={actor,account,revision,snapshot,passed}到就绪checkpoint；它必须来自完整读回，不能仅看提交回执。所有Google+发布员X都通过才问频率，开通完成时X已齐备。
+老板下一轮“把账号接给团队”时，先完成全部Google；本轮get_me实时重核放在Google checkpoint保存之后。X连接失效只记录发布员X待办，不阻止全员Google。完整授权回合：保持员工空闲无入口，按Google既定顺序配齐各岗12槽后，给发布员nyxid__grant_subagent({subagent:发布员ID,services:[已确认的X连接ID]})，完整get_agent_operations取该连接真实目录/revision，准确匹配GET /users/me（catalog operationId=get_me，不是users_me）；set_agent_operations({subagent,service_id,selection:{expected_revision,all_operations:false,endpoint_ids:[真实GET /users/me的endpoint_id],inputs:{}}})，再完整分页读回确认。不能用Google的service_id或revision替代X连接。提交前同一operations_validator预检；失败核此前已成功岗位后存断点并停，不排班。这里只授权彩排必需的X只读操作，不POST /tweets、不顺便放开发布/删除。正式发布依旧走真实配图与审稿/发布授权门禁。其他岗位不加X。独立保存publisher_x={actor,account,revision,snapshot,passed}到就绪checkpoint；它必须来自完整读回，不能仅看提交回执。先保存全部Google已完成的checkpoint，再试发布员X。X连接失效保留Google成功集合，只有发布员X待补；重试轻量核Google成功记录，只续X，不重新配置Google。所有Google+发布员X都通过才问频率，开通完成时X已齐备。
 
 **频率回答后必须问汇报，无论是网页、API还是频道对话。NyxID手机推送及NyxID自身通知能力永远算可用渠道**，对应现有deliver_to={type:notification}。不以设备登记、偏好开关、既往送达或连接频道为前提，不查设备来决定是否列出，不增加人工关卡。不能说“没有可用汇报渠道”后跳过问题，也不能自行替老板选默认时间或“不用汇报”。
 
