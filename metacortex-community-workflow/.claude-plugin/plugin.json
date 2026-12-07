@@ -1,5 +1,5 @@
 {
   "name": "metacortex-community-workflow",
-  "version": "1.7",
+  "version": "1.10",
   "description": "规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。"
 }
