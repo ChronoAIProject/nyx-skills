@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-full
 description: 完整内容团队：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.38'
+version: '1.39'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.38
-  - metacortex-content-handoff-workflow@1.38
+  - metacortex-content-team-setup@1.39
+  - metacortex-content-handoff-workflow@1.39
 ---
 
 ## Overview
@@ -42,7 +42,7 @@ metadata:
 6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。整条回复固定为“团队已经就绪，回我『彩排』就开始”，本轮结束。
    Uses: metacortex-content-handoff-workflow · Asks you
 
-7. **第二阶段：安排后结束** 已就绪后，老板下一轮单独说彩排或加急才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，整条逐字固定，不加时间、样题、窗口或标点，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
+7. **第二阶段：安排后结束** 已就绪后，老板另轮要求彩排或催办（含现在改稿接着走）才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理本团队已完成旧班、核容量，再建两轮员工班次。末次核对必须在所有创建之后，撤销并核实本轮误建的NyxBot自己班次。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，整条逐字固定，不加时间、样题、窗口或标点，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
    Uses: metacortex-content-handoff-workflow
 
 ## Needs and produces
@@ -51,6 +51,8 @@ Needs: 公司资料、自有Google/X、平台配图服务、内容方向与节�
 Produces: 8位独立同事、首份文图、真实带图发布记录和所选汇报。
 
 ## Details
+
+老板催“现在改第2版、改完继续走配图审稿模拟发布”或“现在重新接手”，先按references/urgent-intent.md走加急at班次；不消息派活、不等待。
 
 内容团队Role/Persona按references/profile-checkpoint.md：创建/更新时保存提交全文与成功返回；彩排前只核skill pin、operations、日程和checkpoint。名单截断不阻断就绪，不要求全文重读。
 
