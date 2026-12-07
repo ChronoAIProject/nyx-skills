@@ -1482,7 +1482,7 @@
       "name": "metacortex-content-scout-workflow",
       "source": "./metacortex-content-scout-workflow",
       "description": "只搜集和核对公开线索，按文图同轮记录交给下一位。",
-      "version": "1.37",
+      "version": "1.38",
       "keywords": [
         "ai-employee",
         "workflow"
