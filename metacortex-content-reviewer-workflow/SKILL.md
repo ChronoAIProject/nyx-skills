@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-reviewer-workflow
 description: 只审稿，分别检查事实和语气，按文图同轮记录交给下一位。
-version: '1.39'
+version: '1.40'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.39
+  - metacortex-content-handoff-workflow@1.40
 ---
 
 ## Overview
