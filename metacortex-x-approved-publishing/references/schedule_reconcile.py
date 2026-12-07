@@ -74,6 +74,69 @@ ROLE_SETS = {'lite': {'writer', 'studio', 'reviewer', 'publisher'},
              'full': {'scout', 'planner', 'writer', 'studio', 'fact-review', 'voice-review', 'publisher', 'ledger'},
              'growth': {'writer', 'studio', 'reviewer', 'publisher', 'brand-watch'}}
 
+# The owner writes this compact identity into the fixed N/input_binding cell
+# before any one-shot employee schedule is created. It is deliberately a
+# scheduler identity record, separate from the richer content_contract binding
+# used by review events. Every action must carry the same work_id as column C.
+INPUT_BINDING_FIELDS = ('work_id', 'slot', 'doc_id', 'revision', 'run_id', 'run_mode')
+INPUT_BINDING_OPTIONAL = ('account', 'urgent', 'dispatch_action', 'policy_revision',
+                          'planned_at', 'publish_window_end', 'image_event_id', 'image_sha')
+
+
+def input_binding_for(request, slot, doc_id):
+    """Build the complete owner request binding from trusted request fields."""
+    if not isinstance(request, dict) or any(not request.get(k) for k in ('work_id', 'revision', 'run_id', 'run_mode')):
+        raise IncompleteSetup('complete request identity required for input_binding')
+    # Preserve owner topic/title and other recorded requirements when repairing
+    # the existing N cell; overwrite only identity from trusted row fields.
+    value = request.get('input_binding')
+    binding = deepcopy(_decode_input_binding(value)) if value not in (None, '') else {}
+    binding.update({
+        'work_id': str(request['work_id']),
+        'slot': int(slot),
+        'doc_id': str(doc_id),
+        'revision': request['revision'],
+        'run_id': str(request['run_id']),
+        'run_mode': request['run_mode'],
+    })
+    for key in INPUT_BINDING_OPTIONAL:
+        if key in request and request[key] not in (None, ''):
+            binding[key] = deepcopy(request[key])
+    return binding
+
+
+def _decode_input_binding(value):
+    if isinstance(value, str):
+        import json
+        try:
+            value = json.loads(value)
+        except (TypeError, ValueError) as error:
+            raise IncompleteSetup('input_binding is not valid JSON') from error
+    if not isinstance(value, dict):
+        raise IncompleteSetup('complete input_binding object required')
+    return value
+
+
+def validate_input_binding(value, expected):
+    """Require every scheduler identity field and exact C-column work_id."""
+    actual = _decode_input_binding(value)
+    if set(INPUT_BINDING_FIELDS) - set(actual):
+        raise IncompleteSetup('input_binding missing required scheduler identity')
+    for key in INPUT_BINDING_FIELDS:
+        if actual.get(key) != expected.get(key):
+            raise IncompleteSetup('input_binding '+key+' differs from work row')
+    # Optional fields are copied from the trusted request when present; they
+    # may never be silently changed by a retry.
+    for key in INPUT_BINDING_OPTIONAL:
+        if key in expected and actual.get(key) != expected[key]:
+            raise IncompleteSetup('input_binding '+key+' differs from request')
+    return actual
+
+
+def _binding_cell(binding):
+    import json
+    return json.dumps(binding, ensure_ascii=False, separators=(',', ':'))
+
 
 def validate_specs(specs, *, mode='lite', owner_agent_id=None):
     expected = {specs[0]['role']} if mode == 'single' and len(specs) == 1 else ROLE_SETS.get(mode)
@@ -247,12 +310,14 @@ def shift_plan(specs, request, base_at, *, mode='lite'):
             key = f'content-shift:{batch}:{role}:{round_}'
             context = {k: request[k] for k in ('work_id', 'run_id', 'run_mode', 'shift_batch_id', 'slot', 'doc_id')}
             context['initial_revision']=request['revision']
+            context['input_binding']=input_binding_for(request, request['slot'], request['doc_id'])
             context['shift_end_at']=(base+timedelta(minutes=2*cycle)).isoformat().replace('+00:00','Z')
             context.update(shift_id=key, role=role, round=round_, state_range=request['state_range'])
             import json
             from content_gate import role_gate_markdown
             instruction = ((role_gate_markdown(role)+'\n' if role!='brand-watch' else '')+'先判断再加载：先sheets_get_values只读'+request['state_range']+'；未轮到本岗立即结束，不读references、不全表扫描、不写等待事件。\n'+key + '\n' + spec['instruction']
                            + '\n限定上下文=' + json.dumps(context, ensure_ascii=False, sort_keys=True)
+                           + '\n本槽 input_binding 必须完整，且其中 work_id 必须逐字等于工作单 C 列；不一致立即记 blocked 原因。'
                            + '\n仅处理此行；按本槽当前状态处理本岗位的事，initial_revision只作起始下界，退改不退出。'
                            + '第二轮与后续常规班次接续当前编辑轮次；revise由写手改稿，重登draft_ref、工作室重绑、审稿重审、发布重核。'
                            + '真无本岗工作才静默结束，不写waiting-upstream事件，第二轮已预建。'
@@ -395,6 +460,20 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
             invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':saved,'valueInputOption':'RAW'})
             invoke(call,'sheets_update_values',{'work_id':request['work_id'],'range':SCHEDULES_RANGE,'owner_schedule_map':True,
                 'patch':{k:saved[k] for k in ('shift_start_at','shift_status','shift_plan_json','shift_ids_json')},'valueInputOption':'RAW'})
+        # N/input_binding is part of the same owner reservation. Repair a
+        # missing legacy value only after checking that no worker lease is
+        # active; never let a shift run with an unbound request.
+        expected_binding = input_binding_for(dict(request, input_binding=saved.get('input_binding')), saved['slot'], saved['doc_id'])
+        try:
+            validate_input_binding(saved.get('input_binding'), expected_binding)
+        except IncompleteSetup:
+            from content_state import _epoch
+            lease = _epoch(saved.get('lease_until') or 0)
+            if lease is None or (saved.get('claim_token') and lease > instant(now).timestamp()):
+                raise IncompleteSetup('input_binding missing or changed while worker lease is active')
+            saved = dict(saved, input_binding=_binding_cell(expected_binding))
+            invoke(call, 'sheets_update_values', {'work_id': request['work_id'], 'slot': saved['slot'],
+                'reserve': True, 'row': saved, 'valueInputOption': 'RAW'})
         base_at = saved['shift_start_at']
     else:
         if instant(base_at) <= instant(now):
@@ -402,7 +481,9 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
         free=invoke(call,'sheets_get_values',{'free_slot':True})
         if free.get('slot') not in range(1,13) or not free.get('doc_id') or free.get('state')!='free':
             raise IncompleteSetup('no verified free slot; do not create a file or work row')
-        saved = dict(request,slot=free['slot'],doc_id=free['doc_id'],dispatch_mode='at-shifts',shift_batch_id=request['run_id']+'/shifts',
+        binding = input_binding_for(request, free['slot'], free['doc_id'])
+        saved = dict(request,slot=free['slot'],doc_id=free['doc_id'],input_binding=_binding_cell(binding),
+                     dispatch_mode='at-shifts',shift_batch_id=request['run_id']+'/shifts',
                      shift_start_at=base_at,shift_status='planning',shift_plan_json=[],shift_ids_json={},state_range=GATE_RANGE)
         row = {k:v for k,v in saved.items() if k not in ('shift_start_at','shift_status','shift_plan_json','shift_ids_json')}
         invoke(call,'sheets_update_values',{'work_id':request['work_id'],'slot':saved['slot'],'reserve':True,'row':row,'valueInputOption':'RAW'})
@@ -411,6 +492,7 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     actual = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not actual.get('found') or actual['row'] != saved:
         raise IncompleteSetup('request not verified')
+    validate_input_binding(actual['row'].get('input_binding'), input_binding_for(saved, saved['slot'], saved['doc_id']))
     state_range=actual.get('state_range')
     if state_range!=GATE_RANGE or (saved.get('state_range') and state_range!=saved['state_range']):
         raise IncompleteSetup('verify actual appended range before shift creation')
@@ -474,6 +556,7 @@ def start_request(call, specs, request, *, base_at, now, mode='lite', owner_agen
     check = invoke(call, 'sheets_get_values', {'work_id': request['work_id']})
     if not check.get('found') or any(check['row'].get(k) != v for k, v in patch.items()):
         raise IncompleteSetup('shift mapping not verified')
+    validate_input_binding(check['row'].get('input_binding'), input_binding_for(saved, saved['slot'], saved['doc_id']))
     try:
         removed_self_checks=final_schedule_fence(call,before_ids,specs,plan,ids,request,owner_agent_id=owner_agent_id)
     except Exception:

@@ -1925,7 +1925,7 @@
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
       "description": "经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。",
-      "version": "1.39",
+      "version": "1.40",
       "keywords": [
         "ai-employee",
         "capability"
