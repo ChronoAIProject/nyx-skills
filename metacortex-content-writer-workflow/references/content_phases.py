@@ -22,7 +22,37 @@ def _digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 
-def phase_for(*,upgrade,action=None):
+URGENT_REPLY='加急已经安排好，团队会接着做，结果会写进日报'
+
+def owner_action(text):
+    """Business intent, including indirect owner requests; never a relay task."""
+    import re
+    if not isinstance(text,str):raise ValueError('owner text required')
+    # Requests to revise/resume now are urgent, even when the next step simulates
+    # publishing. run_mode is taken from the existing row, not from urgency.
+    # Asking for current results is a read, even if it contains "现在".
+    command=re.search(r'(让.{0,16}(?:改|审|写|接手)|重新接手|继续走|改完继续|接着做)',text)
+    if re.search(r'(不要|不用|取消)加急',text):return None
+    if (not command and re.search(r'(进度|结果|日报|做到哪|怎么样|好了没|完成了吗)',text)):
+        return None
+    if ('加急' in text or command or
+            (re.search(r'(现在|马上|立刻|不等|尽快|赶快|催)',text)
+             and re.search(r'(改稿|修订|重审|接手|推进|处理|改好)',text))):
+        return 'urgent'
+    if '彩排' in text:return 'rehearsal'
+    return None
+
+
+def urgent_request(text,row,*,run_id):
+    if owner_action(text)!='urgent':raise ValueError('no urgent owner intent')
+    if not row.get('work_id') or row.get('run_mode') not in ('rehearsal','production'):raise ValueError('verify existing work and mode')
+    # Preserve slot, current edit round and simulation/production choice. A new
+    # batch supersedes the old dedicated window without reverting current state.
+    return dict(row,urgent=True,dispatch_action='urgent',run_id=run_id)
+
+
+def phase_for(*,upgrade,action=None,owner_text=None):
+    if action is None and owner_text is not None:action=owner_action(owner_text)
     if action is not None and action not in ACTIONS:raise ValueError('unknown business action')
     if upgrade:return 'upgrade'
     if action:return 'action'
@@ -132,6 +162,9 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
         if tool in ('nyxid__create_schedule','nyxid__update_schedule') and args.get('schedule',{}).get('kind')!='at':
             raise ValueError('action turn cannot repair regular schedules')
         return call(tool,args)
+    owner_text=options.pop('owner_text',None)
+    if owner_text is not None and owner_action(owner_text)=='urgent':
+        request=urgent_request(owner_text,request,run_id=request['run_id'])
     shared=ResultParts(guarded)
     for m in members:
         saved=checkpoint['pins'][m['subagent']];live=read_pin(shared,m,saved['pin'])
@@ -146,4 +179,4 @@ def action_phase(call,read_pin,members,resources,specs,checkpoint,latest_pins,re
     request=bind_account(dict(verified_account=account),request)
     result=start_request(shared,specs,request,require_existing_regular=True,**options)
     closed=True  # The final schedule fence completed; no further tool is permitted.
-    return dict(result,phase='action',end_turn=True,reply=rehearsal_reply() if request['run_mode']=='rehearsal' else '加急已经安排好，团队会接着做，结果会写进日报')
+    return dict(result,phase='action',end_turn=True,reply=URGENT_REPLY if request.get('urgent') or request.get('dispatch_action')=='urgent' else rehearsal_reply() if request['run_mode']=='rehearsal' else URGENT_REPLY)

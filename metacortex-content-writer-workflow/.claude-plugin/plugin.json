@@ -1,5 +1,5 @@
 {
   "name": "metacortex-content-writer-workflow",
-  "version": "1.38",
+  "version": "1.39",
   "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。"
 }
