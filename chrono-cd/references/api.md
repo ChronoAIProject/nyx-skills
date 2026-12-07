@@ -250,6 +250,35 @@ is `no_previous_instance` or `changed_during_read` (read again) when it applies.
 Newest first: `revision`, `generation`, `action`, `actor`, `at`, `ok`, and per service the
 `image`, `image_digest`, `replicas` and `resources`.
 
+## Custom domains
+
+Off unless the platform turns it on: every route below then answers `501
+custom_domains_disabled`, and the app view has no `domains`. Reads follow the app's scope.
+Binding and unbinding: the person in their own scope, or an organization admin; members,
+viewers and organization keys get `403`, and so does everyone while the platform keeps
+binding closed.
+
+`DOMAIN` is lowercase ASCII (an internationalised name in its `xn--` form), at least three
+labels, not a platform domain.
+
+- `PUT .../domains/DOMAIN`, no body: bind. `201` new, `200` already bound; a `failed` one
+  starts over. `400` invalid name or the app cannot take one; `409` held by another app
+  (named if it is the owner's own), the owner's cap (`quota_exceeded`) or the platform's,
+  or being unbound; `429 rate_limited`, 10 binds an hour.
+- `GET .../domains`: `{"domains": [<binding>]}`. `GET .../domains/DOMAIN`: one binding.
+- `DELETE .../domains/DOMAIN`: unbind, `204`; `502 reconcile_failed` leaves it `removing`
+  until the platform finishes.
+
+A binding: `domain`, `project`, `app`, `state`, `reason` (`code`, `message`), `target`
+(the CNAME value: the app's hostname), `observed` (`cname`, what the last check found),
+`pending_until`, `checked_at`, `next_check_at`, `active_since`, `state_since`,
+`created_at`, `updated_at`, `created_by`, `updated_by`.
+
+`state`: `pending_dns` (waiting for the CNAME, 24 hours), `issuing_certificate` (up to 2
+hours), `active`, `failed`, `removing`. `reason.code`: `dns_not_found`,
+`dns_points_elsewhere`, `dns_lookup_error` (retried), `dns_check_expired`, `domain_taken`,
+`cloudflare_refused`, `certificate_failed`, `dns_moved`; the message says what to do.
+
 ## Telemetry
 
 Stored metrics (30 days) and logs (90 days) of the app, also for pods that are gone. A

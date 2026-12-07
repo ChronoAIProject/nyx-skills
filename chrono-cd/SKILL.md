@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and an optional MongoDB add-on), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.16"
+version: "2.17"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -340,6 +340,50 @@ Rules for writing your own query (`query=` instead of `preset=`):
 
 Show the user numbers with units (cores, MiB, restarts) and the window you used. For a
 "why did it crash" question, combine `restarts` with `preset=errors` around the restart.
+
+## Custom domains
+
+A user can serve an app at a subdomain they own (`www.example.com`; never a bare
+`example.com`) next to its own hostname. It may not be available yet: `501
+custom_domains_disabled` means the platform has not turned it on, and `403` saying binding
+is not open yet means it is read-only for now. Tell the user so; do not retry.
+
+Only the user themselves (personal scope) or an organization admin may bind or unbind.
+An organization key, a member or a viewer gets `403`; say who can do it instead.
+
+1. Bind: `PUT .../domains/DOMAIN`, no body. `201` (or `200` if already bound) with
+   `state: pending_dns` and `reason.message`, which names the one DNS record to add.
+2. Tell the user to add exactly that record at their DNS provider: `DOMAIN CNAME
+   <the app's hostname>`, DNS only (if their DNS is on Cloudflare, the grey cloud, not
+   proxied). Nothing else.
+3. Watch: `GET .../domains/DOMAIN`. `pending_dns` while the record is missing or wrong
+   (`observed.cname` shows what was found), then `issuing_certificate`, then `active`,
+   usually within minutes of the record, at most two hours. Poll every minute or two.
+4. `failed`: `reason.message` says what to fix; after the fix, `PUT` the same domain
+   again to start over.
+5. Unbind: `DELETE .../domains/DOMAIN` (`204`). It takes the domain off the air at once:
+   confirm with the user first. Deleting the app unbinds all its domains.
+
+`GET .../domains` lists them; `GET ...` (the app) shows them under `domains`. `409` names
+the user's other app that has the domain, or says another app on the platform has it;
+`409 quota_exceeded` is the owner's cap (3 for a person, 10 for an organization); `429`
+is the hourly bind limit.
+
+Example: the app's hostname is `todo-list-899d2882b4.apps.nyxid.ai` and the user wants
+`www.example.com`. They add `www.example.com CNAME todo-list-899d2882b4.apps.nyxid.ai`
+and you bind `www.example.com`. No TXT record is needed.
+
+Common problems, and what to tell the user:
+- **A bare domain** (`example.com`) cannot be bound, because DNS doesn't allow a CNAME
+  there. Bind `www.example.com`, and have their DNS provider redirect `example.com` to it.
+- **Stuck at `pending_dns`**: the record is missing, points somewhere else, or is proxied.
+  `observed.cname` shows what was found. If their DNS is on Cloudflare, the record must
+  be "DNS only" (grey cloud). DNS changes can take a few minutes, sometimes longer.
+- **Stuck at `issuing_certificate`, or `failed` about the certificate**: if their domain
+  has CAA records, those must allow the certificate authorities Cloudflare uses (for
+  example `letsencrypt.org` and `pki.goog`); or remove the CAA records.
+- **The domain is already used on another Cloudflare account** (for example their own
+  site there): they must remove it there first, then bind again.
 
 ## Ask for more quota
 
