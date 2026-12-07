@@ -1,5 +1,5 @@
 {
   "name": "metacortex-employee-content-writer",
-  "version": "1.38",
+  "version": "1.39",
   "description": "建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。"
 }
