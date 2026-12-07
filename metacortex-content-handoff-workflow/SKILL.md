@@ -1,7 +1,7 @@
 ---
 name: metacortex-content-handoff-workflow
 description: 按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。
-version: '1.37'
+version: '1.38'
 metadata:
   category: plain
   tag:
@@ -42,3 +42,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 
 
 升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
+
+发送回复或写入前按references/output-policy.md检查全文；引用标记改为真实普通链接，复查通过才发送或保存。
