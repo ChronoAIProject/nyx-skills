@@ -258,11 +258,35 @@ Binding and unbinding: the person in their own scope, or an organization admin; 
 viewers and organization keys get `403`, and so does everyone while the platform keeps
 binding closed.
 
-`DOMAIN` is lowercase ASCII (an internationalised name in its `xn--` form), at least three
-labels, not a platform domain.
+`DOMAIN` is a subdomain or a root domain, stored in lowercase ASCII (an internationalised
+name becomes its `xn--` form; a trailing dot is dropped). Refused: a public suffix such as
+`co.uk` or `github.io`, a platform domain, the app's own hostname or a parent of it, a
+wildcard, an IP address.
+
+A subdomain uses one CNAME to `target`, DNS only (grey cloud). A root domain needs CNAME
+flattening or ALIAS/ANAME to `target` (a plain A record is not supported); at a provider
+with neither (for example GoDaddy), use `www` with a normal CNAME and the provider's
+forwarding from the root to `www`, or move DNS to Cloudflare's free plan. On Cloudflare a
+root is a CNAME named `@` to `target` (delete any A/AAAA on the root first; leave MX and
+email TXT alone). A record behind
+the caller's own Cloudflare proxy (orange cloud) shows Cloudflare's IP addresses, not the
+CNAME, so the CNAME check fails; SSL/TLS must be Full or Full (strict) for that hostname
+(a Configuration Rule for just that hostname if the zone stays on Flexible). For both,
+the binding becomes `pending_ownership`, and `dns_records` lists one TXT record to add:
+`_chrono-cd.DOMAIN` with the value `chrono-cd-verification=<token>`. So the user adds two
+records: the CNAME (flattened, ALIAS or orange) and that TXT. The TXT stays for as long
+as the domain is bound; nothing is needed when the certificate renews. Once every
+resolver chrono-cd asks sees the exact value, the domain is proven and registered with
+Cloudflare. It is served once Cloudflare reports it active and the TXT is still there.
+IP addresses never prove ownership, and neither does Cloudflare's "active" alone.
+
+From adding the records to serving takes about 10 minutes, up to 15; the binding can say
+`active` while the domain still answers `404` for a few more minutes, which is normal.
+Plain `http://` is not redirected to `https://` by the platform; on Cloudflare, the user
+turns on Always Use HTTPS in their own zone (SSL/TLS → Edge Certificates).
 
 - `PUT .../domains/DOMAIN`, no body: bind. `201` new, `200` already bound; a `failed` one
-  starts over. `400` invalid name or the app cannot take one; `409` held by another app
+  starts over, with a new TXT value. `400` invalid name or the app cannot take one; `409` held by another app
   (named if it is the owner's own), the owner's cap (`quota_exceeded`) or the platform's,
   or being unbound; `429 rate_limited`, 10 binds an hour.
 - `GET .../domains`: `{"domains": [<binding>]}`. `GET .../domains/DOMAIN`: one binding.
@@ -271,13 +295,25 @@ labels, not a platform domain.
 
 A binding: `domain`, `project`, `app`, `state`, `reason` (`code`, `message`), `target`
 (the CNAME value: the app's hostname), `observed` (`cname`, what the last check found),
-`pending_until`, `checked_at`, `next_check_at`, `active_since`, `state_since`,
+`proven_by` (`cname`, `txt`, or `""`), `dns_records` (a list of `{type, name, value,
+purpose}`. `purpose` is `ownership` (ours; keep it while the domain is bound),
+`fallback` (Cloudflare's own validation records, shown only when its validation is stuck
+30 minutes after the proof; they help it issue, never prove anything), or `certificate`
+(no longer issued; only on claims made before this change). Show any other purpose as
+it comes), `pending_until`, `checked_at`, `next_check_at`, `active_since`, `state_since`,
 `created_at`, `updated_at`, `created_by`, `updated_by`.
 
-`state`: `pending_dns` (waiting for the CNAME, 24 hours), `issuing_certificate` (up to 2
-hours), `active`, `failed`, `removing`. `reason.code`: `dns_not_found`,
-`dns_points_elsewhere`, `dns_lookup_error` (retried), `dns_check_expired`, `domain_taken`,
-`cloudflare_refused`, `certificate_failed`, `dns_moved`; the message says what to do.
+`state`: `pending_dns` (waiting for the CNAME, 24 hours), `pending_ownership` (waiting for
+the TXT record, within the same 24 hours; it does not reserve the domain: several
+accounts may claim it, and the first one proven wins), `issuing_certificate` (proven;
+Cloudflare issues within 2 hours for a CNAME, 24 hours for TXT), `active`, `failed`,
+`removing`. `reason.code`:
+`dns_not_found`, `dns_points_elsewhere`, `dns_lookup_error` (retried),
+`dns_check_expired`, `domain_taken`, `cloudflare_refused`, `certificate_failed`,
+`dns_moved`, `ownership_pending`, `pending_claims_limit`, `ownership_check_expired`,
+`claim_replaced` (old claims only), `ownership_lost`, `certificate_pending` (proven, but
+Cloudflare's validation is stuck: fix a CAA record or add the `fallback` records); the
+message says what to do.
 
 ## Telemetry
 

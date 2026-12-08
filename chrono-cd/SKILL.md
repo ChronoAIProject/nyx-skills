@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and an optional MongoDB add-on), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.18"
+version: "2.19"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -343,25 +343,56 @@ Show the user numbers with units (cores, MiB, restarts) and the window you used.
 
 ## Custom domains
 
-A user can serve an app at a subdomain they own (`www.example.com`; never a bare
-`example.com`) next to its own hostname. It may not be available yet: `501
+A user can serve an app at a domain they own, a subdomain (`www.example.com`) or a root
+domain (`example.com`), next to its own hostname. It may not be available yet: `501
 custom_domains_disabled` means the platform has not turned it on, and `403` saying binding
 is not open yet means it is read-only for now. Tell the user so; do not retry.
 
 Only the user themselves (personal scope) or an organization admin may bind or unbind.
 An organization key, a member or a viewer gets `403`; say who can do it instead.
 
+First ask which case the user is in; it decides the DNS records:
+
+- **A subdomain, DNS only (grey cloud)**: one CNAME, `DOMAIN CNAME <the app's
+  hostname>`. This is the simple path; prefer it.
+- **A root domain** (`example.com`): it cannot have a CNAME. The user needs CNAME
+  flattening (Cloudflare) or an ALIAS/ANAME record at their DNS provider, pointing at
+  the app's hostname. A plain A record to IP addresses is not supported. Then one
+  TXT record proves they own it (below). Two records in all. On Cloudflare, follow
+  "Root domain on Cloudflare, step by step" below.
+- **A root domain at a provider without CNAME flattening or ALIAS/ANAME** (for example
+  GoDaddy): bind `www.example.com` with a normal CNAME, and use the provider's domain
+  forwarding to send `example.com` to `www.example.com`. Or move their DNS to
+  Cloudflare's free plan and use the root domain there.
+- **Behind their own Cloudflare proxy (orange cloud)**: public DNS then shows
+  Cloudflare's IP addresses, not the CNAME, so the CNAME check fails, as it should. That
+  is supported through the TXT path: the CNAME plus one TXT record, two records in all.
+  SSL/TLS must be **Full** or **Full (strict)** for that hostname; with Flexible,
+  requests loop or fail. If the zone is on Flexible and other subdomains depend on it,
+  do not change the whole zone: add a Configuration Rule for just that hostname that sets
+  SSL to Full or Full (strict).
+
 1. Bind: `PUT .../domains/DOMAIN`, no body. `201` (or `200` if already bound) with
-   `state: pending_dns` and `reason.message`, which names the one DNS record to add.
+   `state: pending_dns` and `reason.message`, which names the DNS record to add.
 2. Tell the user to add exactly that record at their DNS provider: `DOMAIN CNAME
-   <the app's hostname>`, DNS only (if their DNS is on Cloudflare, the grey cloud, not
-   proxied). Nothing else.
+   <the app's hostname>`, DNS only (grey cloud), or flattening/ALIAS for a root domain.
+   For a root domain or an orange-cloud record, chrono-cd sees addresses and no CNAME,
+   and the binding becomes `pending_ownership` within minutes. Then `dns_records` lists
+   one TXT record (`purpose: ownership`): `_chrono-cd.DOMAIN` with a value that starts
+   `chrono-cd-verification=`. Tell the user to add it exactly (`name` and `value`).
+   - It must stay in place for as long as the domain is bound: chrono-cd keeps
+     checking it, and the domain stops working without it.
+   - Nothing is needed when the certificate renews.
 3. Watch: `GET .../domains/DOMAIN`. `pending_dns` while the record is missing or wrong
    (`observed.cname` shows what was found), then `issuing_certificate`, then `active`,
    usually within minutes of the record, at most two hours. Poll every minute or two.
-   The whole bind usually takes 5 to 10 minutes. After `active`, allow about 3 to 5 more
-   minutes before the domain serves the app: an early `404` is normal, so tell the user to
-   wait rather than change anything.
+   On the TXT path it goes from `pending_ownership` to `issuing_certificate` once the
+   TXT record is found (this has 24 hours from the `PUT`), then to `active` once
+   Cloudflare has the certificate. The domain serves only from `active`.
+   From adding the records to the site serving takes about 10 minutes, up to 15. In
+   the last few minutes the binding can already say `active` while the domain still
+   answers `404`. That is normal: tell the user to wait a few minutes before treating it
+   as a problem, and not to change anything.
 4. `failed`: `reason.message` says what to fix; after the fix, `PUT` the same domain
    again to start over.
 5. Unbind: `DELETE .../domains/DOMAIN` (`204`). It takes the domain off the air at once:
@@ -376,12 +407,48 @@ Example: the app's hostname is `todo-list-899d2882b4.apps.nyxid.ai` and the user
 `www.example.com`. They add `www.example.com CNAME todo-list-899d2882b4.apps.nyxid.ai`
 and you bind `www.example.com`. No TXT record is needed.
 
+Root domain on Cloudflare, step by step (tell the user these steps; bind `example.com`
+first so the binding shows its `target` and, soon after, the TXT in `dns_records`):
+
+1. In Cloudflare, open the zone, then **DNS → Records**.
+2. Delete any existing A or AAAA record on the root (`@`). This replaces the old site.
+3. Add a **CNAME**: Name `@`, Target = the app's `target` shown by chrono-cd (for example
+   `todo-list-899d2882b4.apps.nyxid.ai`). Proxy grey or orange both work; with orange,
+   see the SSL/TLS rule above.
+4. Add a **TXT**: Name `_chrono-cd`, Content = the value shown in `dns_records`
+   (`chrono-cd-verification=...`). Keep it for as long as the domain is bound.
+5. Leave MX records and other TXT records (email) as they are.
+
+Plain `http://` on a custom domain is not redirected to `https://` by the platform. A
+user on Cloudflare who wants that turns on **Always Use HTTPS** in their own zone
+(SSL/TLS → Edge Certificates).
+
 Common problems, and what to tell the user:
-- **A bare domain** (`example.com`) cannot be bound, because DNS doesn't allow a CNAME
-  there. Bind `www.example.com`, and have their DNS provider redirect `example.com` to it.
-- **Stuck at `pending_dns`**: the record is missing, points somewhere else, or is proxied.
-  `observed.cname` shows what was found. If their DNS is on Cloudflare, the record must
-  be "DNS only" (grey cloud). DNS changes can take a few minutes, sometimes longer.
+- **Stuck at `pending_dns`**: the record is missing or points somewhere else.
+  `observed.cname` shows what was found. DNS changes can take a few minutes, sometimes
+  longer. A name that is not a domain anyone can own (`co.uk`, `github.io`) is refused
+  with `400`.
+- **Stuck at `pending_ownership`**: the TXT record in `dns_records` is missing, has a
+  different value, or is on the wrong name (it goes on `_chrono-cd.DOMAIN`, not on
+  `DOMAIN`). If they bound the domain again, the value changed: always use the latest
+  one shown. DNS changes can take a few minutes to be seen everywhere.
+- **`pending_claims_limit`**: too many domains are waiting for their TXT check (3 per
+  user). It retries on its own; unbinding one of those frees a place.
+- **`domain_taken`**: another account proved the domain first. If it is theirs, they
+  must unbind it there; or contact support.
+- **`ownership_lost`**: the TXT record was removed or changed. `PUT` again and add the
+  new value shown.
+- **`certificate_pending`** (in `issuing_certificate`): ownership is proven, but
+  Cloudflare cannot finish the certificate, usually because of a CAA record. Fix that,
+  or add the extra records in `dns_records` marked `purpose: fallback`. Keep the
+  `_chrono-cd` TXT record.
+- **`active` but the domain answers `404`**: normal for the first few minutes after
+  `active`. Wait a few minutes before treating it as a problem.
+- **`http://` does not go to `https://`**: the platform does not redirect it. On
+  Cloudflare, turn on Always Use HTTPS (SSL/TLS → Edge Certificates).
+- **Orange cloud and the site loops or errors**: SSL/TLS for that hostname must be Full
+  or Full (strict), not Flexible. If the zone must stay on Flexible for other subdomains,
+  use a Configuration Rule for just this hostname.
 - **Stuck at `issuing_certificate`, or `failed` about the certificate**: if their domain
   has CAA records, those must allow the certificate authorities Cloudflare uses (for
   example `letsencrypt.org` and `pki.goog`); or remove the CAA records.
