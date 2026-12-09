@@ -26,6 +26,7 @@ chrono-cd codes:
 | `query_rejected` | 13016 | 400 | The query was not understood; the message says why. |
 | `custom_domains_disabled` | 13020 | 501 | Custom domains are not available on this platform. |
 | `rate_limited` | 13021 | 429 | Too many requests of one kind; the message says when to retry. |
+| `redis_disabled` | 13022 | 501 | This deployment has the Redis add-on switched off; an app that declares `addons.redis` is refused and nothing is created. |
 
 `conflict` (1004, 409) also answers a request that would add a MongoDB add-on when the
 platform-wide capacity for them is used up. It is not the owner's quota and a quota
