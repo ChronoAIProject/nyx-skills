@@ -215,6 +215,9 @@ never carries the token. `status.phase` is `pending`, `applied`, `error` or `del
 error carries the stored app under `"app"`. `generation` grows with every accepted change
 and is what `If-Match` checks; `revision` grows with every successful apply.
 
+A concurrent successful apply can advance the revision before a deploy stores its outcome.
+In that case the deploy returns `409 conflict` with the current app. Read it before retrying.
+
 A response may take up to 300 seconds, streams included.
 
 ### `PATCH /projects/{project}/apps/{app}`

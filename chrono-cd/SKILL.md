@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and optional MongoDB and Redis add-ons), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.22"
+version: "2.24"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -113,7 +113,7 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
   have the add-on keep working and can be updated.
 - **The Redis add-on needs a grant**: `redis.enabled` on `/account`. Without it, tell the
   user a platform admin must grant it; do not retry. See "Redis: a value-added service".
-  `"addons": {"redis": {}}` creates a dedicated instance in about 7–8 minutes; the
+  `"addons": {"redis": {}}` creates a dedicated instance in about 12–15 minutes; the
   services that read `addon_env.redis` wait for it. **Removing it deletes all its data**: only send `"addons": {"redis": null}` when the
   user said so in as many words. A `PUT` that leaves `redis` out is refused with `400` for
   that reason; send `addons.redis` again to keep it. See "Locks on the Redis add-on".
@@ -496,7 +496,7 @@ Tell the user this when they ask about Redis, or when `redis.enabled` is false:
 >
 > Once it's on, each app can have its own Redis. Only that app is given its password,
 > and connections are encrypted. The connection details are given to the app
-> automatically. Creating one takes about 7–8 minutes.
+> automatically. Creating one takes about 12–15 minutes.
 >
 > Deleting the Redis also deletes all the data in it.
 
