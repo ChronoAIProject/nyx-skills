@@ -1316,6 +1316,36 @@
       ]
     },
     {
+      "name": "linkedin-company-post",
+      "source": "./linkedin-company-post",
+      "description": "Create one exact reviewed post as the configured LinkedIn organization through supported NyxID operations.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-document-upload",
+      "source": "./linkedin-document-upload",
+      "description": "Upload a real PDF document for a configured LinkedIn organization when the background media integration is available.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-feishu-notify",
+      "source": "./linkedin-feishu-notify",
+      "description": "Deliver a configured publishing confirmation or result through the real Feishu connection.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
       "name": "liuyao-reader",
       "source": "./liuyao-reader",
       "description": "六爻解卦。基于确定性排卦事实（本变卦/世应/六亲/六神/动爻）解读所占之事；从不自行排卦，排卦一律来自排卦工具。",
