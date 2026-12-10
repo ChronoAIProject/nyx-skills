@@ -1326,6 +1326,146 @@
       ]
     },
     {
+      "name": "linkedin-document-upload",
+      "source": "./linkedin-document-upload",
+      "description": "Upload a real PDF document for a configured LinkedIn organization when the background media integration is available.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-feishu-notify",
+      "source": "./linkedin-feishu-notify",
+      "description": "Deliver a configured publishing confirmation or result through the real Feishu connection.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-github-queue",
+      "source": "./linkedin-github-queue",
+      "description": "Read and update a configured LinkedIn issue queue with separate role ownership and recoverable handoffs.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-image-upload",
+      "source": "./linkedin-image-upload",
+      "description": "Upload a real image for a configured LinkedIn organization when the background media integration is available.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-planner-entry",
+      "source": "./linkedin-planner-entry",
+      "description": "Independent company LinkedIn planner employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "employee-entry"
+      ]
+    },
+    {
+      "name": "linkedin-post-read",
+      "source": "./linkedin-post-read",
+      "description": "Read back an exact organization post and resolve an uncertain publish attempt using authorized LinkedIn read operations.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-publisher-entry",
+      "source": "./linkedin-publisher-entry",
+      "description": "Independent company LinkedIn publisher employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "employee-entry"
+      ]
+    },
+    {
+      "name": "linkedin-release-policy",
+      "source": "./linkedin-release-policy",
+      "description": "Apply draft-only or live company publishing policy to an already reviewed version.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-review",
+      "source": "./linkedin-review",
+      "description": "Independently evaluate a complete company LinkedIn draft against facts and a counted editorial rubric.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-reviewer-entry",
+      "source": "./linkedin-reviewer-entry",
+      "description": "Independent company LinkedIn reviewer employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "employee-entry"
+      ]
+    },
+    {
+      "name": "linkedin-statistics-read",
+      "source": "./linkedin-statistics-read",
+      "description": "Collect dated organic organization-post metrics for an independent weekly analyst.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-topic-plan",
+      "source": "./linkedin-topic-plan",
+      "description": "Turn a source pool into supported company LinkedIn briefs and a weekly plan.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-writer-entry",
+      "source": "./linkedin-writer-entry",
+      "description": "Independent company LinkedIn writer employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "employee-entry"
+      ]
+    },
+    {
+      "name": "linkedin-writing",
+      "source": "./linkedin-writing",
+      "description": "Write or revise an evidence-bound English company LinkedIn draft.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
       "name": "liuyao-reader",
       "source": "./liuyao-reader",
       "description": "六爻解卦。基于确定性排卦事实（本变卦/世应/六亲/六神/动爻）解读所占之事；从不自行排卦，排卦一律来自排卦工具。",
