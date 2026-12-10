@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-image-upload",
+  "version": "1.0",
+  "description": "Upload a real image for a configured LinkedIn organization when the background media integration is available."
+}
