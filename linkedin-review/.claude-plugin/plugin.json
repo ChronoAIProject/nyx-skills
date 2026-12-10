@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-review",
+  "version": "1.0",
+  "description": "Independently evaluate a complete company LinkedIn draft against facts and a counted editorial rubric."
+}

@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-document-upload",
+  "version": "1.0",
+  "description": "Upload a real PDF document for a configured LinkedIn organization when the background media integration is available."
+}

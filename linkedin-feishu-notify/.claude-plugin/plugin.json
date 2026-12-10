@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-feishu-notify",
+  "version": "1.0",
+  "description": "Deliver a configured publishing confirmation or result through the real Feishu connection."
+}

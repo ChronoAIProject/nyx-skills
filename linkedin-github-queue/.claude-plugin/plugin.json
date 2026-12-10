@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-github-queue",
+  "version": "1.0",
+  "description": "Read and update a configured LinkedIn issue queue with separate role ownership and recoverable handoffs."
+}
