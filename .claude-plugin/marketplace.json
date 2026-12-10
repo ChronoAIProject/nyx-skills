@@ -1386,6 +1386,16 @@
       ]
     },
     {
+      "name": "linkedin-publisher-entry",
+      "source": "./linkedin-publisher-entry",
+      "description": "Independent company LinkedIn publisher employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "employee-entry"
+      ]
+    },
+    {
       "name": "linkedin-release-policy",
       "source": "./linkedin-release-policy",
       "description": "Apply draft-only or live company publishing policy to an already reviewed version.",
