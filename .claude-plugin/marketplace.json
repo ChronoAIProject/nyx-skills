@@ -1449,7 +1449,7 @@
       "name": "linkedin-writer-entry",
       "source": "./linkedin-writer-entry",
       "description": "Independent company LinkedIn writer employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
-      "version": "1.0",
+      "version": "1.1",
       "keywords": [
         "linkedin",
         "employee-entry"
