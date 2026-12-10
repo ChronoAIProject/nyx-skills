@@ -1,8 +1,8 @@
 ---
 name: chrono-cd
-description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and optional MongoDB and Redis add-ons), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
+description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and optional MongoDB, Redis and object storage add-ons), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.24"
+version: "2.26"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -117,6 +117,10 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
   services that read `addon_env.redis` wait for it. **Removing it deletes all its data**: only send `"addons": {"redis": null}` when the
   user said so in as many words. A `PUT` that leaves `redis` out is refused with `400` for
   that reason; send `addons.redis` again to keep it. See "Locks on the Redis add-on".
+- **Object storage needs a grant too**: `object_storage.enabled` on `/account`. Without
+  it, tell the user a platform admin must grant it; do not retry. See "Object storage: a
+  value-added service". **Removing it deletes every file**: only send
+  `"addons": {"object_storage": null}` when the user said so in as many words.
 - **Organization scope:** the user must be an `admin` of the organization to deploy;
   `member` and `viewer` can only read. Pass `org_id` on every call for that scope. A call
   without it goes to the user's personal scope and no error says so.
@@ -524,6 +528,94 @@ The app has one Valkey instance of its own. Locks on it are single-instance lock
   evict a lock key when memory is full.
 - **Connect with TLS** (`rediss://`) and trust the CA bundle from `ca` or `ca_file`. Do
   not pin the server certificate: it changes every week.
+
+## Object storage: a value-added service
+
+Tell the user this when they ask about storing files, or when `object_storage.enabled`
+is false:
+
+> Object storage is a value-added service, not part of the platform by default. A
+> platform admin turns it on for each person or organization; contact the ChronoAI
+> platform team. For now, access is by approval and an allowance.
+>
+> It holds the files your app's pages link to: images, JavaScript, CSS, fonts, downloads
+> and 3D models. It is not for web pages: HTML files are refused. Your pages stay in
+> your app.
+
+**The address.** Every file is public at
+`https://cdn.unidrop.io/<owner label>/<app>/<path>`. Name `addon_env.object_storage.base_url`
+in a service to get that base as a variable, ending in `/`.
+
+**Turn it on** with `"addons": {"object_storage": {}}` in the app's spec. The bucket is
+ready in seconds (`addons.object_storage.state` is `ready`).
+
+**Upload with the script.** To upload, run `bash scripts/upload.sh --project <project>
+--app <app> [--org <org_id>] [--prefix <folder>] <dir-or-files>` from this skill's folder
+(an agent runs it with its shell; a person can run it by hand). It uploads a whole
+folder in one step, and never shows the temporary upload links. It prints the public
+URLs at the end. Files whose names carry a content hash (`app.3f9a2c1b.js`,
+`index-BdX8kQ2a.css`) get the long `immutable` cache time, every other file the
+5-minute default. `--dry-run` lists what it would upload and sends nothing. It needs
+`nyxid` (logged in), `curl` and `jq`. Without a shell, follow the three steps below.
+
+**Upload, in three steps:**
+
+1. Ask for links: `POST api/v1/projects/<project>/apps/<app>/addons/object_storage/uploads`
+   with each file's `path`, `size`, `content_type`, `md5` (base64) and, if wanted,
+   `cache_control` (up to 100 files a request).
+2. For each file, `PUT` its bytes to its `url` with **exactly** the `headers` given,
+   within 15 minutes:
+
+   ```bash
+   curl -sf -X PUT --data-binary @dist/assets/app.3f9a2c1b.js \
+     -H "Content-Type: text/javascript" -H "Content-MD5: <md5>" \
+     -H "Cache-Control: public, max-age=31536000, immutable" \
+     -H "x-goog-content-length-range: 0,<size>" -H "x-goog-if-generation-match: 0" \
+     "$URL"
+   ```
+
+3. `POST .../addons/object_storage/uploads/complete` to update the app's usage.
+
+**The `url` works as a password for 15 minutes.** Never print it in logs, chat or
+commits; never store it.
+
+**Use content-hashed file names.** Let the bundler put a hash in each name
+(`app.3f9a2c1b.js`, `logo.81be0c.png`); Vite, webpack, esbuild and Next.js do this by
+default. Upload those files with `"cache_control": "public, max-age=31536000, immutable"`:
+safe, because a changed file always gets a new name.
+
+**The page that links them lives in the user's own app**, served with
+`Cache-Control: no-cache`, so visitors always get the page that names the current files.
+
+- **Deploy order:** upload the new hashed files first, then deploy the app whose pages
+  point to them.
+- **Roll back** by deploying the previous version of the app: its pages still point to
+  the old files, which are still there. Delete old files only once no version you might
+  roll back to uses them.
+- Add `integrity="sha384-..."` and `crossorigin` to `<script>` and `<link rel=stylesheet>`
+  tags. Files are served with `Access-Control-Allow-Origin: *`.
+
+**Files cannot be overwritten.** An upload to a path that exists answers `409`. To
+change a file, either upload it under a new name (the normal way), or delete it
+(`DELETE .../addons/object_storage/objects?path=<path>`) and upload it again after its cache
+time has passed: 5 minutes with the default `public, max-age=300`. Until then the upload
+answers `409` and says when. There is no purge button; do not plan on one.
+
+**Web workers.** A browser will not start a worker script straight from another origin,
+and `cdn.unidrop.io` is another origin. Fetch the script (CORS is open) and start it
+from a `blob:` URL:
+
+```js
+const src = await (await fetch(base + "worker.3f9a2c1b.js")).text();
+const worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
+```
+
+Service workers cannot be served from `cdn.unidrop.io` at all.
+
+**From CI**, with an org-owned NyxID key kept as a CI secret, for each built file compute
+`size` (`wc -c < file`) and `md5` (`openssl md5 -binary file | base64`), call `uploads`
+once for up to 100 files, `PUT` each file as above, then call `complete`. The NyxID key is
+the only credential CI holds.
 
 ## Ask for more quota
 

@@ -27,6 +27,7 @@ chrono-cd codes:
 | `custom_domains_disabled` | 13020 | 501 | Custom domains are not available on this platform. |
 | `rate_limited` | 13021 | 429 | Too many requests of one kind; the message says when to retry. |
 | `redis_disabled` | 13022 | 501 | This deployment has the Redis add-on switched off; an app that declares `addons.redis` is refused and nothing is created. |
+| `object_storage_disabled` | 13023 | 501 | This deployment has the object storage add-on switched off; an app that declares `addons.object_storage` is refused, and the object storage file routes answer this too. |
 
 `conflict` (1004, 409) also answers a request that would add a MongoDB add-on when the
 platform-wide capacity for them is used up. It is not the owner's quota and a quota

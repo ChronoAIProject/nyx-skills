@@ -37,6 +37,7 @@ needs no `org_id`.
   "can_deploy": true,
   "autoscaling": false,
   "redis": {"enabled": false, "instances": 0},
+  "object_storage": {"enabled": false, "apps": 0},
   "slug": "0123456789",
   "host_slug": "0123456789",
   "quota": {"cpu_request": "2", "memory_request": "4Gi", "pods": 10, "storage": "20Gi", "apps": 20},
@@ -50,7 +51,9 @@ With `org_id` the same fields describe the organization. `can_deploy` is needed 
 other route. `autoscaling` says whether services may declare `autoscaling`; absent means
 no. `redis` says whether the Redis add-on may be declared (`enabled`, with
 `max_instances` and `max_tier` when it is) and how many instances the owner has; it needs
-a platform admin's grant. `organizations_unavailable: true` means the list could not be read. `quota.apps` is
+a platform admin's grant. `object_storage` says whether the object storage add-on may be
+declared (`enabled`, with `max_apps`, `max_bytes_per_app` and `max_objects_per_app` when it
+is) and how many apps have it; it also needs a platform admin's grant. `organizations_unavailable: true` means the list could not be read. `quota.apps` is
 the most apps the owner may have; it is checked only when an app is created.
 
 ## Projects and apps
@@ -190,6 +193,26 @@ full the answer is `409 conflict` and nothing is created. That is not the owner'
   A `PUT` that leaves `redis` out while the app has an instance answers `400` and changes
   nothing. A `PATCH` that does not mention it keeps it.
 
+`addons.object_storage` gives the app one private bucket for web assets, public at
+`https://cdn.unidrop.io/<owner label>/<app>/<path>`. Only with `object_storage.enabled` in
+`GET /account` (else `400`; a deployment without it answers `501 object_storage_disabled`).
+It takes no options:
+
+```json
+"addons": {"object_storage": {}}
+```
+
+- At the account's `max_apps`: `409 quota_exceeded`. Platform full, or the owner's label
+  is reserved or taken: `409 conflict`. Not in an internal namespace on a remote cluster.
+- Ready in seconds. Until `addons.object_storage.state` is `ready`, the services that read
+  `addon_env.object_storage` are held back.
+- `addon_env.object_storage` has one field: `base_url`
+  (`https://cdn.unidrop.io/<owner label>/<app>/`, with the trailing slash). A plain value,
+  not a secret.
+- **Removing it deletes every file**, so it is explicit: `"addons": {"object_storage": null}`
+  (or `{"remove": true}`). A `PUT` that leaves it out while the app has a bucket answers
+  `400`. Deleting the app deletes the bucket.
+
 App view:
 
 ```json
@@ -200,7 +223,9 @@ App view:
   "spec": {"...": "the normalized spec, with image_digest per service"},
   "addons": {"mongodb": {"database": "...", "user": "...", "provisioned_at": "..."},
              "redis": {"state": "ready", "tier": "custom-pico", "replicas": 0, "maxmemory_policy": "noeviction",
-                       "endpoint": {"host": "10.58.0.4", "port": 6379}, "rotation": "none", "created_at": "...", "ready_at": "..."}},
+                       "endpoint": {"host": "10.58.0.4", "port": 6379}, "rotation": "none", "created_at": "...", "ready_at": "..."},
+             "object_storage": {"state": "ready", "base_url": "https://cdn.unidrop.io/acme/shop/", "bytes": 52428800, "objects": 214,
+                                "max_bytes": 2000000000, "max_objects": 10000, "suspended": false, "counted_at": "...", "created_at": "..."}},
   "secret_keys_present": {"shop-api": ["CLIENT_SECRET"]},
   "has_registry_credential": true,
   "generation": 3, "revision": 2,
@@ -211,7 +236,9 @@ App view:
 
 `addons.redis.state` is `creating`, `ready`, `failed` (with `reason`; the next `PUT` or
 `PATCH` tries again) or `deleting`; it
-never carries the token. `status.phase` is `pending`, `applied`, `error` or `deleting`. When an apply fails, the
+never carries the token. `addons.object_storage.state` is `creating`, `ready`, `failed`
+(with `reason`) or `deleting`; `bytes` and `objects` are the last count; `suspended: true`
+means the platform team stopped serving it. `status.phase` is `pending`, `applied`, `error` or `deleting`. When an apply fails, the
 error carries the stored app under `"app"`. `generation` grows with every accepted change
 and is what `If-Match` checks; `revision` grows with every successful apply.
 
@@ -253,6 +280,40 @@ Values are never returned. A change restarts the service.
 - `POST .../addons/redis/rotate`: `202`; a new token, the services that use it restart,
   then the old token is removed (`addons.redis.rotation` goes `pending`, `finishing`,
   `none`). `409` while one runs or before the instance is ready.
+
+### Object storage files
+
+All under `.../addons/object_storage/`. `404` if the app does not declare the add-on;
+`409` while it is not `ready`.
+
+- `POST .../uploads` (writers): `{"files": [{"path": "assets/app.3f9a2c1b.js", "size": 48213,
+  "content_type": "text/javascript", "md5": "<base64 MD5>", "cache_control": "public, max-age=31536000, immutable"}]}`,
+  1 to 100 files. Answers `200`:
+  `{"uploads": [{"path", "url", "method": "PUT", "headers": {...}, "expires_at"}]}`. PUT each
+  file's bytes to `url` with exactly those `headers` within 15 minutes. **`url` works as a
+  password for 15 minutes: never log or share it.**
+  - `path`: 1 to 512 bytes; parts split by `/`; no empty, `.` or `..` part; no leading
+    `/`; no `\`, `?`, `#` or control characters. Case matters.
+  - `content_type`, exactly one of: `image/png`, `image/jpeg`, `image/gif`, `image/webp`,
+    `image/avif`, `image/x-icon`, `image/svg+xml`, `font/woff2`, `font/woff`, `font/ttf`,
+    `font/otf`, `text/css`, `text/javascript`, `application/json`,
+    `application/manifest+json`, `text/plain`, `model/gltf-binary`, `application/wasm`,
+    `application/pdf`, `application/zip`, `application/octet-stream`. `text/html` is refused.
+  - `size`: exact bytes, at most 100 MB. `md5`: `openssl md5 -binary <file> | base64`.
+  - `cache_control`: optional, default `public, max-age=300`. Allowed: `public`,
+    `max-age=N`, `s-maxage=N`, `stale-while-revalidate=N`, `immutable`, `no-cache`,
+    `no-store`, `must-revalidate`. Not `private`.
+  - `409 conflict`: the path exists (files cannot be overwritten), or it was deleted and
+    may still be cached (the message says until when), or the app is suspended, or the
+    grant was revoked. `409 quota_exceeded`: past `max_bytes_per_app` or
+    `max_objects_per_app` (signed links count at once). `429`: more than 600 files a minute.
+- `POST .../uploads/complete` (writers): `202` `{"bytes", "objects", "counted_at"}`, counted
+  from the bucket. Call it after the uploads.
+- `GET .../objects?prefix=&page_token=&limit=` (readers): `{"objects": [{"path", "size",
+  "content_type", "cache_control", "updated_at", "url"}], "next_page_token"}`.
+- `DELETE .../objects?path=<path>` or `?prefix=<prefix>` (writers): `204`; `404` for a
+  missing path. The path can be uploaded again only after its cache time (5 minutes
+  with the default).
 
 ### `GET .../status`
 
