@@ -2,7 +2,7 @@
 name: linkedin-planner-entry
 description: Independent company LinkedIn planner employee; supports draft-only execution.
   Execution entry for employee editors that accept individual skill pins.
-version: '1.1'
+version: '1.2'
 license: MIT
 metadata:
   category: plain
@@ -11,7 +11,7 @@ metadata:
   - employee-entry
   depends-on:
   - linkedin-github-queue@1.0
-  - linkedin-topic-plan@1.0
+  - linkedin-topic-plan@1.1
 ---
 
 ## Overview
