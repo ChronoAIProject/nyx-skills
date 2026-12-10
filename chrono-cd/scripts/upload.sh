@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Upload files to an app's object storage add-on through chrono-cd.
 #
-# It asks chrono-cd for one signed upload link per file (100 files a request), PUTs each
+# It lists the app's files and leaves out those already there, asks chrono-cd for one
+# signed upload link per remaining file (100 files a request), PUTs each
 # file to Cloud Storage with exactly the headers the answer names, then asks chrono-cd to
 # count the app's files again, and prints the public URLs.
 #
@@ -51,7 +52,9 @@ Options:
 Cache times: a file whose name carries a content hash of 8 or more letters and
 digits (app.3f9a2c1b.js, index-BdX8kQ2a.css) is sent with
 "public, max-age=31536000, immutable"; any other file gets the 5-minute default.
-Uploads never overwrite: a name that exists, or was deleted within its cache time,
+Uploads never overwrite. Running it again is safe: a file already there with the
+same path, size and type is skipped; one whose path exists with other content is
+reported and left out, and the rest still go. A name deleted within its cache time
 is refused.
 
 Needs nyxid (logged in), curl, jq, base64, and openssl or md5sum or md5.
@@ -277,27 +280,75 @@ query=""
 [[ -z "$org" ]] || query="?org_id=$(jq -rn --arg v "$org" '$v|@uri')"
 api="api/v1/projects/$project/apps/$app"
 
+redact_nyxid() {
+	LC_ALL=C sed -E \
+		-e 's/[?][^[:space:]"]*/?<redacted>/g' \
+		-e 's/([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]:).*/\1 <redacted>/g' \
+		-e 's/([Bb][Ee][Aa][Rr][Ee][Rr])[[:space:]]+[^[:space:]"]+/\1 <redacted>/g' \
+		-e 's/(X-Goog-[A-Za-z-]*=)[^&[:space:]]*/\1<redacted>/g'
+}
+
+# refusal_of FILE...: one line saying why a request failed, from nyxid's output and
+# errors, or nothing when none holds JSON. nyxid reports an HTTP error as its own JSON
+# ({"error":"http_error","status":409,...}) with chrono-cd's answer inside, sometimes
+# as a string of JSON: the innermost chrono-cd error is found and only its message kept.
+# shellcheck disable=SC2016 # a jq program: its $s and $i are jq variables
+refusal_prog='
+def parsed: if type == "string" then (try fromjson catch .) else . end;
+def all: parsed | ., (if type == "object" or type == "array" then .[] | all else empty end);
+def line: tostring | explode | map(if . < 32 or . == 127 then 32 else . end) | implode;
+(. as $s | ($s | index("{")) as $i | if $i == null then null else ($s[$i:] | try fromjson catch null) end) as $doc
+| if $doc == null then empty else
+  ([$doc | all | objects | select((.message | type) == "string")]) as $errs
+  | ([$errs[] | select(has("error_code") or (.error != null and .error != "http_error"))] | last) as $api
+  | ($doc | if type == "object" then (.status // .status_code // null) else null end) as $code
+  | if $api != null then
+      ($api.message | line) + (if $code != null then " (HTTP \($code))" elif $api.error_code != null then " (\($api.error_code))" else "" end)
+    elif ($errs | length) > 0 then ($errs[0].message | line) + (if $code != null then " (HTTP \($code))" else "" end)
+    elif $code != null then "HTTP \($code)"
+    else empty end
+  end'
+refusal_of() {
+	local f why
+	for f in "$@"; do
+		[[ -s "$f" ]] || continue
+		why=$(jq -R -s -r "$refusal_prog" <"$f" 2>/dev/null) || why=""
+		if [[ -n "$why" ]]; then
+			printf '%s\n' "$why" | redact_nyxid | cut -c 1-300
+			return
+		fi
+	done
+}
+
 # call OUT PATH ARGS...: one nyxid request; the answer, unwrapped, goes to OUT. On a
-# refusal it prints only the API's error key and message and returns 1. The raw answer
-# is never printed: on success it may hold signed links.
+# refusal it prints one line, the API's message, and returns 1. The raw answer is
+# never printed: on success it may hold signed links. nyxid's own errors go to a
+# private file, as a refusal's JSON would otherwise reach the terminal raw.
 call() {
-	local out=$1 path=$2 rc=0
+	local out=$1 path=$2 rc=0 route why
 	shift 2
-	nyxid proxy request chrono-cd "$path" "$@" --output json >"$out.raw" || rc=$?
-	if ! jq '.body // .' <"$out.raw" >"$out" 2>/dev/null; then
-		printf 'upload: chrono-cd answered %s with something that is not JSON (nyxid exit %d)\n' "${path%%\?*}" "$rc" >&2
-		return 1
+	route=${path%%\?*}
+	nyxid proxy request chrono-cd "$path" "$@" --output json >"$out.raw" 2>"$out.err" || rc=$?
+	if ((rc == 0)) && jq '.body // .' <"$out.raw" >"$out" 2>/dev/null && [[ -s "$out" ]] &&
+		[[ "$(jq -r 'if type == "object" then .error // "" else "" end' <"$out" 2>/dev/null)" == "" ]]; then
+		rm -f "$out.raw" "$out.err"
+		return 0
 	fi
-	rm -f "$out.raw"
-	if [[ ! -s "$out" ]]; then
-		printf 'upload: chrono-cd gave no answer to %s (nyxid exit %d)\n' "${path%%\?*}" "$rc" >&2
-		return 1
+	why=$(refusal_of "$out.raw" "$out.err")
+	rm -f "$out" "$out.raw"
+	if [[ -n "$why" ]]; then
+		printf 'upload: chrono-cd refused %s: %s\n' "$route" "$why" >&2
+	elif [[ -s "$out.err" ]]; then
+		# Not JSON: nyxid's own words (not logged in, no network). The first lines only.
+		printf 'upload: nyxid failed on %s (exit %d): %s\n' "$route" "$rc" \
+			"$(tr -d '\000-\010\013-\037\177' <"$out.err" | redact_nyxid | sed -n '1,3p' | tr '\n' ' ' | cut -c 1-300)" >&2
+	elif ((rc == 0)); then
+		printf 'upload: chrono-cd gave no usable answer to %s\n' "$route" >&2
+	else
+		printf 'upload: nyxid failed on %s (exit %d) and said nothing\n' "$route" "$rc" >&2
 	fi
-	if ((rc != 0)) || [[ "$(jq -r 'if type == "object" then .error // "" else "" end' <"$out")" != "" ]]; then
-		printf 'upload: %s refused: %s\n' "${path%%\?*}" \
-			"$(jq -r 'if type == "object" then "\(.error // "error") \(.error_code // "") \(.message // "")" else "unexpected answer" end' <"$out" 2>/dev/null)" >&2
-		return 1
-	fi
+	rm -f "$out.err"
+	return 1
 }
 
 call "$tmp/app.json" "$api$query" || exit 1
@@ -329,34 +380,106 @@ def q: "\"" + (gsub("\\\\"; "\\\\") | gsub("\""; "\\\"") | gsub("\n"; "\\n") | g
    | if (.key | test("^[A-Za-z0-9-]+$")) and (.value | type) == "string"
      then "header = " + ("\(.key): \(.value)" | q) else error("bad header") end)'
 
+
+# Every file's MD5, once: the request for links needs it, and a listing may carry it.
+f_md5=()
+for ((i = 0; i < n; i++)); do f_md5+=("$(md5_b64 "${f_local[i]}")"); done
+
+# What the app already holds under the folder all the files share. Files cannot be
+# overwritten, and one existing path refuses a whole request for links, so a file that
+# is already there is skipped and one that differs is reported, before asking.
+list_dir=""
+[[ "${f_path[0]}" != */* ]] || list_dir=${f_path[0]%/*}/
+for p in "${f_path[@]}"; do
+	while [[ -n "$list_dir" && "$p" != "$list_dir"* ]]; do
+		list_dir=${list_dir%/}
+		if [[ "$list_dir" == */* ]]; then list_dir=${list_dir%/*}/; else list_dir=""; fi
+	done
+done
+listed=true
+: >"$tmp/objects.jsonl"
+token=""
+pages=0
+while :; do
+	q="limit=1000"
+	[[ -z "$list_dir" ]] || q="$q&prefix=$(jq -rn --arg v "$list_dir" '$v|@uri')"
+	[[ -z "$token" ]] || q="$q&page_token=$(jq -rn --arg v "$token" '$v|@uri')"
+	[[ -z "$org" ]] || q="$q&org_id=$(jq -rn --arg v "$org" '$v|@uri')"
+	if ! call "$tmp/page.json" "$api/addons/object_storage/objects?$q"; then
+		listed=false
+		break
+	fi
+	jq -c '.objects[]? | select(type == "object" and (.path | type) == "string")' <"$tmp/page.json" >>"$tmp/objects.jsonl"
+	token=$(jq -r '.next_page_token // ""' <"$tmp/page.json")
+	pages=$((pages + 1))
+	[[ -n "$token" ]] || break
+	((pages < 10000)) || break
+done
+rm -f "$tmp/page.json"
+if ! $listed; then
+	printf 'upload: could not list the files already there; asking for every link\n' >&2
+	: >"$tmp/objects.jsonl"
+fi
+
+# One verdict per file: new, same (already uploaded), or differs (with what is there).
+# Without an MD5 in the listing, the same path, size and type count as the same file.
+: >"$tmp/local.tsv"
+for ((i = 0; i < n; i++)); do
+	printf '%s\t%s\t%s\t%s\t%s\n' "$i" "${f_path[i]}" "${f_size[i]}" "${f_type[i]}" "${f_md5[i]}" >>"$tmp/local.tsv"
+done
+# shellcheck disable=SC2016 # a jq program: its $ex and $m are jq variables
+jq -n -R -r --slurpfile ex "$tmp/objects.jsonl" '
+	($ex | map({key: .path, value: .}) | from_entries) as $m
+	| inputs | select(length > 0) | split("\t") | . as [$i, $p, $s, $t, $h]
+	| $m[$p] as $o
+	| if $o == null then "\($i)\tnew\t-"
+	  elif $o.size == ($s | tonumber) and $o.content_type == $t
+	       and ((($o.md5 // "") | length) == 0 or $o.md5 == $h) then "\($i)\tsame\t-"
+	  else "\($i)\tdiffers\tthere \($o.size) bytes \($o.content_type), here \($s) bytes \($t)"
+	  end' <"$tmp/local.tsv" >"$tmp/verdicts.tsv"
+
 status=()
 note=()
 for ((i = 0; i < n; i++)); do
 	status+=("pending")
 	note+=("")
 done
+to_sign=()
+while IFS=$'\t' read -r i verdict what; do
+	case "$verdict" in
+	same) status[i]=there ;;
+	differs)
+		status[i]=failed
+		note[i]="exists with different content ($what); files cannot be overwritten: rename it (e.g. add a content hash) or delete it and retry after its cache time"
+		;;
+	*) to_sign+=("$i") ;;
+	esac
+done <"$tmp/verdicts.tsv"
+rm -f "$tmp/objects.jsonl" "$tmp/local.tsv" "$tmp/verdicts.tsv"
+n_sign=${#to_sign[@]}
 signed=false
 stopped=false
 
-for ((start = 0; start < n; start += MAX_FILES_PER_REQUEST)); do
+for ((start = 0; start < n_sign; start += MAX_FILES_PER_REQUEST)); do
 	end=$((start + MAX_FILES_PER_REQUEST))
-	((end <= n)) || end=$n
+	((end <= n_sign)) || end=$n_sign
+	batch=("${to_sign[@]:start:end-start}")
 	: >"$tmp/files.tsv"
-	for ((i = start; i < end; i++)); do
-		printf '%s\t%s\t%s\t%s\t%s\n' "${f_path[i]}" "${f_size[i]}" "${f_type[i]}" "$(md5_b64 "${f_local[i]}")" "${f_cc[i]}" >>"$tmp/files.tsv"
+	for i in "${batch[@]}"; do
+		printf '%s\t%s\t%s\t%s\t%s\n' "${f_path[i]}" "${f_size[i]}" "${f_type[i]}" "${f_md5[i]}" "${f_cc[i]}" >>"$tmp/files.tsv"
 	done
 	body=$(jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t")
 		| {path: .[0], size: (.[1] | tonumber), content_type: .[2], md5: .[3]}
 		  + (if .[4] != "" then {cache_control: .[4]} else {} end)) | {files: .}' <"$tmp/files.tsv")
-	printf 'Asking for %d upload links (files %d-%d of %d)\n' $((end - start)) $((start + 1)) "$end" "$n"
+	printf 'Asking for %d upload links (files %d-%d of %d to upload)\n' $((end - start)) $((start + 1)) "$end" "$n_sign"
 	if ! call "$tmp/links.json" "$api/addons/object_storage/uploads$query" --method POST --data "$body"; then
-		for ((i = start; i < end; i++)); do status[i]=failed && note[i]="the request for links was refused"; done
+		for i in "${batch[@]}"; do status[i]=failed && note[i]="not uploaded: the request for links was refused (see above)"; done
 		stopped=true
 		break
 	fi
 	signed=true
 	todo=()
-	for ((i = start; i < end; i++)); do
+	for i in "${batch[@]}"; do
 		if jq -r --arg p "${f_path[i]}" --arg f "${f_local[i]}" "$cfg_prog" <"$tmp/links.json" >"$tmp/put/$i.cfg" 2>/dev/null; then
 			todo+=("$i")
 		else
@@ -408,6 +531,10 @@ for ((i = 0; i < n; i++)); do
 		uploaded=$((uploaded + 1))
 		printf '%s\n' "${f_path[i]}" >>"$tmp/done.txt"
 		;;
+	there)
+		skipped+=("${f_path[i]} (already uploaded)")
+		printf '%s\n' "${f_path[i]}" >>"$tmp/done.txt"
+		;;
 	failed)
 		failed=$((failed + 1))
 		printf 'FAILED %s: %s\n' "${f_path[i]}" "${note[i]}" >&2
@@ -416,7 +543,7 @@ for ((i = 0; i < n; i++)); do
 	esac
 done
 
-if ((uploaded > 0)); then
+if [[ -s "$tmp/done.txt" ]]; then
 	echo "Public URLs:"
 	jq -R -r --arg base "$base" '$base + (split("/") | map(@uri) | join("/"))' <"$tmp/done.txt"
 fi

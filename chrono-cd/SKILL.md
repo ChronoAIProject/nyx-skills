@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and optional MongoDB, Redis and object storage add-ons), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.26"
+version: "2.27"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -549,14 +549,28 @@ in a service to get that base as a variable, ending in `/`.
 **Turn it on** with `"addons": {"object_storage": {}}` in the app's spec. The bucket is
 ready in seconds (`addons.object_storage.state` is `ready`).
 
-**Upload with the script.** To upload, run `bash scripts/upload.sh --project <project>
---app <app> [--org <org_id>] [--prefix <folder>] <dir-or-files>` from this skill's folder
-(an agent runs it with its shell; a person can run it by hand). It uploads a whole
-folder in one step, and never shows the temporary upload links. It prints the public
-URLs at the end. Files whose names carry a content hash (`app.3f9a2c1b.js`,
-`index-BdX8kQ2a.css`) get the long `immutable` cache time, every other file the
-5-minute default. `--dry-run` lists what it would upload and sends nothing. It needs
-`nyxid` (logged in), `curl` and `jq`. Without a shell, follow the three steps below.
+**Upload with the script.** Check first:
+
+- `nyxid` is logged in (`nyxid login`);
+- `curl` and `jq` are on the PATH. A stock Mac has no `jq`: `brew install jq`;
+- the scope: personal apps need no flag; an organization's app needs `--org <org_id>`;
+  an internal app needs `--org internal:<namespace>`.
+
+Then run `bash scripts/upload.sh --project <project> --app <app> [--org <org_id>]
+[--prefix <folder>] <dir-or-files>` from this skill's folder (an agent runs it with its
+shell; a person can run it by hand). It uploads a whole folder in one step, and never
+shows the temporary upload links. It prints the public URLs at the end. Files whose
+names carry a content hash (`app.3f9a2c1b.js`, `index-BdX8kQ2a.css`) get the long
+`immutable` cache time, every other file the 5-minute default. `--dry-run` lists what it
+would upload and sends nothing. Without a shell, follow the three steps below.
+
+**Running it again is safe.** Before asking for links, the script lists the files the
+app already holds. A file already there with the same path, size and type is skipped
+("already uploaded") and its URL still printed; only new files are uploaded. A file
+whose path exists with **different** content is reported as failed, with the advice to
+rename it (add a content hash) or delete it and retry after its cache time; the other
+files still go. The summary counts uploaded, skipped and failed files; the exit code is
+0 when every file is uploaded or already there.
 
 **Upload, in three steps:**
 
@@ -583,6 +597,54 @@ commits; never store it.
 (`app.3f9a2c1b.js`, `logo.81be0c.png`); Vite, webpack, esbuild and Next.js do this by
 default. Upload those files with `"cache_control": "public, max-age=31536000, immutable"`:
 safe, because a changed file always gets a new name.
+
+**Point your frontend at the files.** The base URL is known before the build:
+`https://cdn.unidrop.io/<owner label>/<app>/`, where the owner label is `host_slug` in
+`GET api/v1/account`; the app view shows it whole as `addons.object_storage.base_url`.
+So a bundler takes it at **build** time. `addon_env.object_storage.base_url` gives the
+same value at **run** time, for server-rendered pages and APIs. Below, `ASSET_BASE` is
+that URL, ending in `/`.
+
+- **Vite** (`vite.config.js`): built pages and CSS then name
+  `<base>assets/<file>`; `index.html` stays in the app.
+
+  ```js
+  export default { base: process.env.ASSET_BASE ?? "/" };
+  ```
+
+  Upload with `--prefix assets dist/assets`. Files from `public/` land in `dist/` and are
+  named under the same base: upload them too, without `index.html`.
+- **Next.js** (`next.config.js`): Next adds `_next/static/...` itself.
+
+  ```js
+  module.exports = { assetPrefix: process.env.ASSET_BASE?.replace(/\/$/, "") };
+  ```
+
+  Upload with `--prefix _next/static .next/static`. Files in `public/` and `next/image`
+  are not moved by `assetPrefix`; they stay served by the app.
+- **webpack**: `output: { publicPath: process.env.ASSET_BASE }` in `webpack.config.js`;
+  upload the output folder (without its HTML).
+- **Plain HTML or server templates**: wire `addon_env.object_storage.base_url` to
+  `ASSET_BASE` and write `<img src="${ASSET_BASE}img/logo.png">` in the template.
+- **three.js and 3D models**: CORS is open, so load straight from the base; give big
+  models content-hashed names.
+
+  ```js
+  new GLTFLoader().load(base + "models/scene.9f3a1c2e.glb", (gltf) => scene.add(gltf.scene));
+  ```
+
+- **Fonts**: an `@font-face` `url(...)` relative to the CSS file works once the CSS is on
+  `cdn.unidrop.io` too; upload them together.
+
+**End to end (Vite):**
+
+```bash
+ASSET_BASE=https://cdn.unidrop.io/acme/shop/ npm run build
+bash scripts/upload.sh --project shop --app web --prefix assets dist/assets
+# then build and deploy the app image with dist/index.html, and open the page
+```
+
+The upload comes before the deploy, so the new page never names a missing file.
 
 **The page that links them lives in the user's own app**, served with
 `Cache-Control: no-cache`, so visitors always get the page that names the current files.
