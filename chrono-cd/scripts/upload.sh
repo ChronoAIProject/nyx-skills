@@ -44,6 +44,7 @@ Options:
   --app <name>       the app with the object storage add-on (required)
   --org <org_id>     act for an organization, or the internal scope (internal:<ns>)
   --prefix <path>    put every file under this folder in the app's storage
+  --replace          replace changed files at existing, eligible paths
   --no-immutable     give every file the 5-minute default cache time
   --jobs <n>         uploads at the same time, 1 to 16 (default 6)
   --dry-run          list what would be uploaded; asks for nothing
@@ -52,10 +53,10 @@ Options:
 Cache times: a file whose name carries a content hash of 8 or more letters and
 digits (app.3f9a2c1b.js, index-BdX8kQ2a.css) is sent with
 "public, max-age=31536000, immutable"; any other file gets the 5-minute default.
-Uploads never overwrite. Running it again is safe: a file already there with the
+Uploads are create-only by default. Running it again is safe: a file already there with the
 same path, size and type is skipped; one whose path exists with other content is
 reported and left out, and the rest still go. A name deleted within its cache time
-is refused.
+is refused. Use --replace to update changed short-lived files.
 
 Needs nyxid (logged in), curl, jq, base64, and openssl or md5sum or md5.
 EOF
@@ -72,6 +73,7 @@ app=""
 org=""
 prefix=""
 immutable=true
+replace=false
 jobs=6
 dry_run=false
 args=()
@@ -89,6 +91,7 @@ while (($# > 0)); do
 		shift 2
 		;;
 	--no-immutable) immutable=false && shift ;;
+	--replace) replace=true && shift ;;
 	--dry-run) dry_run=true && shift ;;
 	-h | --help) usage && exit 0 ;;
 	--)
@@ -428,11 +431,13 @@ for ((i = 0; i < n; i++)); do
 	printf '%s\t%s\t%s\t%s\t%s\n' "$i" "${f_path[i]}" "${f_size[i]}" "${f_type[i]}" "${f_md5[i]}" >>"$tmp/local.tsv"
 done
 # shellcheck disable=SC2016 # a jq program: its $ex and $m are jq variables
-jq -n -R -r --slurpfile ex "$tmp/objects.jsonl" '
+jq -n -R -r --argjson replace "$replace" --slurpfile ex "$tmp/objects.jsonl" '
 	($ex | map({key: .path, value: .}) | from_entries) as $m
 	| inputs | select(length > 0) | split("\t") | . as [$i, $p, $s, $t, $h]
 	| $m[$p] as $o
 	| if $o == null then "\($i)\tnew\t-"
+	  elif $replace and ($o.md5 // "") == "" and $o.size == ($s | tonumber) then "\($i)\tunknown\t-"
+	  elif $replace and $o.md5 == $h then "\($i)\tsame\t-"
 	  elif $o.size == ($s | tonumber) and $o.content_type == $t
 	       and ((($o.md5 // "") | length) == 0 or $o.md5 == $h) then "\($i)\tsame\t-"
 	  else "\($i)\tdiffers\tthere \($o.size) bytes \($o.content_type), here \($s) bytes \($t)"
@@ -445,10 +450,21 @@ for ((i = 0; i < n; i++)); do
 	note+=("")
 done
 to_sign=()
+replacing=()
 while IFS=$'\t' read -r i verdict what; do
+	replacing[i]=false
 	case "$verdict" in
 	same) status[i]=there ;;
+	unknown)
+		status[i]=failed
+		note[i]="stored checksum unavailable for an equal-size file"
+		;;
 	differs)
+		if $replace; then
+			replacing[i]=true
+			to_sign+=("$i")
+			continue
+		fi
 		status[i]=failed
 		note[i]="exists with different content ($what); files cannot be overwritten: rename it (e.g. add a content hash) or delete it and retry after its cache time"
 		;;
@@ -459,6 +475,16 @@ rm -f "$tmp/objects.jsonl" "$tmp/local.tsv" "$tmp/verdicts.tsv"
 n_sign=${#to_sign[@]}
 signed=false
 stopped=false
+completion_failed=false
+
+complete() {
+	if call "$tmp/count.json" "$api/addons/object_storage/uploads/complete$query" --method POST "$@"; then
+		printf 'The app now holds %s files, %s bytes.\n' "$(jq -r '.objects // "?"' <"$tmp/count.json")" "$(jq -r '.bytes // "?"' <"$tmp/count.json")"
+		return 0
+	fi
+	printf 'upload: completion failed\n' >&2
+	return 1
+}
 
 for ((start = 0; start < n_sign; start += MAX_FILES_PER_REQUEST)); do
 	end=$((start + MAX_FILES_PER_REQUEST))
@@ -466,11 +492,12 @@ for ((start = 0; start < n_sign; start += MAX_FILES_PER_REQUEST)); do
 	batch=("${to_sign[@]:start:end-start}")
 	: >"$tmp/files.tsv"
 	for i in "${batch[@]}"; do
-		printf '%s\t%s\t%s\t%s\t%s\n' "${f_path[i]}" "${f_size[i]}" "${f_type[i]}" "${f_md5[i]}" "${f_cc[i]}" >>"$tmp/files.tsv"
+		printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${f_path[i]}" "${f_size[i]}" "${f_type[i]}" "${f_md5[i]}" "${f_cc[i]}" "${replacing[i]}" >>"$tmp/files.tsv"
 	done
 	body=$(jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t")
 		| {path: .[0], size: (.[1] | tonumber), content_type: .[2], md5: .[3]}
-		  + (if .[4] != "" then {cache_control: .[4]} else {} end)) | {files: .}' <"$tmp/files.tsv")
+		  + (if .[4] != "" then {cache_control: .[4]} else {} end)
+		  + (if .[5] == "true" then {replace:true} else {} end)) | {files: .}' <"$tmp/files.tsv")
 	printf 'Asking for %d upload links (files %d-%d of %d to upload)\n' $((end - start)) $((start + 1)) "$end" "$n_sign"
 	if ! call "$tmp/links.json" "$api/addons/object_storage/uploads$query" --method POST --data "$body"; then
 		for i in "${batch[@]}"; do status[i]=failed && note[i]="not uploaded: the request for links was refused (see above)"; done
@@ -492,12 +519,17 @@ for ((start = 0; start < n_sign; start += MAX_FILES_PER_REQUEST)); do
 	if ((${#todo[@]} > 0)); then
 		printf '%s\0' "${todo[@]}" | xargs -0 -n 1 -P "$jobs" bash "$self" --_put "$tmp"
 	fi
+	: >"$tmp/replaced.txt"
 	for i in ${todo[@]+"${todo[@]}"}; do
 		rc=1
 		code=000
 		[[ ! -f "$tmp/res/$i.status" ]] || read -r rc code <"$tmp/res/$i.status"
 		if [[ "$rc" == 0 ]]; then
 			status[i]=uploaded
+			if "${replacing[i]}"; then
+				printf 'replaced %s\n' "${f_path[i]}"
+				printf '%s\n' "${f_path[i]}" >>"$tmp/replaced.txt"
+			fi
 		else
 			status[i]=failed
 			if [[ "$code" != 000 ]]; then
@@ -511,14 +543,18 @@ for ((start = 0; start < n_sign; start += MAX_FILES_PER_REQUEST)); do
 		fi
 		rm -f "$tmp/res/$i.body" "$tmp/res/$i.status"
 	done
+	if $replace && [[ -s "$tmp/replaced.txt" ]]; then
+		body=$(jq -R -s -c '{replaced: (split("\n") | map(select(length > 0)))}' <"$tmp/replaced.txt")
+		if ! complete --data "$body"; then
+			completion_failed=true
+			break
+		fi
+		signed=false
+	fi
 done
 
-if $signed; then
-	if call "$tmp/count.json" "$api/addons/object_storage/uploads/complete$query" --method POST; then
-		printf 'The app now holds %s files, %s bytes.\n' "$(jq -r '.objects // "?"' <"$tmp/count.json")" "$(jq -r '.bytes // "?"' <"$tmp/count.json")"
-	else
-		printf 'upload: the recount failed; the platform counts again within 30 minutes\n' >&2
-	fi
+if $signed && ! $completion_failed; then
+	complete || { printf 'upload: the platform counts again within 30 minutes\n' >&2; }
 fi
 
 uploaded=0
@@ -551,4 +587,4 @@ for s in ${skipped[@]+"${skipped[@]}"}; do printf 'skipped %s\n' "$s"; done
 printf 'Summary: %d uploaded, %d skipped, %d failed' "$uploaded" "${#skipped[@]}" "$failed"
 if $stopped && ((not_tried > 0)); then printf ', %d not tried' "$not_tried"; fi
 printf '\n'
-((failed == 0 && not_tried == 0)) || exit 1
+((failed == 0 && not_tried == 0)) && ! $completion_failed || exit 1

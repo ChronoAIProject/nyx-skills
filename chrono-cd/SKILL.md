@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and optional MongoDB, Redis and object storage add-ons), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
 compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.27"
+version: "2.28"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -557,7 +557,7 @@ ready in seconds (`addons.object_storage.state` is `ready`).
   an internal app needs `--org internal:<namespace>`.
 
 Then run `bash scripts/upload.sh --project <project> --app <app> [--org <org_id>]
-[--prefix <folder>] <dir-or-files>` from this skill's folder (an agent runs it with its
+[--prefix <folder>] [--replace] <dir-or-files>` from this skill's folder (an agent runs it with its
 shell; a person can run it by hand). It uploads a whole folder in one step, and never
 shows the temporary upload links. It prints the public URLs at the end. Files whose
 names carry a content hash (`app.3f9a2c1b.js`, `index-BdX8kQ2a.css`) get the long
@@ -566,8 +566,8 @@ would upload and sends nothing. Without a shell, follow the three steps below.
 
 **Running it again is safe.** Before asking for links, the script lists the files the
 app already holds. A file already there with the same path, size and type is skipped
-("already uploaded") and its URL still printed; only new files are uploaded. A file
-whose path exists with **different** content is reported as failed, with the advice to
+("already uploaded") and its URL still printed; by default only new files are uploaded. A file
+whose path exists with **different** content and no `--replace` flag is reported as failed, with the advice to
 rename it (add a content hash) or delete it and retry after its cache time; the other
 files still go. The summary counts uploaded, skipped and failed files; the exit code is
 0 when every file is uploaded or already there.
@@ -588,7 +588,8 @@ files still go. The summary counts uploaded, skipped and failed files; the exit 
      "$URL"
    ```
 
-3. `POST .../addons/object_storage/uploads/complete` to update the app's usage.
+3. `POST .../addons/object_storage/uploads/complete` to update usage. For successful
+   replacement PUTs, include `{"replaced":["assets/app.js"]}` so the CDN purges those URLs.
 
 **The `url` works as a password for 15 minutes.** Never print it in logs, chat or
 commits; never store it.
@@ -657,8 +658,11 @@ The upload comes before the deploy, so the new page never names a missing file.
 - Add `integrity="sha384-..."` and `crossorigin` to `<script>` and `<link rel=stylesheet>`
   tags. Files are served with `Access-Control-Allow-Origin: *`.
 
-**Files cannot be overwritten.** An upload to a path that exists answers `409`. To
-change a file, either upload it under a new name (the normal way), or delete it
+**Replace short-lived files** with `--replace`. The script skips identical MD5s,
+creates missing files and requests `"replace":true` only for changed existing files.
+Both cache policies must have a max-age and every cache age must be at most one hour.
+Immutable files and content-hashed names require a new name. Without the flag, a path
+that already exists answers `409`. You can also delete it
 (`DELETE .../addons/object_storage/objects?path=<path>`) and upload it again after its cache
 time has passed: 5 minutes with the default `public, max-age=300`. Until then the upload
 answers `409` and says when. There is no purge button; do not plan on one.

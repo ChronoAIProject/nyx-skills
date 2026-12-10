@@ -303,14 +303,18 @@ All under `.../addons/object_storage/`. `404` if the app does not declare the ad
   - `cache_control`: optional, default `public, max-age=300`. Allowed: `public`,
     `max-age=N`, `s-maxage=N`, `stale-while-revalidate=N`, `immutable`, `no-cache`,
     `no-store`, `must-revalidate`. Not `private`.
-  - `409 conflict`: the path exists (files cannot be overwritten), or it was deleted and
+  - `replace: true` signs over the current generation. Both policies must specify
+    `max-age` and all cache ages must be at most 3600 seconds. Hashed names and immutable
+    policies return 409, missing targets return 404, and missing purge configuration returns 501.
+  - `409 conflict`: a create targets an existing path, or it was deleted and
     may still be cached (the message says until when), or the app is suspended, or the
-    grant was revoked. `409 quota_exceeded`: past `max_bytes_per_app` or
+    grant was revoked or the platform-wide byte cap was reached. `409 quota_exceeded`: past `max_bytes_per_app` or
     `max_objects_per_app` (signed links count at once). `429`: more than 600 files a minute.
 - `POST .../uploads/complete` (writers): `202` `{"bytes", "objects", "counted_at"}`, counted
-  from the bucket. Call it after the uploads.
+  from the bucket. Send `{"replaced":["path"]}` after successful replacements to verify
+  the generation and MD5 and purge those URLs immediately and again after six minutes.
 - `GET .../objects?prefix=&page_token=&limit=` (readers): `{"objects": [{"path", "size",
-  "content_type", "cache_control", "updated_at", "url"}], "next_page_token"}`.
+  "content_type", "cache_control", "md5" (when available), "updated_at", "url"}], "next_page_token"}`.
 - `DELETE .../objects?path=<path>` or `?prefix=<prefix>` (writers): `204`; `404` for a
   missing path. The path can be uploaded again only after its cache time (5 minutes
   with the default).
