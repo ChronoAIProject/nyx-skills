@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-release-policy",
+  "version": "1.0",
+  "description": "Apply draft-only or live company publishing policy to an already reviewed version."
+}
