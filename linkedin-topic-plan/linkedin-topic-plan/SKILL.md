@@ -2,7 +2,7 @@
 name: linkedin-topic-plan
 description: Turn a source pool into supported company LinkedIn briefs and a weekly
   plan.
-version: '1.0'
+version: '1.1'
 license: MIT
 metadata:
   category: plain
@@ -37,7 +37,7 @@ from source references, never claim private runtime data is public. Weekly targe
 4 originals + 1 employee native reshare. Two-week mix L1 release 25%, L2 identity
 and skill engineering 25%, L3 AI employees at work 25%, L4 research/robotics 12.5%,
 L5 team/hiring 12.5%; L4/L5 alternate. Missing source -> candidate/missing_material,
-not an invented post. Rona's day/theme grid is not binding.
+not an invented post. Do not inherit another channel's weekday themes.
 
 Use config cycle_anchor_week and timezone Asia/Singapore. Test 16:00–17:30 and
 21:00–22:30 with crossed A/B assignment; preserve actual scheduled_at+08:00 and
