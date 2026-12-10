@@ -1369,7 +1369,7 @@
       "name": "linkedin-planner-entry",
       "source": "./linkedin-planner-entry",
       "description": "Independent company LinkedIn planner employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
-      "version": "1.1",
+      "version": "1.2",
       "keywords": [
         "linkedin",
         "employee-entry"
@@ -1439,7 +1439,7 @@
       "name": "linkedin-topic-plan",
       "source": "./linkedin-topic-plan",
       "description": "Turn a source pool into supported company LinkedIn briefs and a weekly plan.",
-      "version": "1.0",
+      "version": "1.1",
       "keywords": [
         "linkedin",
         "company-content"
