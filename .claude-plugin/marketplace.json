@@ -1356,6 +1356,26 @@
       ]
     },
     {
+      "name": "linkedin-image-upload",
+      "source": "./linkedin-image-upload",
+      "description": "Upload a real image for a configured LinkedIn organization when the background media integration is available.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-post-read",
+      "source": "./linkedin-post-read",
+      "description": "Read back an exact organization post and resolve an uncertain publish attempt using authorized LinkedIn read operations.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
       "name": "liuyao-reader",
       "source": "./liuyao-reader",
       "description": "六爻解卦。基于确定性排卦事实（本变卦/世应/六亲/六神/动爻）解读所占之事；从不自行排卦，排卦一律来自排卦工具。",
