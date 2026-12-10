@@ -1396,6 +1396,36 @@
       ]
     },
     {
+      "name": "linkedin-statistics-read",
+      "source": "./linkedin-statistics-read",
+      "description": "Collect dated organic organization-post metrics for an independent weekly analyst.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-topic-plan",
+      "source": "./linkedin-topic-plan",
+      "description": "Turn a source pool into supported company LinkedIn briefs and a weekly plan.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
+      "name": "linkedin-writing",
+      "source": "./linkedin-writing",
+      "description": "Write or revise an evidence-bound English company LinkedIn draft.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
       "name": "liuyao-reader",
       "source": "./liuyao-reader",
       "description": "六爻解卦。基于确定性排卦事实（本变卦/世应/六亲/六神/动爻）解读所占之事；从不自行排卦，排卦一律来自排卦工具。",
