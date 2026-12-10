@@ -1,0 +1,5 @@
+{
+  "name": "linkedin-post-read",
+  "version": "1.0",
+  "description": "Read back an exact organization post and resolve an uncertain publish attempt using authorized LinkedIn read operations."
+}
