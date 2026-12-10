@@ -1416,6 +1416,16 @@
       ]
     },
     {
+      "name": "linkedin-reviewer-entry",
+      "source": "./linkedin-reviewer-entry",
+      "description": "Independent company LinkedIn reviewer employee; supports draft-only execution. Execution entry for employee editors that accept individual skill pins.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "employee-entry"
+      ]
+    },
+    {
       "name": "linkedin-statistics-read",
       "source": "./linkedin-statistics-read",
       "description": "Collect dated organic organization-post metrics for an independent weekly analyst.",
