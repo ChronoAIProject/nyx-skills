@@ -1316,6 +1316,16 @@
       ]
     },
     {
+      "name": "linkedin-company-post",
+      "source": "./linkedin-company-post",
+      "description": "Create one exact reviewed post as the configured LinkedIn organization through supported NyxID operations.",
+      "version": "1.0",
+      "keywords": [
+        "linkedin",
+        "company-content"
+      ]
+    },
+    {
       "name": "liuyao-reader",
       "source": "./liuyao-reader",
       "description": "六爻解卦。基于确定性排卦事实（本变卦/世应/六亲/六神/动爻）解读所占之事；从不自行排卦，排卦一律来自排卦工具。",
