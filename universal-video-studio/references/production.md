@@ -44,6 +44,11 @@ python3 <skill_dir>/scripts/check_env.py --probe-tts
   - **SVG 指针/旋转圆心偏移坑**：对 SVG `<g>` 使用 CSS `transformOrigin: "0px 0px"` 会按元素外接框左上角而非数学坐标 `(0,0)` 旋转，导致表盘指针脱离轴心；对精确圆心旋转（仪表盘指针、雷达扫描等），改用 SVG 原生 `el.setAttribute("transform", "rotate(" + deg + ")")`，配合外层 `<g transform="translate(cx,cy)">` 可保证 100% 几何居中。
   - **Chromium 1D 水平/垂直 SVG `<line>` 滤镜裁切坑**：对纯水平（`y1=y2`）或纯垂直（`x1=x2`）的 SVG `<line>` 施加默认 `filterUnits="objectBoundingBox"` 的发光/模糊滤镜时，因外接框高/宽为 0，整条线会被静默裁成不可见；必须显式声明 `filterUnits="userSpaceOnUse"` 或改用实心 `<rect>`。
 - **材质、码率效率、解码复核与磁盘清理**：避免每帧叠加全屏高频随机噪点（会导致 60 秒 1080p 视频体积从 ~5–15 MB 暴涨至 60+ MB），优先静态纸纹/微点阵或低频光影材质；在无头 Chrome 软件渲染（`--disable-gpu`）下，抽帧核查 `backdrop-filter: blur()` 透明层是否裁切；导出前确认像素格式为标准 `yuv420p` + `bt709`（避免 full-range `yuvj420p` 偏色）；浏览器预览通过后，**最终 MP4 仍须直接用 `ffmpeg` 解码抽帧拼图复检**（防止编码或合成差异漏网）；验收通过后及时清理可复现的大型未压缩中间文件（如临时 `.wav` 与旧版草稿截屏）。
+- **神经语音 TTS、双语高对比字幕、实屏羽化合成与仓库 CI 铁律（v2.1 实战避坑清单）**：
+  - **TTS 合成前强制 IPA 音素预检 + 零重叠断言 + 分句缓存**：使用 `Kokoro-82M` / `espeak-ng` 等神经语音时，**严禁把 `AI` 写成 `"Ay Eye"`**（`espeak-ng` 会读成 `"II"` `/ˈaɪ ˈaɪ/`！应直接写 `"AI"` 得 `ˌeɪˈaɪ`）；直接写 `"PDF"`、`"GPU"`、`"four-oh-three"`（403），把 `"read-back"` 在 TTS 输入中写为 `"reed-back"`（否则易读成过去式 `red-back`），并规避 `"live"` 等多音词（在动词位置易读成 `/lɪv/`，改用 `"ready"` / `"on duty"`）。每句合成前先打印 `tokenizer.phonemize()` 审音，合成后按句缓存 `tts_<id>.wav`（微调单句 10 秒重出），并加自动化断言 `next_start - prev_voice_end >= 0.08s` 杜绝任何两句旁白叠声。
+  - **跨黑白极性高对比双语字幕带**：当视频在深黑与纯白 `#FFFFFF` 画布之间高频切换时，浅淡渐变条会导致纯白帧上的白色中文字幕发虚；应采用 **顶部 28px smoothstep 柔边过渡进 `91%` 不透明度深空黑 `#070B14`（`alpha = 234`）+ `1px` 极细顶边高光** 的底部字幕带，在纯白与深黑画面上均可保持 `> 13:1` 清晰对比度且无廉价方框感。
+  - **FFmpeg 实屏羽化合成滤镜顺序铁律**：用灰度余弦羽化蒙版叠加多段真实录屏时，① 必须先对单张蒙版流做 `split[m1][m2]`（同一输入流不可被重复消费）并给 `-loop 1` 蒙版显式加 `-t <dur>`；② 必须先执行 `[clip][mask]alphamerge=shortest=1` 再执行 `fade=t=in/out:alpha=1`（若先 `fade` 后 `alphamerge`，alpha 淡入淡出会被蒙版覆盖失效！）；③ 最后再执行 `setpts=PTS-STARTPTS+<start>/TB` 落位时间轴。
+  - **带 Harness / Filemap 校验仓库的首提交原子登记**：向包含资产清单校验（如 `.chrono-harness/filemap.project.json`）的 Git 仓库提交新 `.mp4` / `.srt` 时，**务必在第一笔 commit 内同步登记新文件路径**，避免后续补提导致 `push` 事件校验对比 `base..head` 报 `unregistered path in base`。
 
 ## 节奏与声音
 - 语音主导：画面与语义同步；配乐给旁白让位。数据图表保留理解时间。纯视觉音乐主导：可从 BPM 和节拍生成转场、动效和音效事件。不要为了卡点剪掉重要信息。

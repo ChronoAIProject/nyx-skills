@@ -1,9 +1,10 @@
 /**
- * Universal Video Studio v2.0 — Lightweight Zero-Dependency Motion Primitives
+ * Universal Video Studio v2.1 — Lightweight Zero-Dependency Motion & 3D Cinema Primitives
  *
- * Pure browser ES module (~300 lines, zero npm dependencies, O(1) deterministic math).
+ * Pure browser ES module (~320 lines, zero npm dependencies, O(1) deterministic math).
  * Designed for Chrome CDP frame-by-frame rendering (`window.renderFrame(t)`) and low-memory hosts:
- *   - Uses CSS radial-gradient layers & offscreen cached textures instead of heavy per-frame SVG blurs
+ *   - Supports 3-layer Depth Sandwich cinema (`cv-back` -> `dom-mid` -> `cv-front`)
+ *   - Deterministic seeded PRNG, 3D orbital rings, anamorphic lens flare, and silky transition veils
  *   - Encourages DOM node reuse (update attributes/transforms rather than wiping SVG trees per frame)
  */
 
@@ -12,6 +13,9 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const invLerp = (a, b, v) => clamp((v - a) / Math.max(1e-6, b - a));
 
 export const ease = {
+  inCubic: (x) => { const t = clamp(x); return t * t * t; },
+  inQuart: (x) => { const t = clamp(x); return t * t * t * t; },
+  inExpo: (x) => (clamp(x) <= 0 ? 0 : Math.pow(2, 10 * (clamp(x) - 1))),
   outCubic: (x) => 1 - Math.pow(1 - clamp(x), 3),
   outQuint: (x) => 1 - Math.pow(1 - clamp(x), 5),
   outExpo: (x) => (clamp(x) >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x))),
@@ -27,6 +31,20 @@ export const ease = {
   breath: (t, period = 4.0, phase = 0) =>
     0.5 - 0.5 * Math.cos(((t / period) * Math.PI * 2) + phase),
 };
+
+/**
+ * Deterministic Mulberry32 PRNG — guarantees zero flicker across random-access frame renders.
+ */
+export function createSeededRng(seed = 20261211) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 /**
  * Analytic closed-form damped spring (0 -> 1 as t >= 0).
@@ -222,4 +240,106 @@ export function svgEl(tag, attrs = {}, parent = null) {
  */
 export function stagger(localT, idx, start = 0, step = 0.14) {
   return Math.max(0, localT - (start + idx * step));
+}
+
+/**
+ * Draw back or front half of a true 3D projected orbital ring for Depth Sandwich cinema.
+ * Call with `frontPass: false` on back canvas (behind DOM typography) and `frontPass: true`
+ * on front canvas (slicing in front of hero typography). Keep clear of final CTA text!
+ */
+export function draw3DRing(ctx, {
+  cx = 960, cy = 440, radius = 360,
+  rotX = 1.1, rotY = 0, rotZ = 0,
+  color = "#A672FB", lineWidth = 3.2,
+  frontPass = false, cometAngle = null, fov = 1100, segments = 96,
+} = {}) {
+  const cxR = Math.cos(rotX), sxR = Math.sin(rotX);
+  const cyR = Math.cos(rotY), syR = Math.sin(rotY);
+  const czR = Math.cos(rotZ), szR = Math.sin(rotZ);
+  const proj = (a) => {
+    const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
+    const y1 = y * cxR, z1 = y * sxR;
+    const x2 = x * cyR + z1 * syR, z2 = -x * syR + z1 * cyR;
+    const x3 = x2 * czR - y1 * szR, y3 = x2 * szR + y1 * czR;
+    const sc = fov / (fov + z2);
+    return { sx: cx + x3 * sc, sy: cy + y3 * sc, z: z2, sc };
+  };
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  let drawing = false;
+  for (let i = 0; i <= segments; i++) {
+    const pt = proj((i / segments) * Math.PI * 2);
+    const keep = frontPass ? (pt.z <= 0) : (pt.z > 0);
+    if (keep) {
+      if (!drawing) { ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); drawing = true; }
+      else ctx.lineTo(pt.sx, pt.sy);
+    } else if (drawing) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = frontPass ? lineWidth * 1.2 : lineWidth * 0.8;
+      ctx.globalAlpha = frontPass ? 0.85 : 0.32;
+      ctx.stroke();
+      drawing = false;
+    }
+  }
+  if (drawing) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = frontPass ? lineWidth * 1.2 : lineWidth * 0.8;
+    ctx.globalAlpha = frontPass ? 0.85 : 0.32;
+    ctx.stroke();
+  }
+  if (cometAngle !== null) {
+    const cp = proj(cometAngle);
+    if ((cp.z <= 0) === frontPass) {
+      const r = 24 * cp.sc;
+      const g = ctx.createRadialGradient(cp.sx, cp.sy, 1, cp.sx, cp.sy, r);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.35, color);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.globalAlpha = frontPass ? 1.0 : 0.45;
+      ctx.beginPath();
+      ctx.arc(cp.sx, cp.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/**
+ * Draw a subtle horizontal anamorphic optical streak behind a hero light source.
+ */
+export function drawAnamorphicFlare(ctx, { cx = 960, cy = 420, width = 540, color = "rgba(166,114,251,0.45)", intensity = 0.7 } = {}) {
+  if (intensity <= 0.01) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = clamp(intensity);
+  const g = ctx.createLinearGradient(cx - width, cy, cx + width, cy);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(0.35, color);
+  g.addColorStop(0.5, "rgba(255,255,255,0.92)");
+  g.addColorStop(0.65, color);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - width, cy - 2.2, width * 2, 4.4);
+  ctx.restore();
+}
+
+/**
+ * Draw subtle cinema dark vignette or smooth optical transition veil.
+ */
+export function drawCinemaVignette(ctx, width = 1920, height = 1080, strength = 0.5) {
+  const vg = ctx.createRadialGradient(width / 2, height * 0.44, Math.min(width, height) * 0.42, width / 2, height / 2, Math.max(width, height) * 0.62);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, `rgba(2,3,8,${clamp(strength).toFixed(3)})`);
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, width, height);
+}
+
+export function drawTransitionVeil(ctx, width = 1920, height = 1080, alpha = 0, rgb = [255, 255, 255]) {
+  if (alpha <= 0.005) return;
+  ctx.save();
+  ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(alpha).toFixed(3)})`;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
 }

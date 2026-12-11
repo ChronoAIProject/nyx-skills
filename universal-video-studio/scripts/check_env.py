@@ -28,7 +28,6 @@ def run_cmd(cmd, timeout=10):
 
 def find_browser():
     candidates = [
-        os.environ.get("UVS_CHROME_PATH"),
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         "/Applications/Chromium.app/Contents/MacOS/Chromium",
         "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",

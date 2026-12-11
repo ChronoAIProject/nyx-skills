@@ -131,7 +131,6 @@ function parseRational(fpsStr) {
 function findChrome(explicitPath) {
   const candidates = [
     explicitPath,
-    process.env.UVS_CHROME_PATH,
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
