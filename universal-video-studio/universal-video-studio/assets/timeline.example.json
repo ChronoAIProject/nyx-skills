@@ -1,0 +1,15 @@
+{
+  "title": "Example timeline - replace with project values",
+  "fps": "30/1",
+  "width": 1920,
+  "height": 1080,
+  "total_frames": 1800,
+  "audio_required": true,
+  "segments": [
+    {"id": "hook", "start_frame": 0, "end_frame": 60},
+    {"id": "context", "start_frame": 60, "end_frame": 360},
+    {"id": "development", "start_frame": 360, "end_frame": 1350},
+    {"id": "payoff", "start_frame": 1350, "end_frame": 1710},
+    {"id": "close", "start_frame": 1710, "end_frame": 1800}
+  ]
+}
