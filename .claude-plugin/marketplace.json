@@ -1701,6 +1701,18 @@
       ]
     },
     {
+      "name": "metacortex-employee-admin",
+      "source": "./metacortex-employee-admin",
+      "description": "Set up one Admin bot for personal daily reports, task tracking and optional Google Calendar reminders requested in its chat. Reports alone need no Google account or spreadsheet.",
+      "version": "2.19",
+      "keywords": [
+        "ai-employee",
+        "employee",
+        "admin",
+        "reminders"
+      ]
+    },
+    {
       "name": "metacortex-employee-brand-watch",
       "source": "./metacortex-employee-brand-watch",
       "description": "建立一位舆情分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
