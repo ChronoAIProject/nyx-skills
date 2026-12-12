@@ -1,5 +1,0 @@
-{
-  "name": "metacortex-employee-admin",
-  "version": "2.19",
-  "description": "Set up one Admin bot for personal daily reports, task tracking and optional Google Calendar reminders requested in its chat. Reports alone need no Google account or spreadsheet."
-}
