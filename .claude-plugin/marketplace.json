@@ -1509,6 +1509,18 @@
       ]
     },
     {
+      "name": "metacortex-admin-review-workflow",
+      "source": "./metacortex-admin-review-workflow",
+      "description": "Track personal tasks, create, edit or cancel Google Calendar reminders with approved access, and include current linked reminders in daily reports.",
+      "version": "2.15",
+      "keywords": [
+        "ai-employee",
+        "workflow",
+        "admin",
+        "reminders"
+      ]
+    },
+    {
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
       "description": "自动办理有空位的预约并发预约码；写后重读人数，超额追加补偿事件，取消改约凭预约码加称呼。",
