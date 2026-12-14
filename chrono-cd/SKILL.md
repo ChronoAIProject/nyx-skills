@@ -1,8 +1,8 @@
 ---
 name: chrono-cd
-description: Deploy a user's application to the ChronoAI cluster with chrono-cd through NyxID, either with the CLI (`nyxid proxy request chrono-cd ...`) or, for agents without a shell such as the NyxID Assistant and NyxBot on Telegram or Lark, with their NyxID proxy request tool (service `chrono-cd`, method, path, body). Covers the whole flow an agent runs for the user - check the account and quota, pick a personal or organization scope, write the app spec (one or more ghcr.io images with ports, routes, env, config files, volumes and optional MongoDB, Redis and object storage add-ons), create or update the app, set its secrets, watch status and logs, query stored metrics and logs for any window up to 31 days (presets or PromQL and LogsQL), restart, roll back by re-deploying a tag, delete, and ask for more quota. Use whenever the user wants to deploy, update, inspect or remove an app on the ChronoAI platform (hostnames under apps.nyxid.ai), or asks what chrono-cd needs from them. Every request body and response shape is given, so the agent never guesses.
-compatibility: Needs one of two transports. A shell with the nyxid CLI, logged in with `nyxid login`; or a NyxID proxy request tool that takes a service slug, a method, a path and a body (the NyxID Assistant, NyxBot on Telegram or Lark, Aevatar agents). The NyxID service `chrono-cd` must be available to the account. Private GitHub packages need a classic GitHub token with read:packages, sent once as registry_credential.
-version: "2.28"
+description: Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, recommended alerts, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai.
+compatibility: Use a logged-in nyxid CLI or a NyxID proxy request tool with service chrono-cd. Secret-bearing calls require protected file or stdin input. Private packages require a classic GitHub token with read:packages.
+version: "2.31"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -59,8 +59,14 @@ If you have neither the CLI nor a proxy request tool that accepts `chrono-cd`, s
 plainly: the service has to be exposed to this agent in NyxID. Do not pretend a call
 was made.
 
-Every step below shows the CLI line; the proxy tool call is the same method, path and
-body.
+Use the same service `chrono-cd` on prod-sg for both staging and production.
+They are separate organizations. Verify the selected organization ID on every
+call and keep app names, credentials and grants scoped to it.
+
+Pass any body containing credentials via stdin (`--data -`) or a protected file
+(`--data @file`). Never put secrets in chat, tool arguments, command arguments,
+shell history or logs. If the proxy tool lacks a private input channel, have
+the user perform the secret-bearing step with the CLI.
 
 ## The model, in four words
 
@@ -85,8 +91,8 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
 - **Private packages** need a pull credential, sent once in the `PUT` body as
   `"registry_credential": {"username": "<github login>", "token": "<token>"}`. The token
   is a GitHub personal access token (classic) with the `read:packages` scope; fine-grained
-  tokens and GitHub App tokens do not work with ghcr.io. It is kept for later deploys. Ask the user
-  to put it in a file or an environment variable rather than typing it into the chat.
+  tokens and GitHub App tokens do not work with ghcr.io. It is kept for later deploys.
+  Use a protected request file outside the repository.
   Public packages need nothing.
 - **Secrets never go in the spec, in chat or in logs.** Declare the names in
   `secret_keys`, then set the values with the secrets endpoint. Responses only ever show
@@ -113,10 +119,14 @@ owner reach each other by name, `http://SERVICE:PORT`, in any project.
   have the add-on keep working and can be updated.
 - **The Redis add-on needs a grant**: `redis.enabled` on `/account`. Without it, tell the
   user a platform admin must grant it; do not retry. See "Redis: a value-added service".
-  `"addons": {"redis": {}}` creates a dedicated instance in about 12–15 minutes; the
+  `"addons": {"redis": {}}` creates a dedicated instance in about 10–15 minutes; the
   services that read `addon_env.redis` wait for it. **Removing it deletes all its data**: only send `"addons": {"redis": null}` when the
   user said so in as many words. A `PUT` that leaves `redis` out is refused with `400` for
   that reason; send `addons.redis` again to keep it. See "Locks on the Redis add-on".
+  `replicas` (0 or 1, at most `redis.max_replicas` on `/account`; above it only the
+  platform team can help) can change later without losing data, once
+  `addons.redis.state` is `ready`; before sending `1`, tell the user it doubles the Redis cost and that the
+  instance may be slower for a few minutes while the replica copies the data.
 - **Object storage needs a grant too**: `object_storage.enabled` on `/account`. Without
   it, tell the user a platform admin must grant it; do not retry. See "Object storage: a
   value-added service". **Removing it deletes every file**: only send
@@ -175,6 +185,7 @@ Per service:
 | `expose` | no | `public` when routes are given, `internal` otherwise, `none` for a worker with no port |
 | `health_path` | no | `/`; must answer when healthy |
 | `replicas` | no | 1, max 3 |
+| `autoscaling` | no | Tenants can scale on CPU with a platform grant. Metric-based autoscaling is unavailable to tenants. |
 | `resources` | no | `{"cpu_request": "100m", "memory_request": "128Mi", "cpu_limit": "500m", "memory_limit": "512Mi"}` |
 | `env` | no | plain variables, `{"KEY": "value"}`, 60 keys of 4 KiB, unless a platform admin set another key limit for the owner |
 | `secret_keys` | no | names of secret variables, set later; the service waits until all exist |
@@ -183,6 +194,7 @@ Per service:
 | `volumes` | no | up to 4: `{"name": "data", "mount_path": "/data", "type": "pvc", "size": "5Gi"}` or `"type": "emptydir"`; non-root images can write to a `pvc` |
 | `egress`, `ingress_from` | no | `"none"` blocks all egress; `["api"]` lets only those sibling services in |
 | `metrics` | no | `{"port": 9090, "path": "/metrics"}` if the image serves Prometheus metrics; they then show up in the telemetry routes and `schema` |
+| `otlp` | no | `{}` opts service replicas into OTLP metrics and logs when granted. |
 
 Per app, outside `services`: `addons` (`{"mongodb": {}}` gives the app one database and a
 scoped user; wire it with `addon_env`), `registry_credential` (see the rules), and
@@ -209,14 +221,13 @@ A multi-service app, with a frontend, an API behind `/api`, and a worker:
 }
 ```
 
-With the CLI, write the spec to a file and send it with `--data "$(cat spec.json)"`.
-With the proxy tool, the spec object is the body.
+Send the spec as a JSON file with the CLI. With the proxy tool, the spec object is the body.
 
 ## Step 2: create or update the app
 
 ```bash
 nyxid proxy request chrono-cd api/v1/projects/PROJECT/apps/APP --method PUT \
-  --data "$(cat spec.json)" --output json
+  --data @spec.json --output json
 ```
 
 Proxy tool: `chrono-cd`, `PUT`, `/api/v1/projects/PROJECT/apps/APP`, body: the spec.
@@ -240,16 +251,14 @@ Expected non-200 answers and what to do:
 
 ## Step 3: set the secrets
 
-Ask the user for each value named in `secret_keys`, in a way that keeps it out of the
-transcript when possible (a file, an environment variable). Then, per service:
+Use a protected JSON file per service, keyed by the declared `secret_keys`.
 
 ```bash
 nyxid proxy request chrono-cd api/v1/projects/PROJECT/apps/APP/services/SERVICE/secrets \
-  --method PUT --data '{"JWT_KEY": "..."}' --output json
+  --method PUT --data - --output json < service-secrets.json
 ```
 
-Proxy tool: `chrono-cd`, `PUT`, `/api/v1/projects/PROJECT/apps/APP/services/SERVICE/secrets`,
-body `{"JWT_KEY": "..."}`.
+The body maps each name, such as `JWT_KEY`, to its value.
 
 Returns `{"service": "api", "keys": ["JWT_KEY"]}`. Setting secrets applies the app again
 and starts the waiting service. Secret files work the same way at
@@ -301,9 +310,109 @@ Method and path are the same for the CLI and the proxy tool; `...` stands for
 | live log tail of running pods | `GET .../logs?service=NAME&tail=200` |
 | the log of a pod's last crash | `GET .../logs?service=NAME&pod=POD&previous=true`; POD from `GET .../status` |
 | stored metrics and logs, any window | `GET .../telemetry/metrics`, `GET .../telemetry/logs`, see below |
+| test an alert destination | `POST .../alerts/channels/CHANNEL/test` sends a real message |
+| inspect alert evaluation, rules and delivery | `GET .../status` and `GET .../alerts/mutes` |
 
 Deleting is irreversible: confirm with the user before the `DELETE`, and again before
 `purge=true`.
+
+## Autoscale on your own metric
+
+Check `metric_autoscaling` in `GET /account` for the target scope. If it is disabled,
+ask the platform team for a metric autoscaling grant. Expose a Prometheus gauge from
+the service's pods and add these service fields, using the port your image serves:
+
+```json
+{
+  "metrics": {"port": 9090, "path": "/metrics"},
+  "autoscaling": {
+    "min_replicas": 1, "max_replicas": 3,
+    "metric": {"name": "active_requests", "average_per_pod": 7}
+  }
+}
+```
+
+This targets seven active requests per pod across the service. Choose a maximum within
+your grant, replica limit and quota. Clear `replicas` with `null` when switching by
+PATCH. After revocation, remove the metric from your next deployment and select a
+fixed count or a permitted CPU range.
+
+## Opt into OTLP metrics and logs
+
+Prefer OTLP for new instrumentation. One SDK exports both metrics and
+logs. Keep existing Prometheus scrapes for rules that rely on them.
+See [Send OTLP metrics and logs with an OpenTelemetry SDK](references/otel-sdk.md)
+for Node.js, Python, Go, .NET and Rust.
+
+Check `otlp.enabled` and compare `otlp.services` with `otlp.max_services` on
+the scoped `GET /account`. A person or organization needs a platform admin
+grant. For an instrumented service named `api`, PATCH the app with
+`{"services":{"api":{"otlp":{}}}}`. The platform adds the OTLP/HTTP protobuf
+endpoint and pod identity. Preserve those SDK settings. Check the stored data
+below for `chrono.source="otlp"` in metrics or `chrono.source:=otlp` in logs.
+PATCH `{"services":{"api":{"otlp":null}}}` to opt out. Revocation closes
+the path and leaves the spec intact. Remove the declaration before another
+update or request a fresh grant.
+
+## Set up Lark or Feishu alerts
+
+To pause, PATCH `{"alerts":{"enabled":false}}`. Removing a channel or
+the entire alerts block deletes the corresponding credentials on prod-sg.
+Supply them again and test delivery if you restore the channel.
+
+Read the app first. The following example starts an app with no existing
+alerts on the recommended bundle. Use the same `org_id` on every call as
+in step 0. The paths below are app-relative.
+
+1. PATCH the app with `{"alerts":{"channels":[{"name":"team","type":"lark","url_secret":"TEAM_LARK_URL"}]}}`.
+   When the bot requires signature verification, also declare `"sign_secret":"TEAM_LARK_SIGN"`
+   on that channel. Keep the URL and signing value out of the spec.
+2. **The Lark webhook URL itself is a credential.** The user runs this
+   block privately in Bash or zsh, entering one line of JSON keyed by `TEAM_LARK_URL`
+   and, if declared, `TEAM_LARK_SIGN` at the hidden prompt. Never put
+   values in a heredoc, which zsh history can retain. The agent must
+   never read or print the values. For an organization append
+   `?org_id=ID` to the quoted path before running.
+
+   ```bash
+   (
+     set +x
+     set +a
+     unset v || exit 1
+     builtin printf 'Alert secrets JSON: ' >&2
+     IFS= read -rs v || exit 1
+     builtin printf '\n' >&2
+     builtin printf '%s' "$v" | nyxid proxy request chrono-cd \
+       "api/v1/projects/PROJECT/apps/APP/alerts/secrets" -m PUT -d - --output json
+   )
+   ```
+
+3. Check `alert_secret_keys_present` on the app. With approval to send a
+   real message, `POST .../alerts/channels/team/test` with no body. A `202`
+   queues the test. Check `alerts.channels.team.delivery` and a new
+   `last_success_at` on `GET .../status`. Tests bypass mutes.
+4. Inspect `alerts.evaluation.state` before reading `alerts.rules`. A
+   `stale` or `unavailable` evaluation cannot establish recovery. The
+   recommended rules cover crash loops, OOM kills, restarts and memory.
+   Services declaring `metrics` also get HTTP 5xx and p95 latency rules.
+   Use the generated rule names from status when muting.
+
+For planned work, `POST .../alerts/mutes` with
+`{"rule":"auto-memory-near-limit","service":"api","hours":2}`.
+Omitting either target broadens the mute. `GET .../alerts/mutes` lists
+active mutes. `DELETE .../alerts/mutes/ID` ends one early. Evaluation
+continues while muted.
+
+For `log_count`, obtain a platform grant for this owner or immutable app
+ID first. Add this rule to `alerts.rules` for a service emitting JSON stdout.
+
+```json
+{"name":"api-errors","preset":"log_count","services":["api"],"severity":"ERROR","threshold":10,"window":"5m"}
+```
+
+PATCH replaces each supplied list in full. Keep the other explicit rules
+and set `"recommended":true` to retain the bundle. See [the alert reference](references/api.md#alerts)
+for limits, delivery failures and recovery evidence.
 
 ## Stored metrics and logs
 
@@ -500,7 +609,7 @@ Tell the user this when they ask about Redis, or when `redis.enabled` is false:
 >
 > Once it's on, each app can have its own Redis. Only that app is given its password,
 > and connections are encrypted. The connection details are given to the app
-> automatically. Creating one takes about 12–15 minutes.
+> automatically. Creating one takes about 10–15 minutes.
 >
 > Deleting the Redis also deletes all the data in it.
 
@@ -559,9 +668,15 @@ ready in seconds (`addons.object_storage.state` is `ready`).
 Then run `bash scripts/upload.sh --project <project> --app <app> [--org <org_id>]
 [--prefix <folder>] [--replace] <dir-or-files>` from this skill's folder (an agent runs it with its
 shell; a person can run it by hand). It uploads a whole folder in one step, and never
-shows the temporary upload links. It prints the public URLs at the end. Files whose
-names carry a content hash (`app.3f9a2c1b.js`, `index-BdX8kQ2a.css`) get the long
-`immutable` cache time, every other file the 5-minute default. `--dry-run` lists what it
+shows the temporary upload links. It prints the public URLs at the end. Content-hashed files get one year of
+`immutable` caching and require a new name when their content changes. In the basename
+before the final extension, a dot- or dash-separated component after the first qualifies
+if it contains both a letter and a digit and matches `[A-Za-z0-9_]{8,}` or
+`[A-Fa-f0-9]{6,}` (for example, `logo.81be0c.png`). Vite/Rollup's
+`-([A-Za-z0-9_-]{8})\.[A-Za-z0-9]+$` suffix also qualifies when the eight characters
+include an uppercase letter and a lowercase letter or digit, as in `index-7Rqh-BzE.js`
+and `three-DomJlKxb.js`. Other files get five minutes, including `readme-FINAL01.txt`
+because its seven-character token contains non-hex letters. `--dry-run` lists what it
 would upload and sends nothing. Without a shell, follow the three steps below.
 
 **Running it again is safe.** Before asking for links, the script lists the files the

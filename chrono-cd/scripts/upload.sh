@@ -50,9 +50,9 @@ Options:
   --dry-run          list what would be uploaded; asks for nothing
   -h, --help         this text
 
-Cache times: a file whose name carries a content hash of 8 or more letters and
-digits (app.3f9a2c1b.js, index-BdX8kQ2a.css) is sent with
-"public, max-age=31536000, immutable"; any other file gets the 5-minute default.
+Content-hashed names get "public, max-age=31536000, immutable". This includes
+Vite/Rollup hashes such as index-7Rqh-BzE.js (see SKILL.md for the filename rule).
+Other files get the 5-minute default.
 Uploads are create-only by default. Running it again is safe: a file already there with the
 same path, size and type is skipped; one whose path exists with other content is
 reported and left out, and the rest still go. A name deleted within its cache time
@@ -145,11 +145,13 @@ content_type() {
 	esac
 }
 
-# hashed NAME: true when a part of the name after the first, split at "." and "-",
-# is 8 or more letters, digits or "_" with at least one digit and one letter. Bundlers
-# name files so (app.3f9a2c1b.js, index-BdX8kQ2a.css); plain words have no digits.
+# Match the replace rule in app.HashedObjectName, including dashes inside a Vite hash.
 hashed() {
-	local stem=${1%.*} part first=true rest
+	local LC_ALL=C stem=${1%.*} part first=true rest
+	if [[ "$1" =~ -([A-Za-z0-9_-]{8})\.[A-Za-z0-9]+$ ]]; then
+		part=${BASH_REMATCH[1]}
+		if [[ "$part" =~ [A-Z] && "$part" =~ [a-z0-9] ]]; then return 0; fi
+	fi
 	rest=$stem
 	while [[ -n "$rest" ]]; do
 		part=${rest%%[.-]*}
@@ -158,7 +160,7 @@ hashed() {
 			first=false
 			continue
 		fi
-		if ((${#part} >= 8)) && [[ "$part" =~ ^[A-Za-z0-9_]+$ && "$part" =~ [0-9] && "$part" =~ [A-Za-z] ]]; then
+		if [[ ( "$part" =~ ^[A-Za-z0-9_]{8,}$ || "$part" =~ ^[A-Fa-f0-9]{6,}$ ) && "$part" =~ [0-9] && "$part" =~ [A-Za-z] ]]; then
 			return 0
 		fi
 	done
