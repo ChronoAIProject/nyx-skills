@@ -11,6 +11,12 @@
 | `ContentEvents` | 事件 | 0/None | 0/18 |
 | `ContentMedia` | 媒体回执 | 0/None | 0/15 |
 | `ContentArchive` | 归档 | 0/None | 0/4 |
+| `ContentRecipe` | Recipe | 1/36 | 0/13 |
+| `ContentPerformance` | Performance | 1/201 | 0/20 |
+| `ContentPerformanceLeft` | Performance | 1/201 | 0/9 |
+| `ContentPerformanceRight` | Performance | 1/201 | 10/20 |
+| `ContentRecipeCalc` | RecipeCalc | 1/33 | 0/20 |
+| `ContentRecipeKeys` | RecipeCalc | 1/33 | 0/2 |
 | `ContentOrder01` | 工作单 | 1/2 | 0/16 |
 | `ContentOrderTail01` | 工作单 | 1/2 | 11/16 |
 | `ContentOrderIdentity01` | 工作单 | 1/2 | 2/4 |
