@@ -12,7 +12,7 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -28,12 +28,12 @@
       ],
       "closureCount": 9,
       "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "7357b96b148762c1ff68d0360f1bdb582f4bc04bf96e575d04a55304f0772217"
+      "sha256": "6b6d55cdc73985e9b7e8f3ff5a4599b53fc8f0a5e037031c860304c70dbba98b"
     },
     {
       "role": "planner",
       "root": "metacortex-employee-content-planner",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -47,12 +47,12 @@
       ],
       "closureCount": 7,
       "skillId": "df52c1d0-da27-4f78-a877-7a6bda9c050f",
-      "sha256": "f52c6832285cc9fdab8ba292cddcfd48242972eeb8f0b1ea81aa6b3a9d8f5387"
+      "sha256": "c203ee2837a389861b614d87e8e4798e4aa4c00efc239ada487d7189b2377752"
     },
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -66,12 +66,12 @@
       ],
       "closureCount": 7,
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "165f05acd2b55613a204f457cdd6e4a90403eec3249bf86b30a07700a7bb9aa2"
+      "sha256": "5aa9721e3c0904c54b1185ccfa1a9fdfa1668215206633031e51fcf01fdd0793"
     },
     {
       "role": "fact-review",
       "root": "metacortex-employee-content-fact-review",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,12 +85,12 @@
       ],
       "closureCount": 7,
       "skillId": "7d1ce715-61f8-4b78-8096-8edc572f66de",
-      "sha256": "ccbefbd94bf264f82849f7d618b7191a02509fc5f9e46e898dd21b58cd430c7d"
+      "sha256": "d68fad72a55adfcfc833b08be006cfd31e358614560098d043cbb1245d28081e"
     },
     {
       "role": "voice-review",
       "root": "metacortex-employee-content-voice-review",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -104,12 +104,12 @@
       ],
       "closureCount": 7,
       "skillId": "3f65035e-3a61-463c-b0a0-0731cd550382",
-      "sha256": "f17cdb5b68266922494fb1c3645464a40a5a06d5632585fb90d473e253c8e74d"
+      "sha256": "2c4dbf5bee6ce3c001372a2896d5807c521e06b8af7268f064a0b0cf0952dd11"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -124,12 +124,12 @@
       ],
       "closureCount": 8,
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "91b42d513134c3785dbae6daa4984686f6e1067b11e34ce76e63bf12c45a0ef8"
+      "sha256": "9d6d1322ac1c9ecf588319efed2ae4631828af6f54780a9c3a18e89f4f8f8794"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -144,12 +144,12 @@
       ],
       "closureCount": 8,
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "9143d63058a5831f99329addb68259268e5bcb03ced8f44fdf6f3314db1ae647"
+      "sha256": "85d652d20a13e9143d9be26ec2d3196ebdbfd4ff3dddc15d07509ec0243ed9b1"
     },
     {
       "role": "ledger",
       "root": "metacortex-employee-content-ledger",
-      "version": "1.41",
+      "version": "1.42",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -163,7 +163,7 @@
       ],
       "closureCount": 7,
       "skillId": "56757bd8-79f5-44bb-a119-6cce0cbf217e",
-      "sha256": "cbbf1c5547064017c7e14577431abcb4d4bf1a198ba350f81ff4e09829cb1b23"
+      "sha256": "7e9d4417604925d71e9782c1ed5ff4f1a33b569e8fce5bfe460f702b10166200"
     }
   ],
   "coordinatorRoot": "metacortex-team-content-full",
