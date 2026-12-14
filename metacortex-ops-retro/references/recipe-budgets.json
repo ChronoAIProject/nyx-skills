@@ -1,0 +1,41 @@
+{
+  "version": "1.41",
+  "limits": {
+    "toolCallsExclusive": 200,
+    "preloadBytesInclusive": 65536,
+    "requestBodyBytesInclusive": 65536
+  },
+  "recipeWorkerExtra": {
+    "read": 1,
+    "resultParts": 2,
+    "finiteRetry": 1
+  },
+  "retroRecipeTurn": {
+    "receiptReads": 2,
+    "receiptResultParts": 8,
+    "publicMetricsBatches": 2,
+    "metricResultParts": 4,
+    "performanceLeftRightWrites": 80,
+    "finiteRetries": 8,
+    "groupKeyWrites": 7,
+    "formulaReads": 2,
+    "formulaResultParts": 8,
+    "recipeWrites": 9,
+    "finalReadback": 1,
+    "readbackParts": 8,
+    "checkpoint": 2,
+    "weeklyReportAndNotice": 20
+  },
+  "formulaInitMaxRequestBytes": 23772,
+  "existingTeamResourceMigration": {
+    "schemaDiscover": 2,
+    "schemaBatchCreate": 1,
+    "formulaWrites": 8,
+    "resultParts": 12,
+    "readback": 3,
+    "finiteRetries": 4
+  },
+  "evidence": "Constructed bounded 200-post/32-group scenario includes result parts and finite retries; more pages or failures use checkpoint resume. All true gaps preserved. No percentage reserve.",
+  "retroRecipeTotal": 161,
+  "existingTeamResourceMigrationTotal": 30
+}
