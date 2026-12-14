@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-studio-workflow
 description: 只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。
-version: '1.40'
+version: '1.41'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.40
-  - metacortex-nyxid-sandbox-media@1.40
+  - metacortex-content-handoff-workflow@1.41
+  - metacortex-nyxid-sandbox-media@1.41
 ---
 
 ## Overview
@@ -47,3 +47,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。彩排有活只读references/studio-rehearsal.md、write-helper.md及json、resource-table.md及占位图清单，不加载正式配图资料；正式有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
 最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。
+
+有本岗工作后按references/perf-recipe.md读ContentRecipe最新周配方；选题员和精简首岗写手在原名额/规则内按权重分配，五条约一条探索，perf元数据进本轮brief事件；写手/工作室优先采用且事实合规优先。缺失/读错/过期记recipe_gap并照旧，不拦接力，不改N或ContentGate。
