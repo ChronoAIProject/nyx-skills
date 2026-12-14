@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-publisher
 description: 建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。
-version: '1.40'
+version: '1.41'
 metadata:
   category: plain
   tag:
@@ -10,8 +10,8 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.7
   - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.40
-  - metacortex-content-publisher-workflow@1.40
+  - metacortex-content-team-setup@1.41
+  - metacortex-content-publisher-workflow@1.41
 ---
 
 ## Overview
@@ -50,3 +50,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
 最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。
+
+真实发布回执按references/perf-recipe.md保留链接、时间、实际内容属性与perf引用；彩排不当已发指标，配方不改变发布门禁。
