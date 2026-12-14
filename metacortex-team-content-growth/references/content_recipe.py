@@ -206,8 +206,10 @@ def producer_rules(sheet_id):
     """
     from content_resources import recipe_write_ranges,RECIPE_RANGE,PERFORMANCE_RANGE,RECIPE_CALC_RANGE,RECIPE_KEYS_RANGE,EVENTS_RANGE,ARCHIVE_RANGE
     exact=lambda x:{'type':'exact','value':x}
-    reads=[RECIPE_RANGE,PERFORMANCE_RANGE,RECIPE_CALC_RANGE,RECIPE_KEYS_RANGE,EVENTS_RANGE,ARCHIVE_RANGE]+list(recipe_write_ranges())
-    # Native values100: reads100 exactly, writes94. They are on ONE fixed Sheet.
+    reads=[RECIPE_RANGE,PERFORMANCE_RANGE,RECIPE_CALC_RANGE,RECIPE_KEYS_RANGE,EVENTS_RANGE,ARCHIVE_RANGE]
+    # Six read names leave capacity for existing metric/report ranges. Writes94
+    # remain bound to this one Sheet; Google write receipts and one final
+    # named-range readback verify chunks without94 extra GET path grants.
     assert len(reads)<=100
     path=lambda values:{'spreadsheetId':exact(sheet_id),'range':{'type':'one_of','values':values}}
     return {'sheets_get_values':{'path':path(reads),'query':{}},
@@ -216,3 +218,18 @@ def producer_rules(sheet_id):
                 'body':{'type':'object','required':['values','majorDimension'],'properties':{
                     'values':{'type':'array','max_items':5,'items':{'type':'array','max_items':13,'items':{'type':'string','max_length':128}}},
                     'majorDimension':exact('ROWS')}}}}
+
+
+def producer_x_rules(account_id):
+    """mc-test/catalog path is get_user_tweets, not nonexistent GET/tweets.
+
+    Owner resolves this operation name to the actual service endpoint ID. Only
+    the already verified account timeline may be read; post IDs are filtered
+    to the publisher's real receipts by public_posts(). Peer priors reuse the
+    existing retrospective benchmark table, never broaden this account path.
+    """
+    if not isinstance(account_id,str) or not re.fullmatch(r'[0-9]{1,32}',account_id):raise ValueError('original verified numeric X account ID required')
+    return {'get_user_tweets':{'path':{'id':{'type':'exact','value':account_id}},'query':{
+        'max_results':{'required':True,'rule':{'type':'exact','value':'100'}},
+        'tweet.fields':{'required':True,'rule':{'type':'exact','value':'public_metrics,created_at'}},
+        'pagination_token':{'required':False,'rule':{'type':'max_length','value':512}}}}}
