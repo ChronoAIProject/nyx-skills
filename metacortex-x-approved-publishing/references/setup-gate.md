@@ -85,3 +85,5 @@ X连接确认、发布员完整只读授权、真实汇报位置三项按connect
 
 
 账号登记门禁见control-account.md：开通用get_me原值写入ContentControl.verified_account并逐格读回；只有owner可写控制。常规排班前与第二阶段各只读核一次；本槽input_binding.account从同一记录派生。不能只留owner checkpoint，不能让工作室另问X授权。
+
+配方资源按perf-recipe.md、resource-table.json及work-orders.json同源建好：内容配方、表现收数及配方计算页；ContentGate、A:P与12槽不移动，公式页只由owner初始化。新开通在工作区初始化回合做；已有团队先独立资源迁移回合（含分片/重试不超200）保存checkpoint再结束，下一回合做现有升级；不把额外公式写塞进升级授权轮。各员工只按生成规则新增本岗配方只读，复盘员写权单独配置，不给任何人排班表写权。
