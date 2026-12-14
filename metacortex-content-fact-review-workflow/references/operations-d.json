@@ -970,7 +970,8 @@
               "ContentOrder09",
               "ContentOrder10",
               "ContentOrder11",
-              "ContentOrder12"
+              "ContentOrder12",
+              "ContentRecipe"
             ]
           }
         },
@@ -2202,7 +2203,8 @@
               "ContentOrder09",
               "ContentOrder10",
               "ContentOrder11",
-              "ContentOrder12"
+              "ContentOrder12",
+              "ContentRecipe"
             ]
           }
         },
@@ -2928,7 +2930,8 @@
               "ContentOrder09",
               "ContentOrder10",
               "ContentOrder11",
-              "ContentOrder12"
+              "ContentOrder12",
+              "ContentRecipe"
             ]
           }
         },
