@@ -1,0 +1,41 @@
+{
+  "operation": "get_user_tweets",
+  "method": "GET",
+  "path": "/users/{id}/tweets",
+  "source": "mc-test actual OpenAPI,2026-12-14",
+  "account_id": "replace-with-original-verified-account-id",
+  "rules": {
+    "get_user_tweets": {
+      "path": {
+        "id": {
+          "type": "exact",
+          "value": "123456789"
+        }
+      },
+      "query": {
+        "max_results": {
+          "required": true,
+          "rule": {
+            "type": "exact",
+            "value": "100"
+          }
+        },
+        "tweet.fields": {
+          "required": true,
+          "rule": {
+            "type": "exact",
+            "value": "public_metrics,created_at"
+          }
+        },
+        "pagination_token": {
+          "required": false,
+          "rule": {
+            "type": "max_length",
+            "value": 512
+          }
+        }
+      }
+    }
+  },
+  "basis": "Pagination token opaque budget512, never truncate; native query values use ValueRule, not body JSONShape."
+}

@@ -1,7 +1,7 @@
 ---
 name: metacortex-ops-retro
 description: 每周复盘现有岗位的真实表现，写Google周报和建议，并为内容团队生成自动适用的下周内容配方；流程建议仍由老板决定。
-version: '1.5'
+version: '1.6'
 metadata:
   category: plain
   tag: [metacortex, ops-retro, metrics, google-sheets]

@@ -1,5 +1,5 @@
 {
-  "version": "1.41",
+  "version": "1.6",
   "limits": {
     "toolCallsExclusive": 200,
     "preloadBytesInclusive": 65536,
@@ -24,7 +24,9 @@
     "finalReadback": 1,
     "readbackParts": 8,
     "checkpoint": 2,
-    "weeklyReportAndNotice": 20
+    "weeklyReportAndNotice": 20,
+    "policyAndRulesSourceReads": 3,
+    "policyAndRulesSourceResultParts": 8
   },
   "formulaInitMaxRequestBytes": 23772,
   "existingTeamResourceMigration": {
@@ -33,9 +35,10 @@
     "formulaWrites": 8,
     "resultParts": 12,
     "readback": 3,
-    "finiteRetries": 4
+    "finiteRetries": 4,
+    "coldSourceReads": 67
   },
   "evidence": "Constructed bounded 200-post/32-group scenario includes result parts and finite retries; more pages or failures use checkpoint resume. All true gaps preserved. No percentage reserve.",
-  "retroRecipeTotal": 161,
-  "existingTeamResourceMigrationTotal": 30
+  "retroRecipeTotal": 172,
+  "existingTeamResourceMigrationTotal": 97
 }
