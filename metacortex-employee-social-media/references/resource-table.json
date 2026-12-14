@@ -51,6 +51,48 @@
       "startColumnIndex": 0,
       "endColumnIndex": 4
     },
+    "ContentRecipe": {
+      "tab": "Recipe",
+      "startRowIndex": 1,
+      "endRowIndex": 36,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "ContentPerformance": {
+      "tab": "Performance",
+      "startRowIndex": 1,
+      "endRowIndex": 201,
+      "startColumnIndex": 0,
+      "endColumnIndex": 20
+    },
+    "ContentPerformanceLeft": {
+      "tab": "Performance",
+      "startRowIndex": 1,
+      "endRowIndex": 201,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "ContentPerformanceRight": {
+      "tab": "Performance",
+      "startRowIndex": 1,
+      "endRowIndex": 201,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "ContentRecipeCalc": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 1,
+      "endRowIndex": 33,
+      "startColumnIndex": 0,
+      "endColumnIndex": 20
+    },
+    "ContentRecipeKeys": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 1,
+      "endRowIndex": 33,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
     "ContentOrder01": {
       "tab": "工作单",
       "startRowIndex": 1,
@@ -1396,6 +1438,666 @@
       "endRowIndex": 13,
       "startColumnIndex": 14,
       "endColumnIndex": 16
+    }
+  },
+  "recipeProducerWriteRanges": {
+    "'Recipe'!A2:M6": {
+      "tab": "Recipe",
+      "startRowIndex": 1,
+      "endRowIndex": 6,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Recipe'!A7:M11": {
+      "tab": "Recipe",
+      "startRowIndex": 6,
+      "endRowIndex": 11,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Recipe'!A12:M16": {
+      "tab": "Recipe",
+      "startRowIndex": 11,
+      "endRowIndex": 16,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Recipe'!A17:M21": {
+      "tab": "Recipe",
+      "startRowIndex": 16,
+      "endRowIndex": 21,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Recipe'!A22:M26": {
+      "tab": "Recipe",
+      "startRowIndex": 21,
+      "endRowIndex": 26,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Recipe'!A27:M31": {
+      "tab": "Recipe",
+      "startRowIndex": 26,
+      "endRowIndex": 31,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Recipe'!A32:M36": {
+      "tab": "Recipe",
+      "startRowIndex": 31,
+      "endRowIndex": 36,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "'Performance'!A2:I6": {
+      "tab": "Performance",
+      "startRowIndex": 1,
+      "endRowIndex": 6,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A7:I11": {
+      "tab": "Performance",
+      "startRowIndex": 6,
+      "endRowIndex": 11,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A12:I16": {
+      "tab": "Performance",
+      "startRowIndex": 11,
+      "endRowIndex": 16,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A17:I21": {
+      "tab": "Performance",
+      "startRowIndex": 16,
+      "endRowIndex": 21,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A22:I26": {
+      "tab": "Performance",
+      "startRowIndex": 21,
+      "endRowIndex": 26,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A27:I31": {
+      "tab": "Performance",
+      "startRowIndex": 26,
+      "endRowIndex": 31,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A32:I36": {
+      "tab": "Performance",
+      "startRowIndex": 31,
+      "endRowIndex": 36,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A37:I41": {
+      "tab": "Performance",
+      "startRowIndex": 36,
+      "endRowIndex": 41,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A42:I46": {
+      "tab": "Performance",
+      "startRowIndex": 41,
+      "endRowIndex": 46,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A47:I51": {
+      "tab": "Performance",
+      "startRowIndex": 46,
+      "endRowIndex": 51,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A52:I56": {
+      "tab": "Performance",
+      "startRowIndex": 51,
+      "endRowIndex": 56,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A57:I61": {
+      "tab": "Performance",
+      "startRowIndex": 56,
+      "endRowIndex": 61,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A62:I66": {
+      "tab": "Performance",
+      "startRowIndex": 61,
+      "endRowIndex": 66,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A67:I71": {
+      "tab": "Performance",
+      "startRowIndex": 66,
+      "endRowIndex": 71,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A72:I76": {
+      "tab": "Performance",
+      "startRowIndex": 71,
+      "endRowIndex": 76,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A77:I81": {
+      "tab": "Performance",
+      "startRowIndex": 76,
+      "endRowIndex": 81,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A82:I86": {
+      "tab": "Performance",
+      "startRowIndex": 81,
+      "endRowIndex": 86,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A87:I91": {
+      "tab": "Performance",
+      "startRowIndex": 86,
+      "endRowIndex": 91,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A92:I96": {
+      "tab": "Performance",
+      "startRowIndex": 91,
+      "endRowIndex": 96,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A97:I101": {
+      "tab": "Performance",
+      "startRowIndex": 96,
+      "endRowIndex": 101,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A102:I106": {
+      "tab": "Performance",
+      "startRowIndex": 101,
+      "endRowIndex": 106,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A107:I111": {
+      "tab": "Performance",
+      "startRowIndex": 106,
+      "endRowIndex": 111,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A112:I116": {
+      "tab": "Performance",
+      "startRowIndex": 111,
+      "endRowIndex": 116,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A117:I121": {
+      "tab": "Performance",
+      "startRowIndex": 116,
+      "endRowIndex": 121,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A122:I126": {
+      "tab": "Performance",
+      "startRowIndex": 121,
+      "endRowIndex": 126,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A127:I131": {
+      "tab": "Performance",
+      "startRowIndex": 126,
+      "endRowIndex": 131,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A132:I136": {
+      "tab": "Performance",
+      "startRowIndex": 131,
+      "endRowIndex": 136,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A137:I141": {
+      "tab": "Performance",
+      "startRowIndex": 136,
+      "endRowIndex": 141,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A142:I146": {
+      "tab": "Performance",
+      "startRowIndex": 141,
+      "endRowIndex": 146,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A147:I151": {
+      "tab": "Performance",
+      "startRowIndex": 146,
+      "endRowIndex": 151,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A152:I156": {
+      "tab": "Performance",
+      "startRowIndex": 151,
+      "endRowIndex": 156,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A157:I161": {
+      "tab": "Performance",
+      "startRowIndex": 156,
+      "endRowIndex": 161,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A162:I166": {
+      "tab": "Performance",
+      "startRowIndex": 161,
+      "endRowIndex": 166,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A167:I171": {
+      "tab": "Performance",
+      "startRowIndex": 166,
+      "endRowIndex": 171,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A172:I176": {
+      "tab": "Performance",
+      "startRowIndex": 171,
+      "endRowIndex": 176,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A177:I181": {
+      "tab": "Performance",
+      "startRowIndex": 176,
+      "endRowIndex": 181,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A182:I186": {
+      "tab": "Performance",
+      "startRowIndex": 181,
+      "endRowIndex": 186,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A187:I191": {
+      "tab": "Performance",
+      "startRowIndex": 186,
+      "endRowIndex": 191,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A192:I196": {
+      "tab": "Performance",
+      "startRowIndex": 191,
+      "endRowIndex": 196,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!A197:I201": {
+      "tab": "Performance",
+      "startRowIndex": 196,
+      "endRowIndex": 201,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "'Performance'!K2:T6": {
+      "tab": "Performance",
+      "startRowIndex": 1,
+      "endRowIndex": 6,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K7:T11": {
+      "tab": "Performance",
+      "startRowIndex": 6,
+      "endRowIndex": 11,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K12:T16": {
+      "tab": "Performance",
+      "startRowIndex": 11,
+      "endRowIndex": 16,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K17:T21": {
+      "tab": "Performance",
+      "startRowIndex": 16,
+      "endRowIndex": 21,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K22:T26": {
+      "tab": "Performance",
+      "startRowIndex": 21,
+      "endRowIndex": 26,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K27:T31": {
+      "tab": "Performance",
+      "startRowIndex": 26,
+      "endRowIndex": 31,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K32:T36": {
+      "tab": "Performance",
+      "startRowIndex": 31,
+      "endRowIndex": 36,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K37:T41": {
+      "tab": "Performance",
+      "startRowIndex": 36,
+      "endRowIndex": 41,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K42:T46": {
+      "tab": "Performance",
+      "startRowIndex": 41,
+      "endRowIndex": 46,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K47:T51": {
+      "tab": "Performance",
+      "startRowIndex": 46,
+      "endRowIndex": 51,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K52:T56": {
+      "tab": "Performance",
+      "startRowIndex": 51,
+      "endRowIndex": 56,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K57:T61": {
+      "tab": "Performance",
+      "startRowIndex": 56,
+      "endRowIndex": 61,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K62:T66": {
+      "tab": "Performance",
+      "startRowIndex": 61,
+      "endRowIndex": 66,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K67:T71": {
+      "tab": "Performance",
+      "startRowIndex": 66,
+      "endRowIndex": 71,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K72:T76": {
+      "tab": "Performance",
+      "startRowIndex": 71,
+      "endRowIndex": 76,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K77:T81": {
+      "tab": "Performance",
+      "startRowIndex": 76,
+      "endRowIndex": 81,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K82:T86": {
+      "tab": "Performance",
+      "startRowIndex": 81,
+      "endRowIndex": 86,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K87:T91": {
+      "tab": "Performance",
+      "startRowIndex": 86,
+      "endRowIndex": 91,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K92:T96": {
+      "tab": "Performance",
+      "startRowIndex": 91,
+      "endRowIndex": 96,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K97:T101": {
+      "tab": "Performance",
+      "startRowIndex": 96,
+      "endRowIndex": 101,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K102:T106": {
+      "tab": "Performance",
+      "startRowIndex": 101,
+      "endRowIndex": 106,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K107:T111": {
+      "tab": "Performance",
+      "startRowIndex": 106,
+      "endRowIndex": 111,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K112:T116": {
+      "tab": "Performance",
+      "startRowIndex": 111,
+      "endRowIndex": 116,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K117:T121": {
+      "tab": "Performance",
+      "startRowIndex": 116,
+      "endRowIndex": 121,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K122:T126": {
+      "tab": "Performance",
+      "startRowIndex": 121,
+      "endRowIndex": 126,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K127:T131": {
+      "tab": "Performance",
+      "startRowIndex": 126,
+      "endRowIndex": 131,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K132:T136": {
+      "tab": "Performance",
+      "startRowIndex": 131,
+      "endRowIndex": 136,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K137:T141": {
+      "tab": "Performance",
+      "startRowIndex": 136,
+      "endRowIndex": 141,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K142:T146": {
+      "tab": "Performance",
+      "startRowIndex": 141,
+      "endRowIndex": 146,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K147:T151": {
+      "tab": "Performance",
+      "startRowIndex": 146,
+      "endRowIndex": 151,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K152:T156": {
+      "tab": "Performance",
+      "startRowIndex": 151,
+      "endRowIndex": 156,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K157:T161": {
+      "tab": "Performance",
+      "startRowIndex": 156,
+      "endRowIndex": 161,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K162:T166": {
+      "tab": "Performance",
+      "startRowIndex": 161,
+      "endRowIndex": 166,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K167:T171": {
+      "tab": "Performance",
+      "startRowIndex": 166,
+      "endRowIndex": 171,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K172:T176": {
+      "tab": "Performance",
+      "startRowIndex": 171,
+      "endRowIndex": 176,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K177:T181": {
+      "tab": "Performance",
+      "startRowIndex": 176,
+      "endRowIndex": 181,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K182:T186": {
+      "tab": "Performance",
+      "startRowIndex": 181,
+      "endRowIndex": 186,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K187:T191": {
+      "tab": "Performance",
+      "startRowIndex": 186,
+      "endRowIndex": 191,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K192:T196": {
+      "tab": "Performance",
+      "startRowIndex": 191,
+      "endRowIndex": 196,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'Performance'!K197:T201": {
+      "tab": "Performance",
+      "startRowIndex": 196,
+      "endRowIndex": 201,
+      "startColumnIndex": 10,
+      "endColumnIndex": 20
+    },
+    "'RecipeCalc'!A2:B6": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 1,
+      "endRowIndex": 6,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
+    "'RecipeCalc'!A7:B11": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 6,
+      "endRowIndex": 11,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
+    "'RecipeCalc'!A12:B16": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 11,
+      "endRowIndex": 16,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
+    "'RecipeCalc'!A17:B21": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 16,
+      "endRowIndex": 21,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
+    "'RecipeCalc'!A22:B26": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 21,
+      "endRowIndex": 26,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
+    "'RecipeCalc'!A27:B31": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 26,
+      "endRowIndex": 31,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
+    },
+    "'RecipeCalc'!A32:B33": {
+      "tab": "RecipeCalc",
+      "startRowIndex": 31,
+      "endRowIndex": 33,
+      "startColumnIndex": 0,
+      "endColumnIndex": 2
     }
   },
   "columns": [
