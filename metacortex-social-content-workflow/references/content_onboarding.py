@@ -13,7 +13,7 @@ try:
 except ModuleNotFoundError:
     from schedule_reconcile import reconcile,ROLE_SETS
 
-from content_setup_contract import FREQUENCY,READY,BUILT,WORKSPACE,CONSENT,rehearsal_reply,consent_question,is_consent_question
+from content_setup_contract import RETRO_INVITE,FREQUENCY,READY,BUILT,WORKSPACE,CONSENT,rehearsal_reply,consent_question,is_consent_question
 REPORTING=reporting_question([])
 
 def brand_question(current_merchant=None):
@@ -316,5 +316,5 @@ class FreshSetup:
         result['reply']=validate_owner_reply(READY,stage=s['stage'],consent_recorded=s['consent'])
         # Owner adapter emits this one-line setup reminder before the final READY
         # response, with no extra owner turn and no change to the delivery choice.
-        if notice:result['notices']=[notice]
+        result['notices']=([notice] if notice else [])+[RETRO_INVITE]
         return result
