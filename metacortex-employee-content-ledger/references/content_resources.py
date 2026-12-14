@@ -14,6 +14,14 @@ SCHEDULES_RANGE = 'ContentSchedules'
 EVENTS_RANGE = 'ContentEvents'
 MEDIA_RANGE = 'ContentMedia'
 ARCHIVE_RANGE = 'ContentArchive'
+RECIPE_RANGE = 'ContentRecipe'
+PERFORMANCE_RANGE = 'ContentPerformance'
+RECIPE_CALC_RANGE = 'ContentRecipeCalc'
+RECIPE_KEYS_RANGE = 'ContentRecipeKeys'
+PERFORMANCE_LEFT_RANGE = 'ContentPerformanceLeft'
+PERFORMANCE_RIGHT_RANGE = 'ContentPerformanceRight'
+PERFORMANCE_COLUMNS = ('post_id','published_at','pillar','hook','image_format','art_style','slot','hashtag','impressions','events','source','collected_at','gap','run_mode','work_id','like_count','retweet_count','reply_count','quote_count','bookmark_count')
+RECIPE_ROLES = {'planner','writer','studio'}
 # One column source for schemas, role write plans, A1 transport and operations.
 COLUMNS = ('slot','doc_id','work_id','revision','state','state_version',
            'claim_role','claim_actor','claim_token','lease_until','attempts',
@@ -118,6 +126,12 @@ def range_table():
         EVENTS_RANGE: ('事件', 0, None, 0, 18),
         MEDIA_RANGE: ('媒体回执', 0, None, 0, 15),
         ARCHIVE_RANGE: ('归档', 0, None, 0, 4),
+        RECIPE_RANGE: ('Recipe', 1, 36, 0, 13),
+        PERFORMANCE_RANGE: ('Performance', 1, 201, 0, 20),
+        PERFORMANCE_LEFT_RANGE: ('Performance', 1, 201, 0, 9),
+        PERFORMANCE_RIGHT_RANGE: ('Performance', 1, 201, 10, 20),
+        RECIPE_CALC_RANGE: ('RecipeCalc', 1, 33, 0, 20),
+        RECIPE_KEYS_RANGE: ('RecipeCalc', 1, 33, 0, 2),
     }
     for slot in range(1, 13):
         for part, (start, end) in {'order': (0, len(COLUMNS)), 'tail': (COLUMN_INDEX['draft_ref'], len(COLUMNS)), **WORKER_PARTS}.items():
@@ -126,6 +140,24 @@ def range_table():
                        startColumnIndex=sc, endColumnIndex=ec)
             for name, (tab, sr, er, sc, ec) in rows.items()}
 
+
+def recipe_write_ranges():
+    """Literal Google A1 blocks, also the exact allowed producer path values.
+
+    The producer can advance an offset without rewriting the start of a named
+    range. No extra named aliases or employee state permissions are introduced.
+    40 blocks per performance half +7 recipe +7 group-key blocks =94 values,
+    within native100; each block max5 rows,13cols,128scalars/cell ->49920 bytes.
+    """
+    result={}
+    for name in (RECIPE_RANGE,PERFORMANCE_LEFT_RANGE,PERFORMANCE_RIGHT_RANGE,RECIPE_KEYS_RANGE):
+        v=range_table()[name]
+        for start in range(v['startRowIndex'],v['endRowIndex'],5):
+            end=min(start+5,v['endRowIndex'])
+            a1="'%s'!%s%d:%s%d"%(v['tab'],chr(65+v['startColumnIndex']),start+1,chr(64+v['endColumnIndex']),end)
+            result[a1]=dict(tab=v['tab'],startRowIndex=start,endRowIndex=end,startColumnIndex=v['startColumnIndex'],endColumnIndex=v['endColumnIndex'])
+    assert len(result)==94 and len(result)<=NATIVE_ONE_OF_LIMIT
+    return result
 
 def named_range_requests(sheet_ids):
     """Owner-only sheets_batch_update_spreadsheet requests; never worker scope."""
@@ -141,7 +173,7 @@ def ranges_for(role, tool):
     if tool == 'sheets_get_values':
         return [GATE_RANGE, CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE, EVENTS_RANGE, MEDIA_RANGE] + [
             slot_range(s) for s in range(1, 13)
-        ] + ([ARCHIVE_RANGE] if role == 'ledger' else [])
+        ] + ([ARCHIVE_RANGE] if role == 'ledger' else []) + ([RECIPE_RANGE] if role in RECIPE_ROLES else [])
     if tool == 'sheets_update_values':
         # A/B and N are owner-only; precise two-cell writes only.
         return [slot_range(s, part) for s in range(1, 13) for part in WORKER_PARTS]
