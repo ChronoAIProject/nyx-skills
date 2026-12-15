@@ -9,7 +9,7 @@
 Edits here are NOT propagated back. Submit changes on Ornn.
 
 - Latest version: `2.2`
-- Last synced: `2026-12-15T21:01:44.701Z`
+- Last synced: `2026-12-15T22:01:44.349Z`
 
 ## Install
 
