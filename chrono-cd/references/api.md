@@ -40,8 +40,8 @@ needs no `org_id`.
   "redis": {"enabled": false, "instances": 0},
   "object_storage": {"enabled": false, "apps": 0},
   "otlp": {"enabled": false, "services": 0},
-  "slug": "0123456789",
-  "host_slug": "0123456789",
+  "slug": "EXAMPLE_SLUG",
+  "host_slug": "EXAMPLE_SLUG",
   "quota": {"cpu_request": "2", "memory_request": "4Gi", "pods": 10, "storage": "20Gi", "apps": 20},
   "usage": {"cpu_request": "200m", "memory_request": "256Mi", "pods": 2, "storage": "0", "apps": 1},
   "apps": 1,
@@ -60,7 +60,7 @@ the most apps the owner may have; it is checked only when an app is created.
 
 `otlp.enabled` reports the platform grant, `otlp.services` counts declared
 services even after revocation, and `otlp.max_services` gives the cap when
-enabled. On prod-sg select the staging or production organization by ID
+enabled. Select the staging or production organization by ID
 through the same `chrono-cd` service. Check grants separately.
 
 ## Projects and apps
@@ -77,10 +77,10 @@ Everything the caller can see. `scope` is optional.
 ```json
 {
   "personal": {
-    "owner_type": "person", "owner_slug": "0123456789", "host_slug": "0123456789",
+    "owner_type": "person", "owner_slug": "EXAMPLE_SLUG", "host_slug": "EXAMPLE_SLUG",
     "apps": [{
       "project": "store", "name": "blog",
-      "hostname": "blog-0123456789.apps.nyxid.ai", "url": "https://blog-0123456789.apps.nyxid.ai",
+      "hostname": "blog.example.com", "url": "https://blog.example.com",
       "services": [{"name": "web", "image": "ghcr.io/acme/blog:1.4.0", "replicas": 2}],
       "addons": ["mongodb"], "phase": "applied",
       "last_reconcile": {"at": "...", "ok": true, "revision": 7},
@@ -234,12 +234,12 @@ App view:
 ```json
 {
   "project": "store", "name": "shop",
-  "owner": "11111111-1111-4111-8111-111111111111", "owner_type": "person", "owner_slug": "0123456789",
-  "hostname": "shop-0123456789.apps.nyxid.ai", "url": "https://shop-0123456789.apps.nyxid.ai",
+  "owner": "11111111-1111-4111-8111-111111111111", "owner_type": "person", "owner_slug": "EXAMPLE_SLUG",
+  "hostname": "shop.example.com", "url": "https://shop.example.com",
   "spec": {"...": "the normalized spec, with image_digest per service"},
   "addons": {"mongodb": {"database": "...", "user": "...", "provisioned_at": "..."},
              "redis": {"state": "ready", "tier": "custom-pico", "replicas": 0, "maxmemory_policy": "noeviction",
-                       "endpoint": {"host": "10.58.0.4", "port": 6379}, "rotation": "none", "created_at": "...", "ready_at": "..."},
+                       "endpoint": {"host": "192.0.2.10", "port": 6379}, "rotation": "none", "created_at": "...", "ready_at": "..."},
              "object_storage": {"state": "ready", "base_url": "https://cdn.unidrop.io/acme/shop/", "bytes": 52428800, "objects": 214,
                                 "max_bytes": 2000000000, "max_objects": 10000, "suspended": false, "counted_at": "...", "created_at": "..."}},
   "secret_keys_present": {"shop-api": ["CLIENT_SECRET"]},
@@ -291,7 +291,18 @@ Values are never returned. A change restarts the service.
 
 ### Alerts
 
-**Before removing a channel**, remember that prod-sg uses Pub/Sub.
+Lark channels can set `title_template` and `summary_template` per app.
+For example, use `Staging {{app}}` and `Check {{service}} for {{rule}}`.
+The only tokens are `{{app}}`, `{{service}}` and `{{rule}}`. Unavailable values
+expand to empty text. Use single-line plain text without URLs, mentions,
+colons, slashes, embedded periods, angle or square brackets, control characters or other braces. These fields
+are readable app settings. Keep secrets out of them. Empty fields and empty
+or overlong expansions use the platform defaults. During an upgrade wait
+for all writers to support templates before saving them. The current channel
+settings apply when the card is rendered. Updating a channel list replaces it,
+so preserve existing channels and their secret references.
+
+**Before removing a channel**, check the delivery configuration.
 Removing a channel deletes its credentials. Removing the whole alerts
 block deletes every channel's credentials. To pause, PATCH
 `{"alerts":{"enabled":false}}` and keep the channels. If you re-add a
@@ -327,6 +338,20 @@ block beyond the platform cap gets `409 conflict`.
   above 1s for 10m. Both require 100 requests per 5m, scraped
   `http_requests_total` counters by `code` or classic
   `http_request_duration_seconds_bucket` histograms respectively.
+- Explicit HTTP rules select one service. Rate thresholds are percentages
+  (`http_5xx_rate`, `http_status_rate`). Latency thresholds are seconds
+  (`http_latency_p95`, `http_latency_percentile`). The `http_low_samples` rule
+  fires below a positive whole request count. Omit its `min_requests` or
+  set it to zero. Missing data is not a zero count. Set `http.status_code` (100–599, e.g. 429)
+  for `http_status_rate` or `http.percentile` (1–99, e.g. 99) for
+  `http_latency_percentile`. Initialize Prometheus counters for the selected
+  status at zero for each replica and label set. For OTLP, optionally set
+  `http.exclude_route` to an exact probe route such as `/api/healthz`.
+  Set `"http":{"source":"otlp"}` for a service declaring `otlp: {}` that
+  exports cumulative `http.server.request.duration` histograms in seconds
+  with `http.response.status_code`. Check the stored `_count` and `_bucket`
+  series and `service.name` before enabling. The default source is
+  `prometheus` and requires a `metrics` scrape. Automatic rules stay unchanged.
 - Up to 10 rules including managed presets. Each managed HTTP preset
   counts once. `spec.alerts.rules` lists explicit rules only. Each rule
   defaults to all channels unless its `channels` list selects a subset.
@@ -363,6 +388,33 @@ Use `rules` for the exact generated names and `inactive`, `pending` or
 `missing_secret` or `invalid_url`), `last_success_at` and `last_error`.
 An unsent channel may show `ok`. A mute suppresses messages while
 evaluation continues.
+
+### Read alert episodes
+
+Use ordinary app read access under `/api/v1/projects/PROJECT/apps/APP`.
+Append `org_id=ORG_UUID` to every organization request, including each
+page. Use the same internal scope for internal apps. Omit it for personal
+apps. A cursor or episode ID does not grant access.
+
+| GET path relative to the app | Result |
+|---|---|
+| `/alerts/episodes?state=firing` | Current `episodes` and an atomic `next_cursor`. The only supported state filter is `firing`, also the default. |
+| `/alerts/episodes/EPISODE_ID` | One `episode`. An unknown, expired or foreign ID returns 404. |
+| `/alerts/transitions?cursor=CURSOR&limit=50` | Ordered `events` with `event_id` and `episode`. Maximum 100 per page. Without a cursor, history starts at the oldest retained event. |
+
+Check `evaluation.state` and `evaluation.last_run_at` on each read. A stale
+or failed evaluation cannot establish recovery. Read the episode's `rule`,
+`service`, `state` and UTC window. A missing `observed` value differs from zero.
+`recovered` means the evaluated condition cleared. `ended` means administrative
+closure, for example rule removal. Mutes suppress delivery only.
+
+Start with the snapshot, then URL-encode its `next_cursor` as `cursor`.
+After processing each page, persist processed event IDs and the new cursor
+together per `app_id`. Deduplicate retries by `event_id`. If `has_more` is
+true, fetch the next page immediately. Otherwise resume polling later.
+Events and closed episodes are retained for 30 days. On 410
+`episode_cursor_expired`, report the gap and restart with a fresh snapshot.
+On 400, verify the cursor and app scope before retrying.
 
 ### Actions
 

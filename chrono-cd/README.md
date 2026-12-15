@@ -1,6 +1,6 @@
 # chrono-cd
 
-> Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, recommended alerts, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai.
+> Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, firing alerts, episode history, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai.
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `2.31`
-- Last synced: `2026-12-15T18:00:52.717Z`
+- Latest version: `2.32`
+- Last synced: `2026-12-15T18:59:42.658Z`
 
 ## Install
 

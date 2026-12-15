@@ -1,8 +1,8 @@
 ---
 name: chrono-cd
-description: Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, recommended alerts, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai.
+description: Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, firing alerts, episode history, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai.
 compatibility: Use a logged-in nyxid CLI or a NyxID proxy request tool with service chrono-cd. Secret-bearing calls require protected file or stdin input. Private packages require a classic GitHub token with read:packages.
-version: "2.31"
+version: "2.32"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -18,6 +18,10 @@ metadata:
 ---
 
 # Deploy an app with chrono-cd
+
+Examples use fictional resources and placeholders. Confirm the intended
+scope before running a command. Never include actual tenant identifiers,
+credentials, private endpoints or webhook URLs in shared examples.
 
 chrono-cd runs container images from GitHub Packages (`ghcr.io`) on the ChronoAI cluster
 and gives each app a public hostname `https://APP-SLUG.apps.nyxid.ai`, where SLUG is
@@ -59,7 +63,7 @@ If you have neither the CLI nor a proxy request tool that accepts `chrono-cd`, s
 plainly: the service has to be exposed to this agent in NyxID. Do not pretend a call
 was made.
 
-Use the same service `chrono-cd` on prod-sg for both staging and production.
+Use the same service `chrono-cd` for both staging and production.
 They are separate organizations. Verify the selected organization ID on every
 call and keep app names, credentials and grants scoped to it.
 
@@ -311,6 +315,8 @@ Method and path are the same for the CLI and the proxy tool; `...` stands for
 | the log of a pod's last crash | `GET .../logs?service=NAME&pod=POD&previous=true`; POD from `GET .../status` |
 | stored metrics and logs, any window | `GET .../telemetry/metrics`, `GET .../telemetry/logs`, see below |
 | test an alert destination | `POST .../alerts/channels/CHANNEL/test` sends a real message |
+| list firing alerts | `GET .../alerts/episodes?state=firing` |
+| follow alert changes | `GET .../alerts/transitions?cursor=CURSOR` |
 | inspect alert evaluation, rules and delivery | `GET .../status` and `GET .../alerts/mutes` |
 
 Deleting is irreversible: confirm with the user before the `DELETE`, and again before
@@ -354,10 +360,27 @@ PATCH `{"services":{"api":{"otlp":null}}}` to opt out. Revocation closes
 the path and leaves the spec intact. Remove the declaration before another
 update or request a fresh grant.
 
+## Read current alerts and follow changes
+
+Use an identity with read access to the app. Replace PROJECT, APP and
+ORG_UUID with the target values. For a personal app omit `&org_id=ORG_UUID`.
+
+```sh
+nyxid proxy request chrono-cd \
+  "api/v1/projects/PROJECT/apps/APP/alerts/episodes?state=firing&org_id=ORG_UUID" \
+  --output json
+```
+
+Read `evaluation.state` and `evaluation.last_run_at` first. If evaluation is
+`ok`, an empty `episodes` array means no active episodes at that evaluation.
+Use `GET .../status` for pending rules and channel delivery. A muted rule
+can still fire. To follow changes, poll `GET .../alerts/transitions` with
+the snapshot's `next_cursor` as `cursor`. See [the polling guide](references/api.md#read-alert-episodes).
+
 ## Set up Lark or Feishu alerts
 
 To pause, PATCH `{"alerts":{"enabled":false}}`. Removing a channel or
-the entire alerts block deletes the corresponding credentials on prod-sg.
+the entire alerts block deletes the corresponding credentials.
 Supply them again and test delivery if you restore the channel.
 
 Read the app first. The following example starts an app with no existing
@@ -547,8 +570,8 @@ the user's other app that has the domain, or says another app on the platform ha
 `409 quota_exceeded` is the owner's cap (3 for a person, 10 for an organization); `429`
 is the hourly bind limit.
 
-Example: the app's hostname is `todo-list-899d2882b4.apps.nyxid.ai` and the user wants
-`www.example.com`. They add `www.example.com CNAME todo-list-899d2882b4.apps.nyxid.ai`
+Example: the app's hostname is `todo-list.example.com` and the user wants
+`www.example.com`. They add `www.example.com CNAME todo-list.example.com`
 and you bind `www.example.com`. No TXT record is needed.
 
 Root domain on Cloudflare, step by step (tell the user these steps; bind `example.com`
@@ -557,7 +580,7 @@ first so the binding shows its `target` and, soon after, the TXT in `dns_records
 1. In Cloudflare, open the zone, then **DNS → Records**.
 2. Delete any existing A or AAAA record on the root (`@`). This replaces the old site.
 3. Add a **CNAME**: Name `@`, Target = the app's `target` shown by chrono-cd (for example
-   `todo-list-899d2882b4.apps.nyxid.ai`). Proxy grey or orange both work; with orange,
+   `todo-list.example.com`). Proxy grey or orange both work; with orange,
    see the SSL/TLS rule above.
 4. Add a **TXT**: Name `_chrono-cd`, Content = the value shown in `dns_records`
    (`chrono-cd-verification=...`). Keep it for as long as the domain is bound.
