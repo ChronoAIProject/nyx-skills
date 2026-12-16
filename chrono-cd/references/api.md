@@ -32,7 +32,7 @@ needs no `org_id`.
 
 ```json
 {
-  "subject": "11111111-1111-4111-8111-111111111111",
+  "subject": "EXAMPLE_OWNER_UUID",
   "owner_type": "person",
   "can_deploy": true,
   "autoscaling": false,
@@ -148,7 +148,7 @@ Service fields:
 | `health_path` | Default `/`. Must answer when the service is healthy. |
 | `replicas` | 0 to the owner's maximum (3 by default). Default 1. A service with a `pvc` volume runs 1. Leave out when using `autoscaling`. |
 | `autoscaling` | For CPU-only scaling, `autoscaling` must be `true` in `GET /account`. `{"min_replicas": 2, "max_replicas": 5, "cpu_utilization": 65}` in place of `replicas`. CPU-only scaling requires all three fields and accepts `cpu_utilization` from 50 to 90. Not with a `pvc` volume. Quota counts `max_replicas`. A `PATCH` that turns it on also sends `"replicas": null`; one that turns it off sends `"autoscaling": null` and a count. |
-| `autoscaling.metric` | With a metric autoscaling grant, declare `metrics` and add e.g. `"metric":{"name":"active_requests","average_per_pod":7}` to the replica range. CPU utilization is optional. The grant, owner cap and quota bound the range. |
+| `autoscaling.metric` | Requires metric autoscaling on this cluster and an eligible scope. Use `{"name":"active_requests","average_per_pod":7}` with `metrics` for Prometheus, or `{"source":"otlp","name":"example.requests.active","average_per_pod":7}` with an authorized `otlp` service. CPU is optional. Replica limits and quota still apply. |
 | `routes` | Path prefixes on the app hostname, unique across the app; longest prefix wins. Makes the service public. |
 | `expose` | `public` (routes), `internal` (reachable only by the owner's other services; default without routes), `none`. |
 | `env` | Plain variables, up to 60 keys unless another limit was set for the owner; 4 KiB each, 32 KiB in total. |
@@ -219,7 +219,7 @@ It takes no options:
 ```
 
 - At the account's `max_apps`: `409 quota_exceeded`. Platform full, or the owner's label
-  is reserved or taken: `409 conflict`. Not in an internal namespace on a remote cluster.
+  is reserved or taken: `409 conflict`.
 - Ready in seconds. Until `addons.object_storage.state` is `ready`, the services that read
   `addon_env.object_storage` are held back.
 - `addon_env.object_storage` has one field: `base_url`
@@ -234,13 +234,13 @@ App view:
 ```json
 {
   "project": "store", "name": "shop",
-  "owner": "11111111-1111-4111-8111-111111111111", "owner_type": "person", "owner_slug": "EXAMPLE_SLUG",
+  "owner": "EXAMPLE_OWNER_UUID", "owner_type": "person", "owner_slug": "EXAMPLE_SLUG",
   "hostname": "shop.example.com", "url": "https://shop.example.com",
   "spec": {"...": "the normalized spec, with image_digest per service"},
   "addons": {"mongodb": {"database": "...", "user": "...", "provisioned_at": "..."},
              "redis": {"state": "ready", "tier": "custom-pico", "replicas": 0, "maxmemory_policy": "noeviction",
-                       "endpoint": {"host": "192.0.2.10", "port": 6379}, "rotation": "none", "created_at": "...", "ready_at": "..."},
-             "object_storage": {"state": "ready", "base_url": "https://cdn.unidrop.io/acme/shop/", "bytes": 52428800, "objects": 214,
+                       "endpoint": {"host": "redis.example.invalid", "port": 6379}, "rotation": "none", "created_at": "...", "ready_at": "..."},
+             "object_storage": {"state": "ready", "base_url": "https://cdn.unidrop.io/EXAMPLE_LABEL/EXAMPLE_APP/", "bytes": 52428800, "objects": 214,
                                 "max_bytes": 2000000000, "max_objects": 10000, "suspended": false, "counted_at": "...", "created_at": "..."}},
   "secret_keys_present": {"shop-api": ["CLIENT_SECRET"]},
   "has_registry_credential": true,
@@ -338,6 +338,7 @@ block beyond the platform cap gets `409 conflict`.
   above 1s for 10m. Both require 100 requests per 5m, scraped
   `http_requests_total` counters by `code` or classic
   `http_request_duration_seconds_bucket` histograms respectively.
+- Use `service_changes` on one service. Omit both filters for all events. Use either `changes` (`rollouts` or `scaling`) or a nonempty `change_events` list with distinct entries from `rollout_started`, `rollout_completed`, `rollout_failed`, `scale_out` and `scale_in`. For example, `"change_events":["rollout_failed","scale_out","scale_in"]` keeps deadline failures and scaling notices. Remove any previous `changes` selector when switching. No initial notification.
 - Explicit HTTP rules select one service. Rate thresholds are percentages
   (`http_5xx_rate`, `http_status_rate`). Latency thresholds are seconds
   (`http_latency_p95`, `http_latency_percentile`). The `http_low_samples` rule
@@ -441,8 +442,8 @@ All under `.../addons/object_storage/`. `404` if the app does not declare the ad
     `image/avif`, `image/x-icon`, `image/svg+xml`, `font/woff2`, `font/woff`, `font/ttf`,
     `font/otf`, `text/css`, `text/javascript`, `application/json`,
     `application/manifest+json`, `text/plain`, `model/gltf-binary`, `application/wasm`,
-    `application/pdf`, `application/zip`, `application/octet-stream`. `text/html` is refused.
-  - `size`: exact bytes, at most 100 MB. `md5`: `openssl md5 -binary <file> | base64`.
+    `application/pdf`, `application/zip`, `application/octet-stream`, `video/mp4`. `text/html` is refused.
+  - `size`: exact bytes, at most the file cap (100 MB by default, subject to the owner override `max_object_bytes` and platform ceiling). `md5`: `openssl md5 -binary <file> | base64`.
   - `cache_control`: optional, default `public, max-age=300`. Allowed: `public`,
     `max-age=N`, `s-maxage=N`, `stale-while-revalidate=N`, `immutable`, `no-cache`,
     `no-store`, `must-revalidate`. Not `private`.
@@ -457,12 +458,34 @@ All under `.../addons/object_storage/`. `404` if the app does not declare the ad
   from the bucket. Send `{"replaced":["path"]}` after successful replacements to verify
   the generation and MD5 and purge those URLs immediately and again after six minutes.
 - `GET .../objects?prefix=&page_token=&limit=` (readers): `{"objects": [{"path", "size",
-  "content_type", "cache_control", "md5", "updated_at", "url"}], "next_page_token"}`.
+  "content_type", "cache_control", "md5", "updated_at", "url"}], "next_page_token", "max_object_bytes"}`. The last field gives the ordinary per-file byte limit (zero when disabled). MP4 has separate limits. Signing rechecks quota.
   `md5` is the base64-encoded digest from Google Cloud Storage, or an empty string
   when Google Cloud Storage supplies no MD5 digest.
 - `DELETE .../objects?path=<path>` or `?prefix=<prefix>` (writers): `204`; `404` for a
   missing path. The path can be uploaded again only after its cache time (5 minutes
   with the default).
+
+#### Public MP4 and resumable uploads
+
+Signed PUTs hold quota through expiry even after deletion. A matching file counts only once.
+
+New MP4 uploads are off by default. `501 object_mp4_disabled` (13027)
+refuses the entire batch. Send ordinary files separately. Existing sessions
+can still complete.
+
+Use a nonempty pre-encoded `video/mp4` with a new content-hashed name like
+`clips/demo.abc123.mp4`. Never replace. Both the file cap and 500,000,000-byte
+MP4 ceiling apply. Request one file with `"resumable":true` for a secret GCS
+session URL valid up to seven days. Do not log, share or commit the URL.
+PUT chunks with the supplied type and `Content-Range: bytes START-END/TOTAL`;
+use multiples of 256 KiB except for the last chunk. Probe after interruptions
+with an empty PUT and `Content-Range: bytes */TOTAL`. On 308 resume after
+the last byte in `Range` (start at zero if missing). Stop on 404/410.
+After 200/201, POST `.../uploads/complete` with
+`{"video":{"path":"clips/demo.abc123.mp4","size":9000000,"md5":"<base64 MD5>","generation":"<decimal generation>"}}`.
+Retry with the same values. A mismatch returns 409. The first recount after
+expiry releases unused reservations. Public GET supports 206 byte ranges;
+past EOF returns 416.
 
 ### `GET .../status`
 

@@ -1,5 +1,5 @@
 {
   "name": "chrono-cd",
-  "version": "2.32",
+  "version": "2.33",
   "description": "Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, firing alerts, episode history, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai."
 }

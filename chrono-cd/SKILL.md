@@ -2,7 +2,7 @@
 name: chrono-cd
 description: Deploy and operate a personal or organization app on ChronoAI through the NyxID chrono-cd service. Use for ghcr.io images, ports, routes, domains, quotas, secrets, MongoDB, Redis, object storage, rollouts, status, logs, PromQL, LogsQL, OTLP metrics and logs, Lark or Feishu alert setup and tests, firing alerts, episode history, log counts, mutes and recovery. Covers creation, updates, rollback, restart and deletion of apps under apps.nyxid.ai.
 compatibility: Use a logged-in nyxid CLI or a NyxID proxy request tool with service chrono-cd. Secret-bearing calls require protected file or stdin input. Private packages require a classic GitHub token with read:packages.
-version: "2.32"
+version: "2.33"
 license: Apache-2.0
 metadata:
   category: tool-based
@@ -325,7 +325,17 @@ Deleting is irreversible: confirm with the user before the `DELETE`, and again b
 ## Autoscale on your own metric
 
 Check `metric_autoscaling` in `GET /account` for the target scope. If it is disabled,
-ask the platform team for a metric autoscaling grant. Expose a Prometheus gauge from
+ask the platform team for a metric autoscaling grant.
+
+For an OTLP service, keep its existing `otlp` declaration. Set the metric to
+`{"source":"otlp","name":"example.requests.active","average_per_pod":7}`.
+Replace the example with a gauge exported by each replica, including zero
+when idle. Verify the exact instrument name, service and pod coverage first.
+Choose the target from measured per-replica capacity. Do not use a cumulative
+request count or a latency percentile. OTLP permission and metric scaling
+must both be available. The default source remains `prometheus`.
+
+For Prometheus, expose a gauge from
 the service's pods and add these service fields, using the port your image serves:
 
 ```json
@@ -681,12 +691,27 @@ in a service to get that base as a variable, ending in `/`.
 **Turn it on** with `"addons": {"object_storage": {}}` in the app's spec. The bucket is
 ready in seconds (`addons.object_storage.state` is `ready`).
 
+**Check an ordinary file before uploading.** Read the effective limit for the
+app that owns the files. Its organization may differ from the site owner.
+Replace the placeholders and omit `&org_id=ORG_UUID` for a personal app.
+
+```bash
+nyxid proxy request chrono-cd \
+  "api/v1/projects/PROJECT/apps/APP/addons/object_storage/objects?limit=1&org_id=ORG_UUID" \
+  --output json | jq -er '(.body // .).max_object_bytes | numbers | select(. >= 0 and . == floor)'
+```
+
+Compare the exact file size in bytes with `max_object_bytes`. Zero means uploads are disabled.
+If the value is missing or invalid, or the request fails, report that the
+limit is unknown. Check the
+remaining app bytes and file count separately. A grant for larger documents
+does not change the MP4 limit. The server checks each signing request.
+
 **Upload with the script.** Check first:
 
 - `nyxid` is logged in (`nyxid login`);
 - `curl` and `jq` are on the PATH. A stock Mac has no `jq`: `brew install jq`;
-- the scope: personal apps need no flag; an organization's app needs `--org <org_id>`;
-  an internal app needs `--org internal:<namespace>`.
+- the scope. Omit `--org` for a personal app. For an organization use `--org <org_id>`.
 
 Then run `bash scripts/upload.sh --project <project> --app <app> [--org <org_id>]
 [--prefix <folder>] [--replace] <dir-or-files>` from this skill's folder (an agent runs it with its
@@ -710,7 +735,21 @@ rename it (add a content hash) or delete it and retry after its cache time; the 
 files still go. The summary counts uploaded, skipped and failed files; the exit code is
 0 when every file is uploaded or already there.
 
-**Upload, in three steps:**
+**Public MP4 (draft).** New MP4 uploads are off by default. On
+`501 object_mp4_disabled`, tell the user that the platform has disabled
+new MP4 uploads. Existing sessions can still complete. Only upload video
+intended for public access. Use a
+pre-encoded, browser-compatible MP4 with a content hash in its name, for example
+`bash scripts/upload.sh --project shop --app web --prefix clips demo.abc123.mp4`.
+Use a new name for changed bytes, even with `--replace`. The file must be nonempty,
+within the app quota and the configured file limit (100 MB by default, never more
+than 500 MB for MP4). The helper uses an 8 MiB resumable transfer, queries GCS
+after interruptions and verifies completion. Embed the printed URL as the
+`src` of a `<video controls preload="metadata">` element. There is no transcoding.
+Session URLs are credentials for up to seven days. Never print, share, persist
+or commit them. See [the API](references/api.md#public-mp4-and-resumable-uploads).
+
+**Ordinary signed uploads, in three steps:**
 
 1. Ask for links: `POST api/v1/projects/<project>/apps/<app>/addons/object_storage/uploads`
    with each file's `path`, `size`, `content_type`, `md5` (base64) and, if wanted,
@@ -778,7 +817,7 @@ that URL, ending in `/`.
 **End to end (Vite):**
 
 ```bash
-ASSET_BASE=https://cdn.unidrop.io/acme/shop/ npm run build
+ASSET_BASE=https://cdn.unidrop.io/EXAMPLE_LABEL/EXAMPLE_APP/ npm run build
 bash scripts/upload.sh --project shop --app web --prefix assets dist/assets
 # then build and deploy the app image with dist/index.html, and open the page
 ```

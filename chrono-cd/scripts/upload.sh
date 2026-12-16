@@ -13,7 +13,8 @@ set -euo pipefail
 umask 077
 
 readonly MAX_FILES_PER_REQUEST=100
-readonly MAX_FILE_BYTES=100000000
+readonly MAX_VIDEO_BYTES=500000000
+readonly CHUNK_BYTES=8388608
 readonly IMMUTABLE="public, max-age=31536000, immutable"
 
 # --_put DIR INDEX: one upload, run by xargs. The link stays inside DIR/put/INDEX.cfg,
@@ -42,7 +43,7 @@ are not followed.
 Options:
   --project <name>   the project (required)
   --app <name>       the app with the object storage add-on (required)
-  --org <org_id>     act for an organization, or the internal scope (internal:<ns>)
+  --org <org_id>     act for an organization
   --prefix <path>    put every file under this folder in the app's storage
   --replace          replace changed files at existing, eligible paths
   --no-immutable     give every file the 5-minute default cache time
@@ -57,6 +58,8 @@ Uploads are create-only by default. Running it again is safe: a file already the
 same path, size and type is skipped; one whose path exists with other content is
 reported and left out, and the rest still go. A name deleted within its cache time
 is refused. Use --replace to update changed short-lived files.
+Use a content-hashed name such as demo.abc123.mp4 for a pre-encoded public MP4.
+Videos are create-only and use resumable 8 MiB chunks. Retries use the GCS offset.
 
 Needs nyxid (logged in), curl, jq, base64, and openssl or md5sum or md5.
 EOF
@@ -142,6 +145,7 @@ content_type() {
 	pdf) echo application/pdf ;;
 	zip) echo application/zip ;;
 	bin) echo application/octet-stream ;;
+	mp4) echo video/mp4 ;;
 	esac
 }
 
@@ -201,7 +205,10 @@ add_file() {
 	ct=$(content_type "$rel")
 	if [[ -z "$ct" ]]; then refused+=("$path: this file type is not allowed") && return; fi
 	size=$(($(wc -c <"$local_file")))
-	if ((size > MAX_FILE_BYTES)); then refused+=("$path: larger than 100 MB ($size bytes)") && return; fi
+	if [[ "$ct" == video/mp4 ]]; then
+		if ! hashed "${path##*/}"; then refused+=("$path: use a content-hashed MP4 name") && return; fi
+		if ((size < 1 || size > MAX_VIDEO_BYTES)); then refused+=("$path: MP4 must be 1 to $MAX_VIDEO_BYTES bytes") && return; fi
+	fi # The server applies the owner-specific limit to ordinary files.
 	local p
 	for p in ${f_path[@]+"${f_path[@]}"}; do
 		if [[ "$p" == "$path" ]]; then refused+=("$path: named twice") && return; fi
@@ -234,7 +241,7 @@ done
 if ((${#refused[@]} > 0)); then
 	printf 'upload: refused before asking for any link:\n' >&2
 	printf '  %s\n' "${refused[@]}" >&2
-	printf 'Allowed: png jpg jpeg gif webp avif ico svg woff2 woff ttf otf css js mjs cjs json map webmanifest txt glb wasm pdf zip bin; HTML is never allowed.\n' >&2
+	printf 'Allowed: png jpg jpeg gif webp avif ico svg woff2 woff ttf otf css js mjs cjs json map webmanifest txt glb wasm pdf zip bin mp4; HTML is never allowed.\n' >&2
 	exit 1
 fi
 n=${#f_path[@]}
@@ -438,6 +445,7 @@ jq -n -R -r --argjson replace "$replace" --slurpfile ex "$tmp/objects.jsonl" '
 	| inputs | select(length > 0) | split("\t") | . as [$i, $p, $s, $t, $h]
 	| $m[$p] as $o
 	| if $o == null then "\($i)\tnew\t-"
+	  elif $t == "video/mp4" and ($o.md5 != $h or $o.content_type != $t or $o.size != ($s | tonumber)) then "\($i)\tdiffers\tvideo metadata or checksum differs"
 	  elif $replace and ($o.md5 // "") == "" and $o.size == ($s | tonumber) then "\($i)\tunknown\t-"
 	  elif $replace and $o.md5 == $h then "\($i)\tsame\t-"
 	  elif $o.size == ($s | tonumber) and $o.content_type == $t
@@ -452,6 +460,7 @@ for ((i = 0; i < n; i++)); do
 	note+=("")
 done
 to_sign=()
+videos=()
 replacing=()
 while IFS=$'\t' read -r i verdict what; do
 	replacing[i]=false
@@ -462,7 +471,7 @@ while IFS=$'\t' read -r i verdict what; do
 		note[i]="stored checksum unavailable for an equal-size file"
 		;;
 	differs)
-		if $replace; then
+		if $replace && [[ "${f_type[i]}" != video/mp4 ]]; then
 			replacing[i]=true
 			to_sign+=("$i")
 			continue
@@ -470,7 +479,7 @@ while IFS=$'\t' read -r i verdict what; do
 		status[i]=failed
 		note[i]="exists with different content ($what); files cannot be overwritten: rename it (e.g. add a content hash) or delete it and retry after its cache time"
 		;;
-	*) to_sign+=("$i") ;;
+	*) if [[ "${f_type[i]}" == video/mp4 ]]; then videos+=("$i"); else to_sign+=("$i"); fi ;;
 	esac
 done <"$tmp/verdicts.tsv"
 rm -f "$tmp/objects.jsonl" "$tmp/local.tsv" "$tmp/verdicts.tsv"
@@ -487,6 +496,64 @@ complete() {
 	printf 'upload: completion failed\n' >&2
 	return 1
 }
+
+upload_video() {
+	local i=$1 size=${f_size[$1]} path=${f_path[$1]} md5=${f_md5[$1]}
+	local body code pos=0 end range next generation retries=0 probe=false
+	local chunk=$tmp/chunk cfg=$tmp/put/video.cfg
+	body=$(jq -nc --arg p "$path" --argjson s "$size" --arg h "$md5" --arg cc "${f_cc[i]}" \
+		'{files:[{path:$p,size:$s,md5:$h,content_type:"video/mp4",cache_control:$cc,resumable:true}]}') || return 1
+	call "$tmp/video.json" "$api/addons/object_storage/uploads$query" --method POST --data "$body" || return 1
+	jq -er --arg p "$path" '
+		.uploads[0] | select(.path==$p and .method=="PUT" and .resumable==true and .headers["Content-Type"]=="video/mp4")
+		| .url | select(startswith("https://storage.googleapis.com/upload/") and contains("upload_id="))
+		| "proto = \"=https\"\nheader = \"Content-Type: video/mp4\"\nurl = " + @json' \
+		<"$tmp/video.json" >"$cfg" 2>/dev/null || return 1
+	while ((retries < 4)); do
+		if $probe; then
+			range="*/$size"
+			: >"$chunk"
+		else
+			end=$((pos + CHUNK_BYTES - 1))
+			((end < size)) || end=$((size - 1))
+			range="$pos-$end/$size"
+			# The acknowledged offset need not fall on a chunk boundary. head
+			# closes the pipe on purpose; check the resulting byte count.
+			(set +o pipefail; tail -c "+$((pos+1))" <"${f_local[i]}" | head -c "$((end-pos+1))" >"$chunk") || return 1
+			(( $(wc -c <"$chunk") == end-pos+1 )) || return 1
+		fi
+		: >"$tmp/headers"
+		code=$(curl -q -K "$cfg" --silent --globoff --connect-timeout 15 --max-time 300 \
+			--upload-file "$chunk" --header "Content-Range: bytes $range" \
+			--dump-header "$tmp/headers" --output "$tmp/reply" --write-out '%{http_code}') || code=000
+		case "$code" in
+		200|201)
+			generation=$(jq -er '.generation | strings | select(test("^[1-9][0-9]*$"))' <"$tmp/reply" 2>/dev/null) || return 1
+			body=$(jq -nc --arg p "$path" --arg h "$md5" --argjson s "$size" --arg g "$generation" \
+				'{video:{path:$p,md5:$h,size:$s,generation:$g}}') || return 1
+			complete --data "$body" || return 1
+			return 0 ;;
+		308)
+			next=$(LC_ALL=C awk 'tolower($1)=="range:" {sub(/\r$/, "", $2); if ($2 !~ /^bytes=0-[0-9]+$/) exit 1; sub(/^bytes=0-/, "", $2); n=$2+1} END {printf "%.0f", n+0}' "$tmp/headers") || return 1
+			((next >= pos && next < size && next <= end+1)) || return 1
+			if ((next > pos)); then retries=0; else retries=$((retries+1)); fi
+			pos=$next
+			probe=false ;;
+		000|408|429|5??)
+			retries=$((retries+1))
+			probe=true
+			sleep "$retries" ;;
+		404|410) note[i]="session expired; retry after the reservation expires"; return 1 ;;
+		*) note[i]="resumable upload failed (HTTP $code)"; return 1 ;;
+		esac
+	done
+	return 1
+}
+
+for i in ${videos[@]+"${videos[@]}"}; do
+	note[i]="MP4 upload or verification failed"
+	if upload_video "$i"; then status[i]=uploaded; else status[i]=failed; fi
+done
 
 for ((start = 0; start < n_sign; start += MAX_FILES_PER_REQUEST)); do
 	end=$((start + MAX_FILES_PER_REQUEST))

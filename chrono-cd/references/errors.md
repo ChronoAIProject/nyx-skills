@@ -29,6 +29,7 @@ chrono-cd codes:
 | `redis_disabled` | 13022 | 501 | This deployment has the Redis add-on switched off; an app that declares `addons.redis` is refused and nothing is created. |
 | `object_storage_disabled` | 13023 | 501 | This deployment has the object storage add-on switched off; an app that declares `addons.object_storage` is refused, and the object storage file routes answer this too. |
 | `object_replace_disabled` | 13024 | 501 | Object replacement requires a configured Cloudflare purge token and zone. |
+| `object_mp4_disabled` | 13027 | 501 | New signed and resumable MP4 uploads are disabled. Existing uploads can still complete. |
 
 `conflict` (1004, 409) also answers a request that would add a MongoDB add-on when the
 platform-wide capacity for them is used up. It is not the owner's quota and a quota
