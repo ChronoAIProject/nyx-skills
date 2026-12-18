@@ -1,17 +1,17 @@
 ---
 name: metacortex-employee-content-publisher
 description: 建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。
-version: '1.42'
+version: '1.44'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.42
-  - metacortex-content-publisher-workflow@1.42
+  - metacortex-employee-goal-intake@1.9
+  - metacortex-company-facts-workflow@1.9
+  - metacortex-content-team-setup@1.44
+  - metacortex-content-publisher-workflow@1.44
 ---
 
 ## Overview
@@ -52,3 +52,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。
 
 真实发布回执按references/perf-recipe.md保留链接、时间、实际内容属性与perf引用；彩排不当已发指标，配方不改变发布门禁。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
