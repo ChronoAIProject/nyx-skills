@@ -1,17 +1,17 @@
 ---
 name: metacortex-employee-content-planner
 description: 建立一位选题员，只把线索变成可写的选题，自动交接成果并按你的选择汇报。
-version: '1.42'
+version: '1.43'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.42
-  - metacortex-content-planner-workflow@1.42
+  - metacortex-employee-goal-intake@1.8
+  - metacortex-company-facts-workflow@1.8
+  - metacortex-content-team-setup@1.43
+  - metacortex-content-planner-workflow@1.43
 ---
 
 ## Overview
@@ -52,3 +52,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。
 
 有本岗工作后按references/perf-recipe.md读ContentRecipe最新周配方；选题员和精简首岗写手在原名额/规则内按权重分配，五条约一条探索，perf元数据进本轮brief事件；写手/工作室优先采用且事实合规优先。缺失/读错/过期记recipe_gap并照旧，不拦接力，不改N或ContentGate。
+
+有本岗工作后先按references/workspace-v2.md读同一profile_doc_id；按cross-role-contract.md的c读取KnowledgeIndex/FAQIndex定位知识Doc与verified FAQ（来源J、状态M），写手把knowledge_id/faq_id/来源写本稿Doc来源；事实审稿独立重读。选题员从新知识出题，配方读取沿b。资料不可读记明确gap，不装私有技能。owner配置必须用workspace_operations.py的content_rules合并精确跨表GET，只扩只读，不扩任何PUT。
