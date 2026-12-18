@@ -8,9 +8,9 @@
 
 > 对老板的回复按onboarding-replies.md使用本阶段固定句；建好回接账号句，就绪回“彩排”句。
 
-完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；同意记录按当前setup_stage沿用。
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x保持production暂停，Google与内部彩排继续；同意记录按当前setup_stage沿用。
 
-> 先按connections-reporting.md核实X账号、发布员只读授权与真实汇报目的地；这是就绪硬门禁。
+> 先按connections-reporting.md核实Google及真实汇报目的地；X状态单独保存，失效不撤销Google。
 
 ## 从零开通分轮硬边界（先于下面授权说明）
 
@@ -29,7 +29,7 @@
 5. 完整分页读回到complete=true，逐项比较全部endpoint_ids、inputs、range、documentId、fileId、query/body和新revision；运行check_coverage及verify_setup，保存原生证据和本岗checkpoint，再处理下一岗。每个结果页/分片读一次并共享。
 6. **Google 完成屏障**：先完成全部岗位的 Google grant、完整 operations 载荷、分页读回和 checkpoint；保存完整 Google 成功集合后，才能进入下一步。Google 已通过的岗位不因后面的 X 步骤失败而撤销或重做。
 7. Google 屏障通过后，才用get_me实时核验已记录X账号；连接失效保留Google成功集合并停在发布员X待办。核验通过再按connections-reporting.md配置X连接：grant_subagent→GET /users/me的完整selection→set_agent_operations→完整读回，核对账号并保存publisher_x。用content_control.persist_x_account将get_me原始service_id/id/username写入ContentControl的verified_account，按CONTROL_COLUMNS生成位置并读回；各岗从同一记录派生账号。X失败时保留Google checkpoint，停在当前岗位；重试只从X步骤继续，不重做Google。
-8. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。全员通过后进入频率和汇报选择，再创建员工常规日程。
+8. 真实拒绝、revision冲突、缺项、结果不明或读回失败：核对此前成功岗位，保存失败断点并结束；重试从失败岗续做。真实action card按返回执行。Google全员通过后进入频率和汇报选择；X单独待恢复，再创建员工常规日程。
 
 bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用上述原生工具。
 
@@ -56,7 +56,7 @@ bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用�
 
 ### 范围预算与完整迁移
 
-只用content_resources.ranges_for生成：GET读取ContentGate、必要控制/日志和12个ContentOrderNN整槽；不再GET Tail/Identity/State/Claim/Lease/Attempts/Refs/Outcome分段名。所有写后核对、租约/认领核对都GET ContentOrderNN整槽，并保留input_binding，PUT仍分两格、State最后提交，不合并宽写。GET每岗18值（账房19），PUT84，append按岗位1–2；每个exact是单个值，每个one_of最多90（NyxID原生100，预留10），documentId/fileId等所有规则也递归核对。不可重复endpoint或拆成无输入限制的显式rules绕过上限。
+只用content_resources.ranges_for生成：GET读取ContentGate、必要控制/日志和12个ContentOrderNN整槽；不再GET Tail/Identity/State/Claim/Lease/Attempts/Refs/Outcome分段名。所有写后核对、租约/认领核对都GET ContentOrderNN整槽，并保留input_binding，PUT仍分两格、State最后提交，不合并宽写。GET每岗18值（账房19），PUT84，append按岗位1–2；每个exact是单个值，每个one_of最多100（NyxID原生上限），documentId/fileId等所有规则也递归核对。不可重复endpoint或拆成无输入限制的显式rules绕过上限。
 
 升级先暂停本团队运行入口，按call-budget.md读取或轻量核对各员工本Google连接的完整旧selection和revision，复用本轮证据。用migrate_operations按rulesByRole生成12槽完整集合，一次set_agent_operations(selection.expected_revision=刚读revision,all_operations=false,endpoint_ids=本岗全部必需端点,rules=[],inputs=完整生成值)替换；不与旧值取并集，不按当前03槽修补，不只修情报员。其他服务不动，旧Doc和业务记录不动。完整分页读回必须逐项等于生成值，包括全部range/documentId/fileId/query/body，并核对新revision；缺端点先补齐目录发现再整组提交，截断、冲突、部分保存或缺槽均不建班、不报完成。所有员工通过verify_setup后才恢复入口和安排班次。按已保存consent_evidence继续本阶段配置。
 
@@ -75,7 +75,7 @@ bootstrap_team_operations/FreshSetup是离线参考，真实服务配置使用�
 升级先读call-budget.md。全部旧载荷完整预检一次，替换复用它并携带expected_revision；替换后完整读回一次；同份结果直接用于所有门禁，不逐检查重读。已成功checkpoint必须含完整核对后保存的snapshot/revision/目标规则程序指纹；三者不变才用limit=1轻量核对，旧passed-only或任何变化必须完整分页。共享已解码结果；read_tool_result每个ref/part只读一次，不重取首片、不重放源写入。Role/Persona按profile-checkpoint.md核对写入成功凭据，精确pin仍真实读回，不因预算跳过。预算只按平台单次执行上限，估算须严格小于200，实际页/片/清理数量必须计入；两阶段已批准：升级只在第一阶段，回复后本轮结束；第二阶段轻量证明不变才清理和建at，变化即结束、另轮升级，不回退迁移。详见phases.md。
 
 
-X连接确认、发布员完整只读授权、真实汇报位置三项按connections-reporting.md；任何一项缺失不得报开通完成。
+X连接状态与真实汇报位置按connections-reporting.md保存；X待恢复不阻止其他配置。
 
 
 汇报选择硬规则：频率答复后必须问汇报，网页/API无频道也一样。NyxID手机推送及自身通知永远可用，默认建议可照抄“每天 21:00 NyxID 手机推送”，同时保留“不用汇报”，另列已连接且可投递的Telegram私聊或群。不以设备证据或频道发现结果跳过此问；等待老板明确选择再建员工自己的汇报安排，owner不给自己排汇报。详见connections-reporting.md。
@@ -87,3 +87,5 @@ X连接确认、发布员完整只读授权、真实汇报位置三项按connect
 账号登记门禁见control-account.md：开通用get_me原值写入ContentControl.verified_account并逐格读回；只有owner可写控制。常规排班前与第二阶段各只读核一次；本槽input_binding.account从同一记录派生。不能只留owner checkpoint，不能让工作室另问X授权。
 
 配方资源按perf-recipe.md、resource-table.json及work-orders.json同源建好：内容配方、表现收数及配方计算页；ContentGate、A:P与12槽不移动，公式页只由owner初始化。新开通在工作区初始化回合做；已有团队先独立资源迁移回合（含分片/重试不超200）保存checkpoint再结束，下一回合做现有升级；不把额外公式写塞进升级授权轮。各员工只按生成规则新增本岗配方只读，复盘员写权单独配置，不给任何人排班表写权。
+
+第二代四岗集成以role-setup.md为优先。X不可用只停X相关，不停Google或内部彩排；核实的账号可留作identity但status=unavailable，不伪造get_me成功。Google配置用workspace_operations.py的content_rules合并固定档案/知识/FAQ只读，写权限仍原槽不变。公司档案必须按workspace-v2同一份建立且填实际resource_bindings，不能只保留owner记忆。
