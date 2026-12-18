@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-fact-review-workflow
 description: 只查文案和图片中的事实与承诺，按文图同轮记录交给下一位。
-version: '1.42'
+version: '1.44'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-handoff-workflow@1.42
+  - metacortex-content-handoff-workflow@1.44
 ---
 
 ## Overview
@@ -46,3 +46,7 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
 
 最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。
+
+有本岗工作后先按references/workspace-v2.md读同一profile_doc_id；按cross-role-contract.md的c读取KnowledgeIndex/FAQIndex定位知识Doc与verified FAQ（来源J、状态M），写手把knowledge_id/faq_id/来源写本稿Doc来源；事实审稿独立重读。选题员从新知识出题，配方读取沿b。资料不可读记明确gap，不装私有技能。owner配置必须用workspace_operations.py的content_rules合并精确跨表GET，只扩只读，不扩任何PUT。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
