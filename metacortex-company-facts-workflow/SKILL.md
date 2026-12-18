@@ -1,14 +1,14 @@
 ---
 name: metacortex-company-facts-workflow
 description: 自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。
-version: '1.7'
+version: '1.8'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.7
+  - metacortex-google-workspace-records@1.8
 ---
 
 ## Overview
@@ -41,3 +41,5 @@ Produces: 客户资料区的公司档案、可用业务规则及待补事项。
 员工日常产物留业务记录，按老板开通时选择的时间汇报，也可不用汇报；不逐笔或逐帖主动给老板发消息。例外与答不了的问题记普通待办并告知“已记下，会有人跟进”，下一次汇报列给老板；未获决定不作规则外承诺。
 
 来宾遇到人工关卡只暂停该动作、记普通待办并收悉，不在来宾回合联系老板；未决项在所选汇报中列出，其他规则内工作继续。老板选不用汇报时仍留待办，供老板主动查看或以后开启汇报。
+
+公开第二代工作区以references/workspace-v2.md及cross-role-contract.md为唯一标准。owner在开通填同一profile_doc_id和0/1/4/5/7/8节：复盘覆盖与数据来源、X自身账号与同行、支柱配比、负责人和时区；已知资料自动填，缺项留待确认，不重复问已有答案。按specs复用唯一经营分析｜指标表（结果A:I）和建议表，知识库与巡检按同一spec建；不另建第一代档案或依赖私有技能。新岗位未开通只登记空资源，不加员工。只在五类人工关卡前问。
