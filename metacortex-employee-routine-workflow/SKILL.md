@@ -1,14 +1,14 @@
 ---
 name: metacortex-employee-routine-workflow
 description: 自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。
-version: '1.7'
+version: '1.8'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-nyxid-employee-setup@1.7
+  - metacortex-nyxid-employee-setup@1.8
 ---
 
 ## Overview
