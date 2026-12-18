@@ -1,6 +1,6 @@
 # metacortex-booking-availability-workflow
 
-> 自动办理有空位的预约并发预约码；写后重读人数，超额追加补偿事件，取消改约凭预约码加称呼。
+> 重复预约入口已停用；预约由当前接待流程统一执行。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.7`
-- Last synced: `2026-12-18T12:00:36.166Z`
+- Latest version: `1.9`
+- Last synced: `2026-12-18T13:04:57.704Z`
 
 ## Install
 
