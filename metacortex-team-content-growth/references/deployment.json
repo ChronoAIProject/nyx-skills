@@ -6,13 +6,13 @@
   "installedOn": "distinct-specialist-agents",
   "coordinator": "setup-only-owner-nyxbot",
   "imageRequired": true,
-  "runtimeStatus": "blocked-platform-bug: NyxID#3104",
+  "runtimeStatus": "blocked-platform-bug: 平台能力限制",
   "automaticInstallAllowedNow": false,
   "members": [
     {
       "role": "writer",
       "root": "metacortex-employee-content-writer",
-      "version": "1.42",
+      "version": "1.43",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -26,12 +26,12 @@
       ],
       "closureCount": 7,
       "skillId": "e28a696f-c179-4a76-ab29-590ea02527e9",
-      "sha256": "5aa9721e3c0904c54b1185ccfa1a9fdfa1668215206633031e51fcf01fdd0793"
+      "sha256": "17d006c794cd7ea25ee733d549c3b34938f951b3619cb945addb59d6ac9f846b"
     },
     {
       "role": "reviewer",
       "root": "metacortex-employee-content-reviewer",
-      "version": "1.42",
+      "version": "1.43",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -45,12 +45,12 @@
       ],
       "closureCount": 7,
       "skillId": "f8f76239-4a1d-4951-8e4d-80f48cd113bc",
-      "sha256": "5f80c67f23d26734e0f5b9e758f40109dc47140280861865cb1cb44ebd6a4c54"
+      "sha256": "4fefb6e716c0b949c54c429ea567c3a0a5cc87a7b1a9c8e68da4417b30f90666"
     },
     {
       "role": "studio",
       "root": "metacortex-employee-content-studio",
-      "version": "1.42",
+      "version": "1.43",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -65,12 +65,12 @@
       ],
       "closureCount": 8,
       "skillId": "796affc8-1a2f-4cd1-88b3-369406628992",
-      "sha256": "9d6d1322ac1c9ecf588319efed2ae4631828af6f54780a9c3a18e89f4f8f8794"
+      "sha256": "b108c040ad26a6a2a9839d81ed3086f49d2ecf8578658039c81a1e7eaf3cf2d7"
     },
     {
       "role": "publisher",
       "root": "metacortex-employee-content-publisher",
-      "version": "1.42",
+      "version": "1.43",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -85,14 +85,14 @@
       ],
       "closureCount": 8,
       "skillId": "0d72c8db-49ca-4fd4-96d6-48683fb55ab4",
-      "sha256": "85d652d20a13e9143d9be26ec2d3196ebdbfd4ff3dddc15d07509ec0243ed9b1"
+      "sha256": "b0db7b794ab8b666f6d042a187166edade8e52d28b3b554b509cd49886233ec2"
     },
     {
       "role": "brand-watch",
       "root": "metacortex-employee-brand-watch",
-      "version": "1.7",
+      "version": "1.8",
       "skillId": "28c452d6-1e93-41f5-a82d-17e0b83b6f89",
-      "sha256": "d0ab91d26d1ce4bc273bef2f4ae7f32999a2952b9780ea5af600814726262946",
+      "sha256": "2bf85ea3f7ca6e9e33628d413f8376e8e62923406d56b752a82cfdff00d7bebc",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -124,11 +124,11 @@
   ],
   "coordinatorClosureCount": 11,
   "platformBlocker": {
-    "issue": "NyxID#3104",
+    "issue": "平台能力限制",
     "status": "OPEN",
     "required": "deployed-fix-and-live-post"
   },
-  "imageRuntime": "chrono-sandbox-via-nyxid",
+  "imageRuntime": "nyxid-hosted-media-via-nyxid",
   "readinessChecks": [
     "platform-fix-deployed",
     "sandbox-identity-and-connections",
