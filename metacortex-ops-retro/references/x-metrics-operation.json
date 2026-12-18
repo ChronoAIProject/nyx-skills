@@ -2,7 +2,7 @@
   "operation": "get_user_tweets",
   "method": "GET",
   "path": "/users/{id}/tweets",
-  "source": "example-company actual OpenAPI,2026-12-14",
+  "source": "current connected catalog; resolve exact endpoint before configuration",
   "account_id": "replace-with-original-verified-account-id",
   "rules": {
     "get_user_tweets": {
@@ -16,8 +16,11 @@
         "max_results": {
           "required": true,
           "rule": {
-            "type": "exact",
-            "value": "100"
+            "type": "one_of",
+            "values": [
+              "20",
+              "100"
+            ]
           }
         },
         "tweet.fields": {

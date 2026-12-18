@@ -58,7 +58,42 @@ def supporting_rules(role,workspace):
    rules['sheets_get_values']['path']['spreadsheetId']=ONE(cross['sheet_ids']+[workspace['content_id']])
    rules['sheets_get_values']['path']['range']=ONE(cross['ranges']+recipe['sheets_get_values']['path']['range']['values'])
   rules['sheets_append_values']=row_rule([workspace['metrics_id'],workspace['suggestions_id']],['RetroWeekly','RetroRuns','RetroSuggestions','RetroReports','RetroLogs'],18,append=True)
+ if role=='ops-retro':
+  extra=['RetroXBench','RetroXBenchStats','RetroXBenchState','RetroXBenchCurrent']
+  rules['sheets_get_values']['path']['range']=ONE(rules['sheets_get_values']['path']['range']['values']+extra)
+  rules['sheets_get_values']['query']['valueRenderOption']={'required':False,'rule':EXACT('UNFORMATTED_VALUE')}
+  # Three short records at once:18×192×3×6=62208 bytes, plus JSON <65536.
+  # Every cell is an index: URL<=128, metric/range/period<=128, one-sentence
+  # suggestion<=192; the complete report/conditions live in its linked Doc.
+  rules['sheets_append_values']=row_rule([workspace['metrics_id'],workspace['suggestions_id']],['RetroWeekly','RetroRuns','RetroSuggestions','RetroReports','RetroLogs','RetroXBench'],18,append=True,chars=192)
+  rules['sheets_append_values']['body']['properties']['values']['max_items']=3
+  report=workspace['report_slot_doc_id'];cursors=workspace.get('retro_cursor_doc_ids',[])
+  readable=docs+[report]+cursors
+  rules['docs_get_document']={'path':{'documentId':ONE(readable)},'query':{'fields':{'required':True,'rule':ONE(['documentId,revisionId,body(content),namedRanges','revisionId,namedRanges','revisionId,body(content(endIndex))'])},'suggestionsViewMode':{'required':True,'rule':EXACT('SUGGESTIONS_INLINE')}}}
+  # One report:summary640+11 role findings×64+3 improvements×256+sources512
+  # +gaps320+headings128=3072 characters. Cursor state is bounded to one peer
+  # per Doc:pagination512+20 IDs×32+request refs512+context512<3072.
+  pos={'type':'integer','minimum':1,'maximum':8192}
+  text=lambda n:{'type':'string','max_length':n}
+  obj=lambda p,required=None:{'type':'object','properties':p,'required':list(p) if required is None else required}
+  edits={'insertText':obj({'location':obj({'index':EXACT(1)}),'text':text(3072)}),
+   'deleteContentRange':obj({'range':obj({'startIndex':pos,'endIndex':pos})}),
+   'createNamedRange':obj({'name':text(160),'range':EXACT({'startIndex':1,'endIndex':2})}),
+   'deleteNamedRange':obj({'namedRangeId':text(128)})}
+  rules['docs_batch_update_document']={'path':{'documentId':ONE([report]+cursors)},'query':{},'body':obj({'requests':{'type':'array','max_items':2,'items':obj(edits,[])},'writeControl':obj({'requiredRevisionId':text(256)})})}
+  rules['drive_get_file']={'path':{'fileId':EXACT(report)},'query':{'fields':{'required':True,'rule':EXACT('id,version,modifiedTime')}}}
+  # name160=report prefix12+period24+business title<=120+separators4.
+  # Only this role's fixed report slot may be copied to its fixed archive.
+  rules['drive_copy_file']={'path':{'fileId':EXACT(report)},'query':{'fields':{'required':True,'rule':EXACT('id,name,parents,webViewLink')}},'body':obj({'name':text(160),'parents':EXACT([workspace['report_archive_folder_id']])})}
  for rule in rules.values():
   for v in rule['path'].values():
    if v['type']=='one_of' and len(v['values'])>100:raise ValueError('native100 values exceeded')
+ return rules
+
+def x_rules(account_id,peer_ids=()):
+ from content_recipe import producer_x_rules
+ rules=producer_x_rules(account_id,peer_ids)
+ # Own collection uses at most100 results; one peer page is20 posts. The
+ # Google append contract stores three short rows per request, not tweets.
+ rules['get_user_tweets']['query']['max_results']['rule']=ONE(['20','100'])
  return rules

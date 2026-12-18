@@ -1,4 +1,4 @@
-# 下周内容配方（Google，复盘 1.6）
+# 下周内容配方（第二代Google）
 
 每周一除原周报再产出配方，也可单独跑一次配方验收。既有复盘分析员承担，不向内容团队加人。存储全在商户Google，绝不读个人Auto-X/GitHub作为商户数据；程序参考不包含个人账号或固定商户ID。配方自动生效；改技能、流程、权限、配额、排班等仍只记建议表交老板。不得改建议状态。
 
@@ -29,3 +29,5 @@ ContentRecipe A2:F2写schema=content-perf-recipe/v1、适用周一、周日、�
 
 
 档案仅使用workspace-v2.md的0/5/7/8节。公开端点按当前目录解析，不依赖部署环境名称；Google核心不依赖可选计算服务。
+
+同行原始短记录与自动统计按x-bench.md，报告全文按report-storage.md。同一员工collect-own/collect-peer/report分阶段，不把三个阶段预算合在一轮。report仅在已读Google实际统计下写配方；同行未完整覆盖不启用该账号先验。

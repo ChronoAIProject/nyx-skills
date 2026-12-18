@@ -1,7 +1,7 @@
 ---
 name: metacortex-ops-retro
 description: 读取本公司员工成果，生成Google周报、改进建议和每周内容配方；核心功能不依赖计算沙箱。
-version: '1.8'
+version: '1.9'
 metadata:
   category: plain
   tag:
@@ -33,7 +33,7 @@ Produces: Google周报、建议、与内容团队共用的每周配方。
 
 ## Details
 
-owner只按references/role-setup.md开通本岗。员工每轮读取同一profile_doc_id，按references/workspace-v2.md的0/5/7/8节和references/cross-role-contract.md定位。先做collection.md收数，再按weekly-report.md写周报与sheet-storage.md保存，最后按perf-recipe.md生成本周一至周日适用的下周内容配方。核心周报、建议、配方不依赖外部计算服务；timings/signals/qa-sample/kappa等高级指标可选，不可用记gap不挡核心。
+owner先按references/role-setup.md，再按references/onboarding.md开通本岗固定报告与同行资源。员工每轮读取同一profile_doc_id，按references/workspace-v2.md的0/5/7/8节和references/cross-role-contract.md定位。同一员工按collection.md的collect-own/collect-peer/report三个阶段续做；同行统计按x-bench.md，完整周报按weekly-report.md与report-storage.md归档，再按perf-recipe.md生成本周一至周日适用的下周内容配方。核心周报、建议、配方不依赖外部计算服务；timings/signals/qa-sample/kappa等高级指标可选，不可用记gap不挡核心。
 
 必须真实读取a内容发布/Performance、d巡检记录、e经营结果；把读取的原始表ID/range/记录号写到自己的RetroRuns证据。没有产物就写缺口，不能冒称读取成功。所有路径/列从cross-role.json与schema.py取；BusinessResults只读，不另建“运营复盘指标表”。配方自动适用；流程建议状态保持提议，只有老板更改。只使用本公司授权Google及可用公开指标服务，不读私人仓库或私有技能。
 

@@ -7,11 +7,11 @@ spawn:
   task: null
 attach:
 - name: metacortex-ops-retro
-  version: '1.8'
+  version: '1.9'
 service_slugs:
 - api-google-workspace
 workspace_schema: company-workspace/v2
-operations_generator: workspace_operations.supporting_rules
+operations_generator: references/workspace_operations.supporting_rules
 runtime_resources:
 - profile_doc_id
 - faq_id
@@ -20,9 +20,16 @@ runtime_resources:
 - metrics_id
 - suggestions_id
 - content_id
+- report_slot_doc_id
+- report_archive_folder_id
+- retro_cursor_doc_ids
 schedule:
   agent: <actual-member-id>
-  instruction: 读同一档案及collection，实际消费a/d/e，写周报建议与ContentRecipe；不改经营结果或建议状态
+  phases:
+  - collect-own
+  - collect-peer
+  - report
+  instruction: 按本班phase和同一档案、collection、checkpoint执行；report实际消费a/d/e，写完整Google周报和ContentRecipe；不改经营结果或建议状态
   execution: specialist-direct-service-calls
 reporting:
   executor: <actual-member-id>

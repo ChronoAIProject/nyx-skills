@@ -1,0 +1,168 @@
+{
+  "spec_version": 1,
+  "extends": "retro-metrics.json",
+  "same_file_name": "经营分析｜指标表",
+  "add_only": true,
+  "tabs": [
+    {
+      "title": "XBench",
+      "rows": [
+        [
+          "account_id",
+          "post_id",
+          "published_at",
+          "pillar",
+          "hook",
+          "image_format",
+          "art_style",
+          "slot",
+          "hashtag",
+          "impressions",
+          "like_count",
+          "retweet_count",
+          "reply_count",
+          "quote_count",
+          "bookmark_count",
+          "source",
+          "page_ref",
+          "gap"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    },
+    {
+      "title": "XBenchCalc",
+      "rows": [
+        [
+          "account_id",
+          "dimension",
+          "value",
+          "mature_n",
+          "group_n",
+          "account_median_views",
+          "account_median_er",
+          "group_median_views",
+          "group_median_er",
+          "lift",
+          "eligible",
+          "weight",
+          "evidence",
+          "gap",
+          "raw_mature_n",
+          "batch_id"
+        ],
+        [
+          "=IF($Z$1=\"\",\"\",IFERROR(SORT(UNIQUE(QUERY({{XBench!$A$2:$A,ARRAYFORMULA(IF(XBench!$A$2:$A<>\"\",\"pillar\",\"\")),XBench!$D$2:$D,XBench!$Q$2:$Q,ARRAYFORMULA(IF(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0,XBench!$R$2:$R,\"coverage-pending\"))};{XBench!$A$2:$A,ARRAYFORMULA(IF(XBench!$A$2:$A<>\"\",\"hook\",\"\")),XBench!$E$2:$E,XBench!$Q$2:$Q,ARRAYFORMULA(IF(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0,XBench!$R$2:$R,\"coverage-pending\"))};{XBench!$A$2:$A,ARRAYFORMULA(IF(XBench!$A$2:$A<>\"\",\"image_format\",\"\")),XBench!$F$2:$F,XBench!$Q$2:$Q,ARRAYFORMULA(IF(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0,XBench!$R$2:$R,\"coverage-pending\"))};{XBench!$A$2:$A,ARRAYFORMULA(IF(XBench!$A$2:$A<>\"\",\"art_style\",\"\")),XBench!$G$2:$G,XBench!$Q$2:$Q,ARRAYFORMULA(IF(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0,XBench!$R$2:$R,\"coverage-pending\"))};{XBench!$A$2:$A,ARRAYFORMULA(IF(XBench!$A$2:$A<>\"\",\"slot\",\"\")),XBench!$H$2:$H,XBench!$Q$2:$Q,ARRAYFORMULA(IF(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0,XBench!$R$2:$R,\"coverage-pending\"))};{XBench!$A$2:$A,ARRAYFORMULA(IF(XBench!$A$2:$A<>\"\",\"hashtag\",\"\")),XBench!$I$2:$I,XBench!$Q$2:$Q,ARRAYFORMULA(IF(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0,XBench!$R$2:$R,\"coverage-pending\"))}},\"select Col1,Col2,Col3 where Col1 is not null and Col3 is not null and Col3 <> 'unknown' and Col4 starts with '\"&$Z$1&\":peer:' and Col5 is null\",0)),1,TRUE,2,TRUE,3,TRUE),\"\"))",
+          "",
+          "",
+          "=MAP(A2:A,LAMBDA(ac,IF(ac=\"\",\"\",IFERROR(SUMPRODUCT((XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0))),\"\"))))",
+          "=MAP(A2:A,B2:B,C2:C,LAMBDA(ac,dm,label,IF(ac=\"\",\"\",IFERROR(SUMPRODUCT((XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0))*((dm=\"pillar\")*(XBench!$D$2:$D=label)+(dm=\"hook\")*(XBench!$E$2:$E=label)+(dm=\"image_format\")*(XBench!$F$2:$F=label)+(dm=\"art_style\")*(XBench!$G$2:$G=label)+(dm=\"slot\")*(XBench!$H$2:$H=label)+(dm=\"hashtag\")*(XBench!$I$2:$I=label))),\"\"))))",
+          "=MAP(A2:A,LAMBDA(ac,IF(ac=\"\",\"\",IFERROR(MEDIAN(FILTER(IFERROR(VALUE(XBench!$J$2:$J),0),(XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0)))),\"\"))))",
+          "=MAP(A2:A,LAMBDA(ac,IF(ac=\"\",\"\",IFERROR(MEDIAN(FILTER(IFERROR((IFERROR(VALUE(XBench!$K$2:$K),0)+IFERROR(VALUE(XBench!$L$2:$L),0)+IFERROR(VALUE(XBench!$M$2:$M),0)+IFERROR(VALUE(XBench!$N$2:$N),0)+IFERROR(VALUE(XBench!$O$2:$O),0))/IFERROR(VALUE(XBench!$J$2:$J),0),0),(XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0)))),\"\"))))",
+          "=MAP(A2:A,B2:B,C2:C,LAMBDA(ac,dm,label,IF(ac=\"\",\"\",IFERROR(MEDIAN(FILTER(IFERROR(VALUE(XBench!$J$2:$J),0),(XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0))*((dm=\"pillar\")*(XBench!$D$2:$D=label)+(dm=\"hook\")*(XBench!$E$2:$E=label)+(dm=\"image_format\")*(XBench!$F$2:$F=label)+(dm=\"art_style\")*(XBench!$G$2:$G=label)+(dm=\"slot\")*(XBench!$H$2:$H=label)+(dm=\"hashtag\")*(XBench!$I$2:$I=label)))),\"\"))))",
+          "=MAP(A2:A,B2:B,C2:C,LAMBDA(ac,dm,label,IF(ac=\"\",\"\",IFERROR(MEDIAN(FILTER(IFERROR((IFERROR(VALUE(XBench!$K$2:$K),0)+IFERROR(VALUE(XBench!$L$2:$L),0)+IFERROR(VALUE(XBench!$M$2:$M),0)+IFERROR(VALUE(XBench!$N$2:$N),0)+IFERROR(VALUE(XBench!$O$2:$O),0))/IFERROR(VALUE(XBench!$J$2:$J),0),0),(XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0))*((dm=\"pillar\")*(XBench!$D$2:$D=label)+(dm=\"hook\")*(XBench!$E$2:$E=label)+(dm=\"image_format\")*(XBench!$F$2:$F=label)+(dm=\"art_style\")*(XBench!$G$2:$G=label)+(dm=\"slot\")*(XBench!$H$2:$H=label)+(dm=\"hashtag\")*(XBench!$I$2:$I=label)))),\"\"))))",
+          "=MAP(A2:A,F2:F,H2:H,LAMBDA(ac,baseline,groupvalue,IF(ac=\"\",\"\",IFERROR(groupvalue/baseline,\"\"))))",
+          "=MAP(A2:A,D2:D,E2:E,F2:F,G2:G,I2:I,J2:J,LAMBDA(ac,n,gn,baseline,er,ger,lift,IF(ac=\"\",\"\",AND(n>=5,gn>=5,baseline>0,lift>1,ger>=er))))",
+          "=MAP(A2:A,K2:K,LAMBDA(ac,eligible,IF(ac=\"\",\"\",IF(eligible,1.5,1))))",
+          "=MAP(A2:A,B2:B,C2:C,LAMBDA(ac,dm,label,IF(ac=\"\",\"\",IFERROR(INDEX(FILTER(XBench!$P$2:$P,(XBench!$A$2:$A=ac)*((REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*(XBench!$R$2:$R=\"\")*(IFERROR(VALUE(XBench!$J$2:$J),0)>0)*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))*(IFERROR(MATCH(XBench!$A$2:$A,$Z$5:$Z,0),0)>0))*((dm=\"pillar\")*(XBench!$D$2:$D=label)+(dm=\"hook\")*(XBench!$E$2:$E=label)+(dm=\"image_format\")*(XBench!$F$2:$F=label)+(dm=\"art_style\")*(XBench!$G$2:$G=label)+(dm=\"slot\")*(XBench!$H$2:$H=label)+(dm=\"hashtag\")*(XBench!$I$2:$I=label))),1),\"\"))))",
+          "=MAP(A2:A,D2:D,E2:E,LAMBDA(ac,n,gn,IF(ac=\"\",\"\",IF(n<5,\"mature sample below5\",IF(gn<5,\"group sample below5\",\"\")))))",
+          "=MAP(A2:A,LAMBDA(ac,IF(ac=\"\",\"\",IFERROR(SUMPRODUCT((XBench!$A$2:$A=ac)*(REGEXMATCH(XBench!$Q$2:$Q,\"^\"&$Z$1&\":peer:\"))*((IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)>=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-30)*(IFERROR(DATEVALUE(LEFT(XBench!$C$2:$C,10))+TIMEVALUE(MID(XBench!$C$2:$C,12,8)),0)<=(DATEVALUE(LEFT($Z$2,10))+IFERROR(TIMEVALUE(MID($Z$2,12,8)),0))-3))),\"\"))))",
+          "=MAP(A2:A,LAMBDA(ac,IF(ac=\"\",\"\",$Z$1)))"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 45
+      }
+    }
+  ],
+  "extra_cells": [
+    {
+      "tab": "XBenchCalc",
+      "startRowIndex": 0,
+      "startColumnIndex": 25,
+      "rows": [
+        [
+          "=IFERROR(INDEX(FILTER('收数记录'!A2:A,'收数记录'!C2:C=\"peer:complete\",('收数记录'!D2:D=\"ok\")+('收数记录'!D2:D=\"with-gaps\")),ROWS(FILTER('收数记录'!A2:A,'收数记录'!C2:C=\"peer:complete\",('收数记录'!D2:D=\"ok\")+('收数记录'!D2:D=\"with-gaps\"))),1),\"\")"
+        ],
+        [
+          "=IFERROR(INDEX(FILTER('收数记录'!E2:E,'收数记录'!A2:A=Z1,'收数记录'!C2:C=\"peer:complete\"),ROWS(FILTER('收数记录'!E2:E,'收数记录'!A2:A=Z1,'收数记录'!C2:C=\"peer:complete\")),1),\"\")"
+        ],
+        [
+          "=IFERROR(INDEX(FILTER('收数记录'!H2:H,'收数记录'!C2:C=\"peer:page\"),ROWS(FILTER('收数记录'!H2:H,'收数记录'!C2:C=\"peer:page\")),1),\"\")"
+        ],
+        [
+          ""
+        ],
+        [
+          "=IFERROR(FILTER('收数记录'!H2:H,'收数记录'!A2:A=Z1,'收数记录'!C2:C=\"peer:account-complete\",'收数记录'!D2:D=\"ok\"),\"\")"
+        ]
+      ]
+    },
+    {
+      "tab": "XBenchCalc",
+      "startRowIndex": 0,
+      "startColumnIndex": 27,
+      "rows": [
+        [
+          "account_id",
+          "post_id",
+          "published_at",
+          "pillar",
+          "hook",
+          "image_format",
+          "art_style",
+          "slot",
+          "hashtag",
+          "impressions",
+          "like_count",
+          "retweet_count",
+          "reply_count",
+          "quote_count",
+          "bookmark_count",
+          "source",
+          "page_ref",
+          "gap"
+        ],
+        [
+          "=IF($Z$3=\"\",\"\",IFERROR(FILTER(XBench!A2:R,XBench!Q2:Q=$Z$3),\"\"))"
+        ]
+      ]
+    }
+  ],
+  "named_ranges": [
+    {
+      "name": "RetroXBench",
+      "tab": "XBench",
+      "startRowIndex": 0,
+      "startColumnIndex": 0,
+      "endColumnIndex": 18
+    },
+    {
+      "name": "RetroXBenchStats",
+      "tab": "XBenchCalc",
+      "startRowIndex": 0,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    {
+      "name": "RetroXBenchState",
+      "tab": "XBenchCalc",
+      "startRowIndex": 0,
+      "startColumnIndex": 25,
+      "endColumnIndex": 26
+    },
+    {
+      "name": "RetroXBenchCurrent",
+      "tab": "XBenchCalc",
+      "startRowIndex": 0,
+      "startColumnIndex": 27,
+      "endColumnIndex": 45
+    }
+  ]
+}

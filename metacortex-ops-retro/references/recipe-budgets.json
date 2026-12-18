@@ -1,44 +1,155 @@
 {
-  "version": "1.6",
-  "limits": {
-    "toolCallsExclusive": 200,
-    "preloadBytesInclusive": 65536,
-    "requestBodyBytesInclusive": 65536
+  "limitExclusive": 200,
+  "scenarios": {
+    "shared-workspace-initialization": {
+      "costs": {
+        "catalog": 4,
+        "sourceReads": 18,
+        "sourceParts": 25,
+        "profileAndDirectories": 16,
+        "createSharedSheetsAndDocs": 16,
+        "headersNamedRangesAndFormulas": 20,
+        "readbacks": 22,
+        "resultParts": 24,
+        "finiteRetries": 12,
+        "checkpoint": 2
+      },
+      "calls": 159,
+      "passed": true
+    },
+    "content-build-eight": {
+      "costs": {
+        "sourceReadsAndParts": 45,
+        "previewsAndPins": 24,
+        "spawnWithRolePersona": 8,
+        "receiptCheckpoints": 8,
+        "skillReadbacksAndParts": 24,
+        "finiteRetries": 10,
+        "checkpoint": 2
+      },
+      "calls": 121,
+      "passed": true
+    },
+    "content-google-eight": {
+      "costs": {
+        "sourceReadsAndParts": 18,
+        "grants": 8,
+        "catalogAndOldSelections": 24,
+        "setSelections": 8,
+        "fullReadbackPagesAndParts": 64,
+        "sharedResourceCoverage": 8,
+        "finiteRetries": 12,
+        "checkpoint": 2
+      },
+      "calls": 144,
+      "passed": true
+    },
+    "supporting-role-build-and-connect": {
+      "costs": {
+        "sourceReadsAndParts": 20,
+        "createAndPin": 4,
+        "rolePersonaReceipt": 1,
+        "grantCatalogSet": 6,
+        "readbackPagesAndParts": 16,
+        "scheduleAndReadback": 4,
+        "finiteRetries": 4,
+        "checkpoint": 2
+      },
+      "calls": 57,
+      "passed": true
+    },
+    "knowledge-maintenance": {
+      "costs": {
+        "sourceReadsAndParts": 10,
+        "profileIndexAndInspectionRead": 5,
+        "sourceDocsAndParts": 16,
+        "knowledgeReadWriteReadback": 12,
+        "faqIndexReads": 4,
+        "faqAndIndexWritesAndReadbacks": 16,
+        "inspectionStartEndReadback": 4,
+        "resultParts": 16,
+        "finiteRetries": 8,
+        "checkpoint": 2
+      },
+      "calls": 93,
+      "passed": true
+    },
+    "business-analysis": {
+      "costs": {
+        "sourceReadsAndParts": 10,
+        "profileDefinitionsSourcesResults": 5,
+        "sourceDataAndParts": 30,
+        "approvedSuggestions": 2,
+        "threeMetricsWriteReadback": 6,
+        "threeSourcesWriteReadback": 6,
+        "resultParts": 8,
+        "finiteRetries": 6,
+        "checkpoint": 2
+      },
+      "calls": 75,
+      "passed": true
+    },
+    "retro-resource-extension-owner": {
+      "costs": {
+        "sourceReadsAndParts": 22,
+        "profileAndExistingSchema": 8,
+        "peerFormulaRequestsAndReadbackParts": 18,
+        "reportSlotArchiveAndPeerCursorDocs": 12,
+        "completeOperationsAndReadbackParts": 20,
+        "profileIndexWriteReadback": 6,
+        "schedulesAndReadback": 8,
+        "finiteRetries": 8,
+        "checkpoint": 2
+      },
+      "calls": 104,
+      "passed": true
+    },
+    "retro-own-metrics": {
+      "costs": {
+        "policyAndSourceParts": 15,
+        "receiptsAndResultParts": 10,
+        "ownTimelineAndResultParts": 8,
+        "performanceLeftRightWrites": 80,
+        "keysAndReadbackParts": 16,
+        "performanceFinalReadbackParts": 12,
+        "finiteRetries": 8,
+        "checkpoint": 4
+      },
+      "calls": 153,
+      "passed": true
+    },
+    "retro-one-peer-two-pages-of20": {
+      "costs": {
+        "policyAndSourceParts": 12,
+        "profileAndCursorReadParts": 8,
+        "peerTimelineTwoPagesAndParts": 6,
+        "peerShortRowsFourteenAppends": 14,
+        "currentPageAndResultParts": 10,
+        "pageMarkersAndAccountCompletion": 6,
+        "cursorWriteAndReadback": 8,
+        "finiteRetries": 8,
+        "checkpoint": 2
+      },
+      "calls": 74,
+      "passed": true
+    },
+    "retro-report-and-recipe": {
+      "costs": {
+        "policyAndSourceParts": 18,
+        "profileKnowledgeInspectionBusinessReadsAndParts": 18,
+        "completePeerCycleAndComputedStatsParts": 14,
+        "ownFormulaReadsAndParts": 12,
+        "weeklyAndRunRowsReadbacks": 8,
+        "recipeWritesAndFinalReadbackParts": 18,
+        "reportSlotWriteReadCopyRegisterClearAndParts": 20,
+        "threeSuggestionsAndReadback": 6,
+        "notice": 2,
+        "finiteRetries": 8,
+        "checkpoint": 2
+      },
+      "calls": 126,
+      "passed": true
+    }
   },
-  "recipeWorkerExtra": {
-    "read": 1,
-    "resultParts": 2,
-    "finiteRetry": 1
-  },
-  "retroRecipeTurn": {
-    "receiptReads": 2,
-    "receiptResultParts": 8,
-    "publicMetricsBatches": 2,
-    "metricResultParts": 4,
-    "performanceLeftRightWrites": 80,
-    "finiteRetries": 8,
-    "groupKeyWrites": 7,
-    "formulaReads": 2,
-    "formulaResultParts": 8,
-    "recipeWrites": 9,
-    "finalReadback": 1,
-    "readbackParts": 8,
-    "checkpoint": 2,
-    "weeklyReportAndNotice": 20,
-    "policyAndRulesSourceReads": 3,
-    "policyAndRulesSourceResultParts": 8
-  },
-  "formulaInitMaxRequestBytes": 23772,
-  "existingTeamResourceMigration": {
-    "schemaDiscover": 2,
-    "schemaBatchCreate": 1,
-    "formulaWrites": 8,
-    "resultParts": 12,
-    "readback": 3,
-    "finiteRetries": 4,
-    "coldSourceReads": 67
-  },
-  "evidence": "Constructed bounded 200-post/32-group scenario includes result parts and finite retries; more pages or failures use checkpoint resume. All true gaps preserved. No percentage reserve.",
-  "retroRecipeTotal": 172,
-  "existingTeamResourceMigrationTotal": 97
+  "condition": "actual result pages/parts and retries must be counted; beyond the constructed inputs, resume existing checkpoint in a later owner turn; no percentage gate"
 }
