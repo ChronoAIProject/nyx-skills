@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-business-checkup
 description: 按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
-version: '1.9'
+version: '1.10'
 metadata:
   category: plain
   tag:
@@ -10,7 +10,7 @@ metadata:
   depends-on:
   - metacortex-employee-goal-intake@1.9
   - metacortex-company-facts-workflow@1.9
-  - metacortex-employee-data-analyst@1.9
+  - metacortex-employee-data-analyst@1.10
   - metacortex-employee-routine-workflow@1.9
 ---
 
