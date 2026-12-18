@@ -18,7 +18,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 写手先get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。成功从response.writeControl.requiredRevisionId取新值，再get核对；没有返回/结果不明先读Doc，禁止盲重写。写本行draft_ref再drive_update_file仅改name。改稿沿用同槽、revision+1，作废旧审稿、配图绑定和老板批准。
 
-工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
+工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: 平台能力限制直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
 审稿员读正文及revisionId，前后核Drive modifiedTime与draft_ref一致，审完再get复核。modifiedTime变化才撤销本轮结论、revision+1退revise，由写手整理新一轮；revisionId变化不判改稿，不推断老板实际改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+modifiedTime，编辑轮次/账号/模式等另外逐项核对。
 

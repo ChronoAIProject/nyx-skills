@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-handoff-workflow
 description: 按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。
-version: '1.42'
+version: '1.43'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.7
+  - metacortex-google-workspace-records@1.8
 ---
 
 ## Overview

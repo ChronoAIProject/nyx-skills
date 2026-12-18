@@ -1594,7 +1594,7 @@
       "name": "metacortex-content-handoff-workflow",
       "source": "./metacortex-content-handoff-workflow",
       "description": "按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1664,7 +1664,7 @@
       "name": "metacortex-content-team-setup",
       "source": "./metacortex-content-team-setup",
       "description": "为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1684,7 +1684,7 @@
       "name": "metacortex-content-writer-workflow",
       "source": "./metacortex-content-writer-workflow",
       "description": "只写有依据的文案和配图说明，按文图同轮记录交给下一位。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "workflow"
