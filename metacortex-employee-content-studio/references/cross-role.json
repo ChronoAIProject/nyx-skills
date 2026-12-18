@@ -1,0 +1,186 @@
+{
+  "schema": "company-workspace/v2",
+  "files": {
+    "profile": "说明｜公司档案",
+    "faq": "资料库｜FAQ 表",
+    "knowledge": "资料库｜知识索引",
+    "inspection": "资料库｜巡检记录",
+    "metrics": "经营分析｜指标表",
+    "suggestions": "运营复盘｜建议表",
+    "content": "社媒运营｜工作单"
+  },
+  "sections": [
+    "0. 索引",
+    "1. 公司与原始资料",
+    "2. 语言与公开边界",
+    "3. 接待规则",
+    "4. 社群资料",
+    "5. 内容方向",
+    "6. 监测范围",
+    "7. 数据分析",
+    "8. 员工和日常工作",
+    "9. 开通记录与变更"
+  ],
+  "ranges": {
+    "FAQ": {
+      "file_key": "faq",
+      "tab": "FAQ",
+      "startColumnIndex": 0,
+      "endColumnIndex": 22
+    },
+    "FAQIndex": {
+      "file_key": "faq",
+      "tab": "FAQ_Index",
+      "startColumnIndex": 0,
+      "endColumnIndex": 6
+    },
+    "FAQSources": {
+      "file_key": "faq",
+      "tab": "FAQ_Sources",
+      "startColumnIndex": 0,
+      "endColumnIndex": 14
+    },
+    "FAQPending": {
+      "file_key": "faq",
+      "tab": "FAQ_Pending",
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+    },
+    "KnowledgeIndex": {
+      "file_key": "knowledge",
+      "tab": "Knowledge",
+      "startColumnIndex": 0,
+      "endColumnIndex": 8
+    },
+    "KBInspection": {
+      "file_key": "inspection",
+      "tab": "巡检",
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    },
+    "BusinessResults": {
+      "file_key": "metrics",
+      "tab": "结果",
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    "BusinessSources": {
+      "file_key": "metrics",
+      "tab": "来源",
+      "startColumnIndex": 0,
+      "endColumnIndex": 6
+    },
+    "BusinessDefinitions": {
+      "file_key": "metrics",
+      "tab": "指标字典",
+      "startColumnIndex": 0,
+      "endColumnIndex": 8
+    },
+    "RetroWeekly": {
+      "file_key": "metrics",
+      "tab": "周指标",
+      "startColumnIndex": 0,
+      "endColumnIndex": 14
+    },
+    "RetroRuns": {
+      "file_key": "metrics",
+      "tab": "收数记录",
+      "startColumnIndex": 0,
+      "endColumnIndex": 8
+    },
+    "RetroCoverage": {
+      "file_key": "metrics",
+      "tab": "覆盖",
+      "startColumnIndex": 0,
+      "endColumnIndex": 6
+    },
+    "RetroSuggestions": {
+      "file_key": "suggestions",
+      "tab": "建议",
+      "startColumnIndex": 0,
+      "endColumnIndex": 18
+    },
+    "RetroReports": {
+      "file_key": "suggestions",
+      "tab": "报告",
+      "startColumnIndex": 0,
+      "endColumnIndex": 12
+    },
+    "RetroLogs": {
+      "file_key": "suggestions",
+      "tab": "日志",
+      "startColumnIndex": 0,
+      "endColumnIndex": 7
+    }
+  },
+  "edges": {
+    "a": {
+      "writer": "publisher",
+      "reader": "ops-retro",
+      "resource": "content",
+      "range": [
+        "ContentEvents",
+        "ContentArchive",
+        "ContentPerformance"
+      ],
+      "columns": "publish receipt stage/publish_url/published_at/actual; archived work_id/archive_doc_id/final_state/publish_url; Performance A:T"
+    },
+    "b": {
+      "writer": "ops-retro",
+      "reader": "planner/writer",
+      "resource": "content",
+      "range": [
+        "ContentRecipe"
+      ],
+      "columns": "Recipe A2:M36 schema/week/through/account/as_of/explore; dimension/value/weight/action/basis/n/impressions/events/imp95/er/er95/evidence/note"
+    },
+    "c": {
+      "writer": "knowledge-maintainer",
+      "reader": "planner/writer/fact-review",
+      "resource": "faq/knowledge",
+      "range": [
+        "KnowledgeIndex",
+        "FAQIndex",
+        "FAQ",
+        "FAQSources"
+      ],
+      "columns": "Knowledge A:H title/doc_id/state/source_refs_json/revision; FAQ A:V state M=verified, source_refs J; read fixed knowledge Docs"
+    },
+    "d": {
+      "writer": "knowledge-maintainer",
+      "reader": "ops-retro",
+      "resource": "inspection",
+      "range": [
+        "KBInspection"
+      ],
+      "columns": "巡检 A:P; C=end,D=schedule,E planned,F start,G end,H result,P formula on_time"
+    },
+    "e": {
+      "writer": "data-analyst",
+      "reader": "ops-retro",
+      "resource": "metrics",
+      "range": [
+        "BusinessResults"
+      ],
+      "columns": "结果 A:I 报告编号/指标/期间/数值/单位/计算式/来源范围/缺口/回读时间; feedback RetroSuggestions A:R"
+    },
+    "f": {
+      "writer": "owner",
+      "reader": "all-four-roles",
+      "resource": "profile",
+      "range": [
+        "0. 索引",
+        "1. 公司与原始资料",
+        "2. 语言与公开边界",
+        "3. 接待规则",
+        "4. 社群资料",
+        "5. 内容方向",
+        "6. 监测范围",
+        "7. 数据分析",
+        "8. 员工和日常工作",
+        "9. 开通记录与变更"
+      ],
+      "columns": "shared exact profile_doc_id; root AI 员工 · company; no legacy section fallback"
+    }
+  }
+}
