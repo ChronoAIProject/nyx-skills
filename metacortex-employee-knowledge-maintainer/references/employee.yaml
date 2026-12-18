@@ -1,0 +1,31 @@
+role: knowledge-maintainer
+employee_count: 1
+spawn:
+  name: knowledge-maintainer
+  description_from: runtime.md
+  persona_from: runtime.md
+  task: null
+attach:
+- name: metacortex-employee-knowledge-maintainer
+  version: '1.0'
+service_slugs:
+- api-google-workspace
+workspace_schema: company-workspace/v2
+operations_generator: workspace_operations.supporting_rules
+runtime_resources:
+- profile_doc_id
+- faq_id
+- knowledge_id
+- inspection_id
+- metrics_id
+- suggestions_id
+- content_id
+schedule:
+  agent: <actual-member-id>
+  instruction: 读同一档案及runtime，维护知识页、verified FAQ和巡检start/end，完整读回；不写稿、不发帖
+  execution: specialist-direct-service-calls
+reporting:
+  executor: <actual-member-id>
+  selection: ask-once-allow-none
+upgrade:
+  readback_policy: successful-write-receipt-checkpoint
