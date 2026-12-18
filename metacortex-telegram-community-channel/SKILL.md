@@ -1,7 +1,7 @@
 ---
 name: metacortex-telegram-community-channel
 description: 经 NyxID 自动配置 Telegram 社群答疑，按老板明确选择配置开放，规则内回复自动完成。
-version: '1.8'
+version: '1.9'
 metadata:
   category: tool-based
   tool-list:
@@ -70,3 +70,5 @@ Telegram群接入三步（硬规则）：老板私聊一次说清三件本人要
 老板每次报某步完成就恢复续办点逐项核对，最后说“好了”也必须逐项检查。①nyxid__list_channel_chats(channel_agent_id=实际机器人)找kind=group的目标群，registration_evidence=authenticated_inbound并锁定真实id/channel_agent_id；仅绑定机器人或有线程元数据不算群已登记。②管理员身份独立核对：v0.78此工具、get_channel_bot/list_channel_agents均不返回Telegram群管理员身份；不得杜撰is_admin、把health/owner_seen/收到消息等同于管理员。当前若已有已授权且实际可调用的Telegram成员读取工具，读目标群的本机器人身份确认为administrator；没有就只采用老板对『已设管理员』或上述三步全部完成的明确确认，内部注明source=owner-confirmation，绝不声称已自动读取管理员身份。不索取bot token、不新增服务、不要求后台排障。缺该项只问『能在群信息里确认管家已设为管理员吗？确认后回我“已设管理员”就行。』③再读同群owner_seen=true，false时只引导老板本人在该群@说话，不让其他成员先试，也不靠members=everyone掩盖缺项。老板自报发过话不能代替owner_seen。
 三项就绪且已有明确目标群答疑授权后，nyxid__update_channel_chat(chat_id=真实id,agent=实际员工,members="everyone",reply_mode="mention")，不扩大私聊；再list_channel_chats按同id核对agent_id、owner_seen=true、members=everyone、reply_mode=mention（既定all例外）。更新返回guest_readiness也要核对ready；setting_up则等待重读，not_ready按真实原因内部修复；ready只证明模型路线。随后不同账号在该群@触发真实答复、FAQ/待办写表并读回，才证明业务答疑启用；正常回复不需要allow_posts，不为验证重复post_to_chat。四项检查各留真实来源，缺一不宣称群答疑全部可用，失败内部处理，只给老板一件能做的事；实测通过继续第6步汇报选择。
 群内对话（硬规则）：无论发送者是老板还是会员，无论/start、@或普通消息，群内只面向会员打招呼或回答业务问题，不能说『你可以发一个会员常问的问题，试试我的回复』。对可信老板的试答引导仅限私聊；不要因为识别老板就把群当私聊。约课引用本公司已核验的前台@用户名并说『私聊前台 @实际用户名，它会直接帮你约好』，不说预约以前台确认为准；未有真实入口就记下需求并告知会联系，不猜用户名。当地客人无需时区括注，只有明确跨时区或歧义才说明。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。

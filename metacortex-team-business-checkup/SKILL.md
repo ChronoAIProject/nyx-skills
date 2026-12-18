@@ -1,17 +1,17 @@
 ---
 name: metacortex-team-business-checkup
 description: 按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
-version: '1.7'
+version: '1.9'
 metadata:
   category: plain
   tag:
   - ai-employee
   - combination
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-employee-data-analyst@1.7
-  - metacortex-employee-routine-workflow@1.7
+  - metacortex-employee-goal-intake@1.9
+  - metacortex-company-facts-workflow@1.9
+  - metacortex-employee-data-analyst@1.9
+  - metacortex-employee-routine-workflow@1.9
 ---
 
 ## Overview
@@ -80,3 +80,5 @@ Produces: 一位分析师、三项可复核指标与建议报告、日常安排�
 开通续办（硬规则）：在同一开通任务的私有续办记录保存当前步骤、老板问答结果、开放请求/实际范围、真实来宾证据、首份成果、首稿意见与reporting_choice（未问/已选/不用汇报）。绑定事件、异步结果和老板新一轮消息到来，先恢复这份记录，不能把开放或一句“好了”当整段开通完成。前台/社群真实来宾办理通过后，同一老板续办回合必须接第6步；老板说“好了/试好了/可以了”也立即接汇报选择，但只表示继续，不能代替真实来宾证据或授权开放。无证据继续保留缺口，不假称已对客可用；可以先记录汇报选择，业务成果就绪后才建日程。新媒体首稿接受后、舆情/数据首份成果核对后也自动接第6步，不等老板再问；后续工作定时自检照做。reporting_choice未选就直接问“你想什么时候、多久收到一次汇报？”，建议每天打烊后一次，可回“每天21:00发到这里”或“不用汇报”；沉默不是不用汇报。已有回答只复用或补缺项，升级不重问；组合成员不问，记组合续办点，最后由组合只问一次。汇报选择与真实试跑均完成（或已选不用汇报）才结束相应步骤；消息接待不因此停工。
 
 完整核对与静默恢复（硬规则）：先读取references/employee-upgrade.md；没有完整目标员工字段就不报更新完成。v0.78的read_subagent只读聊天，不读设定；list_subagents没有ID筛选，也不提供大结果分片，禁止捏造get_subagent或给列表传subagent/id，禁止凭空调用read_tool_result。已有且已授权的单员工读取路径才可按原ID取完整资料；否则仅完整列表中按原ID唯一匹配的整条记录可用。内部最多重试两次只读，不为读取重复写入。仍无法核对时保持未完成，只问“回我『继续』，我接着帮你完成更新，可以吗？”。不说Ornn、系统返回、列表截断、字段、无法复核职责全文，不让老板排查技术问题。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。

@@ -10,3 +10,5 @@ content_resources.py同时定义工作单COLUMNS和控制页CONTROL_COLUMNS/CONT
 4. 员工有活后读ContentControl，从同一JSON核对本槽input_binding.account及媒体回执；工作室无需X服务授权或再次get_me，就可在暂停状态下完成rehearsal占位回执。发布员仍用自己的X GET /users/me核稳定用户ID；不以username相同替代稳定ID核对。控制页始终员工只读，员工不能修账号、成员或排班。
 
 content_control.py是离线参考，不是新增平台工具。真实调用仍用现有Sheets工具及命名范围，schema/operations同源生成。
+
+第二代四岗集成以role-setup.md为优先。X不可用只停X相关，不停Google或内部彩排；核实的账号可留作identity但status=unavailable，不伪造get_me成功。Google配置用workspace_operations.py的content_rules合并固定档案/知识/FAQ只读，写权限仍原槽不变。公司档案必须按workspace-v2同一份建立且填实际resource_bindings，不能只保留owner记忆。

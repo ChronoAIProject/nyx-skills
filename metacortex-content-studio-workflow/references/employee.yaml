@@ -11,10 +11,9 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-studio
-  version: '1.42'
+  version: '1.44'
 service_slugs:
 - api-google-workspace
-- chrono-sandbox
 facts: customer-drive-only
 work_orders: work-orders.json
 guest_access: 'off'
@@ -47,7 +46,7 @@ operation_intent:
   - sheets_append_values
   - docs_get_document
   - drive_get_file
-  chrono-sandbox:
+  nyxid-hosted-media:
   - execute_handler
 write_approval:
   stage: before-create
@@ -164,7 +163,7 @@ continuation:
 first_role: scheduled-state-worker
 outward: results-and-next-action
 sandbox_runtime:
-  service: chrono-sandbox
+  service: <resolved-connected-media-service>
   executor: studio
   credential_source: verified-platform-runtime-only
   merchant_connections:
@@ -172,7 +171,7 @@ sandbox_runtime:
   - vision
   - x-media
   automatic_scope_widening: false
-  current_status: 'blocked-platform-bug: NyxID#3104'
+  current_status: 'blocked-platform-bug: 平台能力限制'
   readiness: deployed-fix-and-live-post
 rehearsal:
   supported: true

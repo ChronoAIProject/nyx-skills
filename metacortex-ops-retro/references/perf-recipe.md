@@ -4,7 +4,7 @@
 
 ## 开通绑定
 
-用老板已同意组队及明确接账号的记录，在已有内容团队Sheet填真实ID；owner核对ContentRecipe、ContentPerformance、ContentRecipeCalc、ContentRecipeKeys。现有团队无页时由owner独立资源初始化回合创建，不让分析员改表结构。复盘员Google operations：读指标表/建议表既有范围，另只读内容团队ContentArchive、ContentEvents、ContentRecipe、ContentPerformance、ContentRecipeCalc、ContentRecipeKeys；团队表PUT只能ContentRecipe、ContentPerformanceLeft、ContentPerformanceRight、ContentRecipeKeys。不得授ContentGate、ContentOrder*、ContentControl、ContentMembers、ContentSchedules的写权限，不授sheets_batch_update_spreadsheet给员工。X只给已有连接的公开GET /users/{id}/tweets（get_user_tweets，id固定为控制记录已核账号ID），query tweet.fields=public_metrics,created_at、max_results=100，按pagination_token翻页；仅在实际目录存在时才可选批量GET /tweets；不授发帖/上传。无X就写缺口，不要申请个人凭证。
+用老板已同意组队及明确接账号的记录，在已有内容团队Sheet填真实ID；owner核对ContentRecipe、ContentPerformance、ContentRecipeCalc、ContentRecipeKeys。现有团队无页时由owner独立资源初始化回合创建，不让分析员改表结构。复盘员Google operations：读指标表/建议表既有范围，另只读内容团队ContentArchive、ContentEvents、ContentRecipe、ContentPerformance、ContentRecipeCalc、ContentRecipeKeys；团队表PUT只能ContentRecipe、ContentPerformanceLeft、ContentPerformanceRight、ContentRecipeKeys。不得授ContentGate、ContentOrder*、ContentControl、ContentMembers、ContentSchedules的写权限，不授sheets_batch_update_spreadsheet给员工。X只给已有连接的公开GET /users/{id}/tweets（get_user_tweets，id固定为控制记录已核账号ID），query tweet.fields=public_metrics,created_at、max_results=100，按pagination_token翻页；公开GET只选实际目录已核对的端点，不假造批量端点；不授发帖/上传。X现场重连约定存在时保存断点等待；无该约定的日常运行才记缺口，不申请个人凭证。
 
 ## 收数
 
@@ -27,4 +27,5 @@ ContentRecipe A2:F2写schema=content-perf-recipe/v1、适用周一、周日、�
 
 技术分页名固定为Recipe、Performance、RecipeCalc，避免原生路径值拒绝中文A1；中文说明只在页内。更新偏移按resource-table.json的recipeProducerWriteRanges原值，读用固定命名范围，operations配置和调用字符串必须逐字相同。
 
-mc-test实际X目录依据：GET /users/{id}/tweets= get_user_tweets，支持id、max_results、pagination_token、tweet.fields；目录无批量GET /tweets。owner用producer_x_rules生成已核账号的精确只读规则，完整服务selection合并原有指标/报告规则后逐项读回。同行先验复用既有X对标表，不因此开放个人账号时间线或发帖端点。若分页/缺指标超过已构造场景，按实际片数重算并保存断点，不在200上限处硬冲。
+
+档案仅使用workspace-v2.md的0/5/7/8节。公开端点按当前目录解析，不依赖部署环境名称；Google核心不依赖可选计算服务。

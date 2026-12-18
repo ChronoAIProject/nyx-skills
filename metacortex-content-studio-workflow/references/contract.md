@@ -45,7 +45,7 @@ api-google-workspace的docs_get_document：GET /v1/documents/{documentId}，fiel
 
 写手先drive_update_file仅改name，再get最新revisionId/endIndex，保留首行，deleteContentRange到endIndex-1后insertText写正文/来源/图意/配图链接，一次docs_batch_update_document（POST /v1/documents/{documentId}:batchUpdate）带writeControl.requiredRevisionId，不用targetRevisionId。索引用Google返回的UTF-16位置；不能删最后换行或凭字符数估算。确认写入成功后，以Drive-Doc-Drive稳定读取核documentId及本次写入内容，把原始Docs revisionId与Drive modifiedTime共同存入draft_ref及draft事件并读回。登记后不再改名/写Doc；没有返回/结果不明先读Doc，禁止盲重写。退改沿用同槽和退回时已加1的revision，写手不再加一次；作废旧审稿、配图绑定和老板批准，按revision-recovery.md重走。
 
-工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
+工作室正式出图才读Doc；彩排只读槽元数据和固定占位图清单，不读Doc、不做视觉构思，写媒体回执及本行media_ref，配图链接以该行回执为准；不回写Doc，避免审后改版。rehearsal不调用沙箱、不上传，不伪造media_id或质量检查，使用包内占位图回执；正式仍blocked-platform-bug: 平台能力限制直到修复上线并真实带图发帖。沙箱不得写review/publish事件。
 
 审稿员先按revision-binding.md核对本槽L/原始writer事件/媒体及image事件的绑定，再读正确Doc正文及revisionId，审完再get复核。引用不一致记binding-mismatch停下，不增加轮次、不判正文修改；只有绑定一致且Drive modifiedTime确有变化才撤销本轮结论、revision+1退revise，由写手整理新一轮。不推断谁改了哪段。只追加结论，不写Doc，不复制正文或快照。事实审稿和语气审稿必须独立（精简综合审稿记录两项）；同稿只比较doc_id+modifiedTime，编辑轮次/账号/模式等另外逐项核对。
 
@@ -116,7 +116,7 @@ references/schedule_reconcile.py是离线适配参考：日程参数沿用原生
 
 老板选择后由owner把run_mode=rehearsal/run_id和主题索引写入空槽的input_binding，预建两轮kind=at班次，按岗位预估错开（工作室30分钟、其他10分钟），建好即退出。第二阶段缺常规日程就结束、另轮升级补齐，不统筹，不轮询通知。员工先一次读取ContentGate，无活静默退出。
 
-完整scout→planner→writer→studio→fact-review→voice-review→publisher→ledger，精简writer→studio→reviewer→publisher。写手真实把稿件写进固定Doc并存draft_ref；审稿只读Doc追加结论，工作室不调用沙箱/图片服务/上传，使用包内64×64固定PNG，复制清单hash而非计算正文哈希；回执runtime=rehearsal-placeholder、media_id=null、expires_at=null、OCR/视觉=not-run-rehearsal。发布员真实GET /users/me，核对同一draft_ref/账号/时窗/控制/去重/同轮独立审稿，写rehearsal-passed、done:rehearsal及would_publish_ref=draft_ref，不写正文，不建正式publish-intent，不POST /tweets。账房对账、固定日报Doc前插彩排结果，production_published=0。彩排不可当正式上岗；正式blocked-platform-bug: NyxID#3104直到修复上线并真实带图发帖。内容没有发出，老板问时只读工作单结果和原Doc后回答。
+完整scout→planner→writer→studio→fact-review→voice-review→publisher→ledger，精简writer→studio→reviewer→publisher。写手真实把稿件写进固定Doc并存draft_ref；审稿只读Doc追加结论，工作室不调用沙箱/图片服务/上传，使用包内64×64固定PNG，复制清单hash而非计算正文哈希；回执runtime=rehearsal-placeholder、media_id=null、expires_at=null、OCR/视觉=not-run-rehearsal。发布员真实GET /users/me，核对同一draft_ref/账号/时窗/控制/去重/同轮独立审稿，写rehearsal-passed、done:rehearsal及would_publish_ref=draft_ref，不写正文，不建正式publish-intent，不POST /tweets。账房对账、固定日报Doc前插彩排结果，production_published=0。彩排不可当正式上岗；正式blocked-platform-bug: 平台能力限制直到修复上线并真实带图发帖。内容没有发出，老板问时只读工作单结果和原Doc后回答。
 
 
 

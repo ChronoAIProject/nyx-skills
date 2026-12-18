@@ -1,0 +1,38 @@
+{
+  "spec_version": 1,
+  "template": "资料库｜知识索引",
+  "kind": "sheet",
+  "file_name": "资料库｜知识索引",
+  "tabs": [
+    {
+      "title": "Knowledge",
+      "rows": [
+        [
+          "knowledge_id",
+          "title",
+          "doc_id",
+          "document_link",
+          "state",
+          "source_refs_json",
+          "revision",
+          "updated_at"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    }
+  ],
+  "named_ranges": [
+    {
+      "name": "KnowledgeIndex",
+      "tab": "Knowledge",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 8
+    }
+  ]
+}

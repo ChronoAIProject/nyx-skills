@@ -9,3 +9,5 @@ KnowledgeIndex只包含owner预建4个知识Doc，先按状态与source_refs核�
 FAQ!A:V与FAQ_Index!A:F沿spec固定列：verified前必须有J source_refs_json、K原始来源修订标识、L读取范围、N复核时间；未知不填0，过期标stale不盲删。每次写入按schema.py列映射，在owner授权固定32行范围内更新，邻列保留原值。无空位记gap请owner下一轮调整，不擅建文件。原始问题和候选只在已有FAQ_Pending按职责记录，不把待补内容当事实。知识/FAQ改动后同步索引并读回，失败保留真实状态。
 
 最后end记录本次知识/FAQ改动件数和来源，回复只给结果与一个必要下一步。消费方写手与事实审稿只读verified内容，不承担维护写入；资料管理员不发帖/写稿/审稿。巡检记录供复盘kb.inspection_on_time读取。任何人工关卡只停对应动作，其余工作继续。
+
+FAQ_Sources每个已核来源按固定14列、RAW+INSERT_ROWS追加并读回，先按source_ref_id/原始修订查重；FAQPending新增按13列追加，处理已有候选在FAQ_Pending固定授权行原位更新、保留原问题和来源。source_refs_json引用已验证来源ID，不把长原文塞入索引；真正正文留知识Doc。所有追加只用本岗workspace_operations.knowledge_append构造；先核表头再映射列名，写后逐列比较。

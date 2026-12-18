@@ -79,9 +79,9 @@ PART_COLUMNS = {'identity': ('work_id','revision'), 'state': ('state','state_ver
     'outcome': ('last_event_id','not_before')}
 WORKER_PARTS = {part: (COLUMN_INDEX[first], COLUMN_INDEX[last]+1)
                 for part,(first,last) in PART_COLUMNS.items()}
-# Native one_of: 1..100 per value rule; reserve ten values for growth.
+# Native one_of: 1..100 per value rule; no additional reserve.
 NATIVE_ONE_OF_LIMIT = 100
-RULE_HEADROOM = 10
+RULE_HEADROOM = 0
 RULE_VALUE_BUDGET = NATIVE_ONE_OF_LIMIT - RULE_HEADROOM
 LOG_RANGES = (EVENTS_RANGE, MEDIA_RANGE, ARCHIVE_RANGE)
 OWNER_ONLY_RANGES = (CONTROL_RANGE, MEMBERS_RANGE, SCHEDULES_RANGE)

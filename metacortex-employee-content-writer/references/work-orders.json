@@ -6381,6 +6381,8 @@
     ],
     "formulaValueInputOption": "USER_ENTERED",
     "otherTabsValueInputOption": "RAW",
-    "formulaChunks": "最多4行一次，按实字节不超过65536；仅owner开通初始化，员工不写公式"
-  }
+    "formulaChunks": "按真实JSON UTF-8字节分块，每次不超过65536；单行原子，不截断公式；仅owner开通初始化，员工不写公式"
+  },
+  "spec_version": 3,
+  "template": "社媒运营｜工作单"
 }

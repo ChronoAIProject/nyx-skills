@@ -2,7 +2,7 @@
   "operation": "get_user_tweets",
   "method": "GET",
   "path": "/users/{id}/tweets",
-  "source": "mc-test actual OpenAPI,2026-12-14",
+  "source": "example-company actual OpenAPI,2026-12-14",
   "account_id": "replace-with-original-verified-account-id",
   "rules": {
     "get_user_tweets": {

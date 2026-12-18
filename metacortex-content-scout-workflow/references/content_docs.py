@@ -264,4 +264,7 @@ def operation_inputs(role,resources,_bounds=None):
         input_rules(rule,method,template_variables(path),name)
         audit_rule_bounds(rule,annotations[name])
     if _bounds is not None:_bounds.update(annotations)
+    if resources.get("workspace"):
+        from workspace_operations import extend_reads
+        bound=extend_reads(bound,role,resources,resources["workspace"])
     return bound

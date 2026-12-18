@@ -13,11 +13,11 @@
 
 老板下一轮“把账号接给团队”时，先完成全部Google；本轮get_me实时重核放在Google checkpoint保存之后。X连接失效只记录发布员X待办，不阻止全员Google。完整授权回合：保持员工空闲无入口，按Google既定顺序配齐各岗12槽后，给发布员nyxid__grant_subagent({subagent:发布员ID,services:[已确认的X连接ID]})，完整get_agent_operations取该连接真实目录/revision，准确匹配GET /users/me（catalog operationId=get_me，不是users_me）；set_agent_operations({subagent,service_id,selection:{expected_revision,all_operations:false,endpoint_ids:[真实GET /users/me的endpoint_id],inputs:{}}})，再完整分页读回确认。不能用Google的service_id或revision替代X连接。提交前同一operations_validator预检；失败核此前已成功岗位后存断点并停，不排班。这里只授权彩排必需的X只读操作，不POST /tweets、不顺便放开发布/删除。正式发布依旧走真实配图与审稿/发布授权门禁。其他岗位不加X。独立保存publisher_x={actor,account,revision,snapshot,passed}到就绪checkpoint；它必须来自完整读回，不能仅看提交回执。先保存全部Google已完成的checkpoint，再试发布员X。X连接失效保留Google成功集合，只有发布员X待补；重试轻量核Google成功记录，只续X，不重新配置Google。Google通过后问频率和汇报；X按实际状态记录，真人承诺恢复时到X步骤等待。
 
-**频率回答后必须问汇报，无论是网页、API还是频道对话。NyxID手机推送及NyxID自身通知能力永远算可用渠道**，对应现有deliver_to={type:notification}。不以设备登记、偏好开关、既往送达或连接频道为前提，不查设备来决定是否列出，不增加人工关卡。不能说“没有可用汇报渠道”后跳过问题，也不能自行替老板选默认时间或“不用汇报”。
+**频率回答后必须问汇报，无论是网页、API还是频道对话。** 按owner-notifications.md先核对并优先提供已连接可投递的Telegram私聊或群，同时保留NyxID手机推送与“不用汇报”。NyxID自身通知能力始终可选。
 
-固定提供一句可照抄答案：“你想什么时候、多久收到一次汇报？回我『每天 21:00 NyxID 手机推送』就行，也可以回『不用汇报』。”这是建议，等老板明确回答才安排。网页/API没有任何频道时也必须原样问，选推送就由汇报员工自己的日程deliver_to={type:notification}使用NyxID通知能力；不把当前网页/API线程当成主动投递位置。普通工作结果仍保存thread。
+使用真实list_channel_agents与list_channel_chats完整结果：active bot、allow_posts=true、执行者是汇报员工；私聊owner=true，群核实际收件人与权限。完整团队账房、精简发布员汇报，不能借NyxBot或更改既有绑定凑渠道。已核实Telegram时，问一句并给可抄“每天21:00发到Telegram私聊1”（按真实选项替换）；没有可投递Telegram时，可抄“每天21:00 NyxID手机推送”，保留“不用汇报”。老板已有明确选择沿用；等待明确回答才建。
 
-同时用本轮真实nyxid__list_channel_agents与nyxid__list_channel_chats({})完整结果列出已连接Telegram私聊或群，如“Telegram私聊1”“Telegram群1”，不排除群。active bot、allow_posts=true且解析执行者(chat.agent_id或bot.agent_id)是汇报员工；私聊须owner=true，群不要求owner=true。完整团队账房、精简发布员负责汇报；不借用NyxBot身份或改绑定来凑渠道。列表截断拼全，无法核实只省略对应Telegram选项，仍必问NyxID推送和“不用汇报”。不让老板提供ID。选Telegram创建前再核该地址与执行员工的投递权限，原生create_schedule也校验ACL；若失效则重问现有选项，NyxID推送始终保留。最终读回deliver_to与老板选择一致，不能偷偷换位置。
+平台确认卡与老板通知优先沿已配置Telegram路由；本人操作在原确认卡完成，不重造一次确认。Telegram目的地失效时给仍可用选项，不偷偷替换；手机推送始终保留。网页/API不能承诺没有主动投递能力的“发这里”。
 
 保存老板明确的时间、频率、目的地和执行员工/none；笼统同意不代选。老板说“不用汇报”仍由账房正常记日报、精简发布员正常记结果。汇报这一问不可跳过，无频道也不能默认不用汇报。
 
