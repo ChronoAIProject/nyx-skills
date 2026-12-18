@@ -1,14 +1,14 @@
 ---
 name: metacortex-onboarding
 description: 旧版开通官已停用；仅引导使用第二代公开员工入口，不执行旧版搭建。
-version: '4.0'
+version: '4.1'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-team-content-full@1.43
+  - metacortex-team-content-full@1.44
 ---
 
 ## Overview
