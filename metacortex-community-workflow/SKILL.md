@@ -1,16 +1,16 @@
 ---
 name: metacortex-community-workflow
 description: 规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。
-version: '1.11'
+version: '1.12'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.8
-  - metacortex-telegram-community-channel@1.8
-  - metacortex-public-copy-review-workflow@1.8
+  - metacortex-google-workspace-records@1.9
+  - metacortex-telegram-community-channel@1.9
+  - metacortex-public-copy-review-workflow@1.9
 ---
 
 ## Overview
@@ -91,3 +91,5 @@ Telegram群接入三步（硬规则）：老板私聊一次说清三件本人要
 群内对话（硬规则）：无论发送者是老板还是会员，无论/start、@或普通消息，群内只面向会员打招呼或回答业务问题，不能说『你可以发一个会员常问的问题，试试我的回复』。对可信老板的试答引导仅限私聊；不要因为识别老板就把群当私聊。约课引用本公司已核验的前台@用户名并说『私聊前台 @实际用户名，它会直接帮你约好』，不说预约以前台确认为准；未有真实入口就记下需求并告知会联系，不猜用户名。当地客人无需时区括注，只有明确跨时区或歧义才说明。
 
 最终回复和保存的文字，先确定性清理：删除原生或扁平工具引用（citeturn…、turn数字view/search数字、【…†…】、专用引用符号），删除URL中utm_*及fbclid/gclid等追踪参数，保留业务参数；再全文复查，无残留才发送。来源只用真实普通链接，不编网址；内部ID不做替换。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
