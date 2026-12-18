@@ -7,11 +7,11 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-knowledge-maintainer
-  version: '1.0'
+  version: '1.2'
 service_slugs:
 - api-google-workspace
 workspace_schema: company-workspace/v2
-operations_generator: workspace_operations.supporting_rules
+operations_generator: this-root/references/workspace_operations.py:supporting_rules
 runtime_resources:
 - profile_doc_id
 - faq_id
