@@ -1,14 +1,14 @@
 ---
 name: metacortex-employee-routine-workflow
 description: 自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。
-version: '1.7'
+version: '1.9'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-nyxid-employee-setup@1.7
+  - metacortex-nyxid-employee-setup@1.9
 ---
 
 ## Overview
@@ -71,3 +71,5 @@ Produces: 核对过的工作安排，以及真实试跑并核对的汇报日程�
 开放边界（硬规则）：机器人绑定仅是连接，不是开放授权。遵守平台事件：老板主动要求开放，或业务配置与真实来宾试用已有证据支持就绪，才可提议向所有人开放。只有店主问答通过不满足条件；不能把合并问句、选模板、绑定或“好了”解释成开放请求。无明确请求且无来宾就绪证据，保持owner范围，只问“店主这边试好了。还有想调整的答复吗？没有的话，回我『好了』，我接着安排汇报，可以吗？”。老板已明确请求开放时，前台可问“店主这边试好了。接下来用另一个 Telegram 号当客人试一下：回我『开放』，我就让客人也能找到前台，可以吗？”；社群用对应群内提问说法。收到真实“开放”后才按已定渠道范围执行并回读；平台确认卡照办。不能宣称模型ready等于业务ready；已有开放选择续办时直接复用，不重复问。
 
 完整核对与静默恢复（硬规则）：先读取references/employee-upgrade.md；没有完整目标员工字段就不报更新完成。v0.78的read_subagent只读聊天，不读设定；list_subagents没有ID筛选，也不提供大结果分片，禁止捏造get_subagent或给列表传subagent/id，禁止凭空调用read_tool_result。已有且已授权的单员工读取路径才可按原ID取完整资料；否则仅完整列表中按原ID唯一匹配的整条记录可用。内部最多重试两次只读，不为读取重复写入。仍无法核对时保持未完成，只问“回我『继续』，我接着帮你完成更新，可以吗？”。不说Ornn、系统返回、列表截断、字段、无法复核职责全文，不让老板排查技术问题。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
