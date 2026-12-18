@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.42'
+version: '1.44'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.42
+  - metacortex-nyxid-employee-setup@1.9
+  - metacortex-content-handoff-workflow@1.44
 ---
 
 ## Overview
@@ -35,7 +35,7 @@ metadata:
 5. **问工作频率** 只在上步全部通过后问：“先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我『每天三轮』或你想要的时间就行。”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。
    Uses: metacortex-nyxid-employee-setup · Asks you
 
-6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。固定就绪句为“团队已经就绪，回我『彩排』就开始”，就绪句前可附“想每周按表现调整内容，可以回我「再请一位复盘分析员」”；邀请不是关口，不等回答，本轮结束。
+6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？优先给已核实可投递的Telegram及可照抄回复；NyxID手机推送和“不用汇报”保留。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。固定就绪句为“团队已经就绪，回我『彩排』就开始”，就绪句前可附“想每周按表现调整内容，可以回我「再请一位复盘分析员」”；邀请不是关口，不等回答，本轮结束。
    Uses: metacortex-content-handoff-workflow · Asks you
 
 7. **第二阶段：安排后结束** 已就绪后，老板另轮要求彩排或催办（含现在改稿接着走）才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理旧班并核容量；先按rehearsal.md登记本槽完整请求并核对工单号，再建两轮员工班次。最终核对含本槽完整请求及员工班次；撤销误建的NyxBot自己班次并读回。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，整条逐字固定，不加时间、样题、窗口或标点，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
@@ -74,3 +74,9 @@ owner首次开通先读references/onboarding.md，再读references/phases.md；�
 
 
 升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
+
+公开第二代工作区以references/workspace-v2.md及cross-role-contract.md为唯一标准。owner在开通填同一profile_doc_id和0/1/4/5/7/8节：复盘覆盖与数据来源、X自身账号与同行、支柱配比、负责人和时区；已知资料自动填，缺项留待确认，不重复问已有答案。按specs复用唯一经营分析｜指标表（结果A:I）和建议表，知识库与巡检按同一spec建；不另建第一代档案或依赖私有技能。新岗位未开通只登记空资源，不加员工。只在五类人工关卡前问。
+
+第二代集成开通：先读workspace-v2.md与role-setup.md，共用profile_doc_id/FAQ/知识索引/巡检/经营结果与建议表，映射写档案0/4/5/7/8。给planner/writer/fact-review或reviewer授workspace_operations.py的content_rules精确只读；所有原两格状态PUT不扩，setup-gate逐一核对跨表GET。已有X不可用时Google/建队/彩排仍可完成，publisher记录X核验待恢复，正式生产保持暂停；真人恢复后只补X段，不重建员工。不因为缺X改变固定就绪句。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
