@@ -1736,7 +1736,7 @@
       "name": "metacortex-employee-community-support",
       "source": "./metacortex-employee-community-support",
       "description": "建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "employee"
@@ -2097,7 +2097,7 @@
       "name": "metacortex-team-store-reception",
       "source": "./metacortex-team-store-reception",
       "description": "按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "combination"
