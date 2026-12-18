@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-front-desk
-  version: '1.10'
+  version: '1.11'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -39,8 +39,9 @@ operation_intent:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得
-  service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从
+  get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前
+  schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
@@ -59,7 +60,8 @@ guest_access:
   omit_selection: true
   read_back: nyxid__list_subagents
   preserve_ordinary_operations: true
-channel_binding_stage: after employee creation and skill attachment; before real guest acceptance
+channel_binding_stage: after employee creation and skill attachment; before real guest
+  acceptance
 autonomy:
   default: auto-with-chosen-reporting
   owner_gates:
@@ -246,7 +248,8 @@ owner_communication_memory:
   error_is_success: false
   expose_diagnostics: false
   combination_reuse_success_receipt: true
-owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
+owner_troubleshooting: internal-only; never send owner to Conversation Routes or View
+  messages
 guest_timezone: local-no-suffix; explicit cross timezone or ambiguity
 channel_progress_reply:
   stage: after-bind-before-guest-trial

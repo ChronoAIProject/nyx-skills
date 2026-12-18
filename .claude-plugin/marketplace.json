@@ -1857,7 +1857,7 @@
       "name": "metacortex-employee-front-desk",
       "source": "./metacortex-employee-front-desk",
       "description": "建立一位前台接待，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1991,7 +1991,7 @@
       "name": "metacortex-reception-workflow",
       "source": "./metacortex-reception-workflow",
       "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "workflow"
