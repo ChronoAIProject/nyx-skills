@@ -1564,7 +1564,7 @@
       "name": "metacortex-community-workflow",
       "source": "./metacortex-community-workflow",
       "description": "规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1981,7 +1981,7 @@
       "name": "metacortex-public-copy-review-workflow",
       "source": "./metacortex-public-copy-review-workflow",
       "description": "自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "workflow"

@@ -1,16 +1,16 @@
 ---
 name: metacortex-community-workflow
 description: 规则内社群问题自动答，未知问题记待办并告知会跟进，保存结果供所选时间的汇报使用；敏感公开表态才等决定。
-version: '1.10'
+version: '1.11'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.7
-  - metacortex-telegram-community-channel@1.7
-  - metacortex-public-copy-review-workflow@1.7
+  - metacortex-google-workspace-records@1.8
+  - metacortex-telegram-community-channel@1.8
+  - metacortex-public-copy-review-workflow@1.8
 ---
 
 ## Overview
