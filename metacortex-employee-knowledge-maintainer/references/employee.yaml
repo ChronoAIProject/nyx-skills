@@ -7,7 +7,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-knowledge-maintainer
-  version: '1.0'
+  version: '1.1'
 service_slugs:
 - api-google-workspace
 workspace_schema: company-workspace/v2

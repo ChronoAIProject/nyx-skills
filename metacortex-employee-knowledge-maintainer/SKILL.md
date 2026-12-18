@@ -1,17 +1,17 @@
 ---
 name: metacortex-employee-knowledge-maintainer
 description: 维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。
-version: '1.0'
+version: '1.1'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-employee-goal-intake@1.8
-  - metacortex-company-facts-workflow@1.8
-  - metacortex-nyxid-employee-setup@1.8
-  - metacortex-kb-maintenance-workflow@1.0
+  - metacortex-employee-goal-intake@1.9
+  - metacortex-company-facts-workflow@1.9
+  - metacortex-nyxid-employee-setup@1.9
+  - metacortex-kb-maintenance-workflow@1.1
 ---
 
 ## Overview
@@ -36,3 +36,5 @@ Produces: 有来源的知识页、FAQ及巡检记录。
 ## Details
 
 owner先读references/role-setup.md，只建或复用本公司一位资料管理员。运行只做知识维护；先读取同一第二代档案profile_doc_id的0/1/4/8节，然后按references/runtime.md从白名单原始资料核实变化、更新固定知识页和verified FAQ，写巡检start/end。内容团队与复盘通过cross-role-contract.md读取。只改已授权知识页/FAQ/索引与巡检表，不改公司档案、稿件、权限、日程或其他业务数据。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。

@@ -1,5 +1,5 @@
 {
   "name": "metacortex-employee-knowledge-maintainer",
-  "version": "1.0",
+  "version": "1.1",
   "description": "维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。"
 }
