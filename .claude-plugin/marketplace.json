@@ -1756,7 +1756,7 @@
       "name": "metacortex-employee-content-ledger",
       "source": "./metacortex-employee-content-ledger",
       "description": "建立一位内容账房，只做内容工作对账和日报，自动交接成果并按你的选择汇报。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1897,7 +1897,7 @@
       "name": "metacortex-employee-routine-workflow",
       "source": "./metacortex-employee-routine-workflow",
       "description": "自动安排既定日常工作；开通时让老板一次选择汇报时间、位置或不用汇报，建日程后真实触发并核对。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2041,7 +2041,7 @@
       "name": "metacortex-team-content-full",
       "source": "./metacortex-team-content-full",
       "description": "完整内容团队：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "combination"
@@ -2101,7 +2101,7 @@
       "name": "metacortex-telegram-reception-channel",
       "source": "./metacortex-telegram-reception-channel",
       "description": "经 NyxID 自动配置 Telegram 前台私聊接待，按老板明确选择配置开放，规则内回复自动完成。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
