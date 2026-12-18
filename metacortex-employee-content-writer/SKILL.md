@@ -1,17 +1,17 @@
 ---
 name: metacortex-employee-content-writer
 description: 建立一位写手，只写有依据的文案和配图说明，自动交接成果并按你的选择汇报。
-version: '1.43'
+version: '1.44'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.8
-  - metacortex-company-facts-workflow@1.8
-  - metacortex-content-team-setup@1.43
-  - metacortex-content-writer-workflow@1.43
+  - metacortex-employee-goal-intake@1.9
+  - metacortex-company-facts-workflow@1.9
+  - metacortex-content-team-setup@1.44
+  - metacortex-content-writer-workflow@1.44
 ---
 
 ## Overview
@@ -54,3 +54,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 有本岗工作后按references/perf-recipe.md读ContentRecipe最新周配方；选题员和精简首岗写手在原名额/规则内按权重分配，五条约一条探索，perf元数据进本轮brief事件；写手/工作室优先采用且事实合规优先。缺失/读错/过期记recipe_gap并照旧，不拦接力，不改N或ContentGate。
 
 有本岗工作后先按references/workspace-v2.md读同一profile_doc_id；按cross-role-contract.md的c读取KnowledgeIndex/FAQIndex定位知识Doc与verified FAQ（来源J、状态M），写手把knowledge_id/faq_id/来源写本稿Doc来源；事实审稿独立重读。选题员从新知识出题，配方读取沿b。资料不可读记明确gap，不装私有技能。owner配置必须用workspace_operations.py的content_rules合并精确跨表GET，只扩只读，不扩任何PUT。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
