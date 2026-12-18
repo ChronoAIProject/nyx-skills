@@ -1776,7 +1776,7 @@
       "name": "metacortex-employee-content-publisher",
       "source": "./metacortex-employee-content-publisher",
       "description": "建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "employee"
@@ -2021,7 +2021,7 @@
       "name": "metacortex-tavily-source-search",
       "source": "./metacortex-tavily-source-search",
       "description": "通过 NyxID 自动检索既定主题的公开来源并留证；新增付费购买或本人配置才停下。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
@@ -2061,7 +2061,7 @@
       "name": "metacortex-team-content-lite",
       "source": "./metacortex-team-content-lite",
       "description": "精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "combination"
@@ -2121,7 +2121,7 @@
       "name": "metacortex-x-public-listening",
       "source": "./metacortex-x-public-listening",
       "description": "通过 NyxID 自动读取既定范围的 X 公开讨论，记录原帖与覆盖缺口；不发帖、不私信。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"

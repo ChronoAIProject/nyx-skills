@@ -1,17 +1,17 @@
 ---
 name: metacortex-team-content-lite
 description: 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.42'
+version: '1.43'
 metadata:
   category: plain
   tag:
   - ai-employee
   - combination
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.42
-  - metacortex-content-handoff-workflow@1.42
+  - metacortex-employee-goal-intake@1.8
+  - metacortex-company-facts-workflow@1.8
+  - metacortex-content-team-setup@1.43
+  - metacortex-content-handoff-workflow@1.43
 ---
 
 ## Overview
@@ -75,3 +75,7 @@ owner首次开通先读references/onboarding.md，再读references/phases.md；�
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+
+第二代集成开通：先读workspace-v2.md与role-setup.md，共用profile_doc_id/FAQ/知识索引/巡检/经营结果与建议表，映射写档案0/4/5/7/8。给planner/writer/fact-review或reviewer授workspace_operations.py的content_rules精确只读；所有原两格状态PUT不扩，setup-gate逐一核对跨表GET。已有X不可用时Google/建队/彩排仍可完成，publisher记录X核验待恢复，正式生产保持暂停；真人恢复后只补X段，不重建员工。不因为缺X改变固定就绪句。
+
+第二代集成开通：先读workspace-v2.md与role-setup.md，共用profile_doc_id/FAQ/知识索引/巡检/经营结果与建议表，映射写档案0/4/5/7/8。给planner/writer/fact-review或reviewer授workspace_operations.py的content_rules精确只读；所有原两格状态PUT不扩，setup-gate逐一核对跨表GET。已有X不可用时Google/建队/彩排仍可完成，publisher记录X核验待恢复，正式生产保持暂停；真人恢复后只补X段，不重建员工。不因为缺X改变固定就绪句。
