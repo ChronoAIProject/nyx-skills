@@ -1997,7 +1997,7 @@
       "name": "metacortex-public-copy-review-workflow",
       "source": "./metacortex-public-copy-review-workflow",
       "description": "自动核对事实、语气与隐私并给出可发布结论；只有敏感公开表态或规则外承诺等关卡交老板。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2107,7 +2107,7 @@
       "name": "metacortex-telegram-community-channel",
       "source": "./metacortex-telegram-community-channel",
       "description": "经 NyxID 自动配置 Telegram 社群答疑，按老板明确选择配置开放，规则内回复自动完成。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "capability"
