@@ -1,4 +1,4 @@
-"""Offline-testable media core intended to run inside NyxID chrono-sandbox.
+"""Offline-testable media core intended to run inside NyxID nyxid-hosted-media.
 
 An authorized transport must be supplied by a verified platform credential
 bridge. This module neither implements that bridge nor receives model-visible
@@ -13,8 +13,8 @@ import zlib
 from urllib.parse import urlparse
 
 
-RUNTIME = 'chrono-sandbox-via-nyxid'
-BLOCKED = 'blocked-platform-bug: NyxID#3104'
+RUNTIME = 'nyxid-hosted-media-via-nyxid'
+BLOCKED = 'blocked-platform-bug: 平台能力限制'
 READINESS_CHECKS = (
     'platform-fix-deployed', 'sandbox-identity-and-connections',
     'sandbox-image-ocr-visual-verified', 'same-account-media-upload',
