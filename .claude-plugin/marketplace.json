@@ -1624,7 +1624,7 @@
       "name": "metacortex-content-publisher-workflow",
       "source": "./metacortex-content-publisher-workflow",
       "description": "只把审好且配好图的内容按时发出，按文图同轮记录交给下一位。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1806,7 +1806,7 @@
       "name": "metacortex-employee-content-studio",
       "source": "./metacortex-employee-content-studio",
       "description": "建立一位配图工作室，只为已写好的内容制作和核对配图，自动交接成果并按你的选择汇报。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "employee"
@@ -2111,7 +2111,7 @@
       "name": "metacortex-x-approved-publishing",
       "source": "./metacortex-x-approved-publishing",
       "description": "经 NyxID 只发布同轮双审通过且有可用配图的内容，缺图不发，结果不明不重发。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "capability"
