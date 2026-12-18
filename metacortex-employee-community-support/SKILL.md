@@ -1,18 +1,18 @@
 ---
 name: metacortex-employee-community-support
 description: 建立一位社群运营，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.10'
+version: '1.12'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-nyxid-employee-setup@1.7
-  - metacortex-employee-routine-workflow@1.7
-  - metacortex-community-workflow@1.10
+  - metacortex-employee-goal-intake@1.9
+  - metacortex-company-facts-workflow@1.9
+  - metacortex-nyxid-employee-setup@1.9
+  - metacortex-employee-routine-workflow@1.9
+  - metacortex-community-workflow@1.12
 ---
 
 ## Overview
@@ -121,3 +121,5 @@ Telegram群接入三步（硬规则）：老板私聊一次说清三件本人要
 内部完整规则同时见references/channel-progress-reply.md。
 
 最终回复和保存的文字，先确定性清理：删除原生或扁平工具引用（citeturn…、turn数字view/search数字、【…†…】、专用引用符号），删除URL中utm_*及fbclid/gclid等追踪参数，保留业务参数；再全文复查，无残留才发送。来源只用真实普通链接，不编网址；内部ID不做替换。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。

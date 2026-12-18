@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-community-support
-  version: '1.10'
+  version: '1.12'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -40,8 +40,9 @@ operation_intent:
   - sheets_get_values
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得
-  service_id、operations[].endpoint_id 和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从
+  get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前
+  schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
@@ -60,7 +61,8 @@ guest_access:
   omit_selection: true
   read_back: nyxid__list_subagents
   preserve_ordinary_operations: true
-channel_binding_stage: after employee creation and skill attachment; before real guest acceptance
+channel_binding_stage: after employee creation and skill attachment; before real guest
+  acceptance
 autonomy:
   default: auto-with-chosen-reporting
   owner_gates:
@@ -89,7 +91,8 @@ runtime_resources:
   description_max_chars: 2048
   count_after_substitution: true
   customer_disclosure: no-internal-disclosure
-  community_rules_include: verified front-desk Telegram handle if available; never invent
+  community_rules_include: verified front-desk Telegram handle if available; never
+    invent
 opening:
   after: owner-business-question-check
   question: 店主这边试好了。接下来用另一个 Telegram 号在群里提问试一下：回我『开放』，我就让群里的客人也能找它答疑，可以吗？
@@ -223,7 +226,8 @@ owner_communication_memory:
   error_is_success: false
   expose_diagnostics: false
   combination_reuse_success_receipt: true
-owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
+owner_troubleshooting: internal-only; never send owner to Conversation Routes or View
+  messages
 guest_timezone: local-no-suffix; explicit cross timezone or ambiguity
 telegram_group_onboarding:
   owner_message: 能把管家拉进群，在群信息里设成管理员，再由你在群里 @ 它说一句“大家好”吗？三步做完回我『好了』就行。
