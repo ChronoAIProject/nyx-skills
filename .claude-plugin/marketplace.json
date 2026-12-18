@@ -1884,6 +1884,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-knowledge-maintainer",
+      "source": "./metacortex-employee-knowledge-maintainer",
+      "description": "维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-employee-recruiter",
       "source": "./metacortex-employee-recruiter",
       "description": "建立一位招聘官，只为你和面试官工作：按岗位说明给候选人打分写依据，面试前发摘要、面试后收结论，发 offer 前逐项核对，卡住的候选人每周催；约谁、录谁由你定。",
@@ -1934,6 +1944,16 @@
       ]
     },
     {
+      "name": "metacortex-kb-maintenance-workflow",
+      "source": "./metacortex-kb-maintenance-workflow",
+      "description": "维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-nyxid-employee-setup",
       "source": "./metacortex-nyxid-employee-setup",
       "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。",
@@ -1966,13 +1986,11 @@
     {
       "name": "metacortex-ops-retro",
       "source": "./metacortex-ops-retro",
-      "description": "每周复盘现有岗位的真实表现，写Google周报和建议，并为内容团队生成自动适用的下周内容配方；流程建议仍由老板决定。",
-      "version": "1.6",
+      "description": "读取本公司员工成果，生成Google周报、改进建议和每周内容配方；核心功能不依赖计算沙箱。",
+      "version": "1.7",
       "keywords": [
-        "metacortex",
-        "ops-retro",
-        "metrics",
-        "google-sheets"
+        "ai-employee",
+        "workflow"
       ]
     },
     {
