@@ -80,7 +80,7 @@ def can_publish(item,events,members,now,control,first_acceptance=None,owner_appr
     if not _base_ready(item,events,members,now,control,read_document):return False
     image=item.get('image') or {}
     if not image.get('sha256') or image.get('sha256')!=item['image_sha'] or not image.get('asset') or image.get('checked') is not True or image.get('ocr')!='ok':return False
-    if image.get('runtime')!='chrono-sandbox-via-nyxid' or not image.get('diagnostic_id') or image.get('visual')!='ok':return False
+    if image.get('runtime')!='nyxid-hosted-media-via-nyxid' or not image.get('diagnostic_id') or image.get('visual')!='ok':return False
     if image.get('account')!=item['account'] or not image.get('media_id') or image.get('expires_at',0)<=now+600:return False
     if not item.get('first_done') and first_acceptance!=input_fingerprint(item):return False
     return _owner_gate(item,control,owner_approval)

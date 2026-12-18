@@ -1654,7 +1654,7 @@
       "name": "metacortex-content-studio-workflow",
       "source": "./metacortex-content-studio-workflow",
       "description": "只为已写好的内容制作和核对配图，按文图同轮记录交给下一位。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1947,7 +1947,7 @@
       "name": "metacortex-nyxid-sandbox-media",
       "source": "./metacortex-nyxid-sandbox-media",
       "description": "经 NyxID 托管沙箱生成和检查商户配图、上传 X 媒体并返回真实回执。",
-      "version": "1.42",
+      "version": "1.43",
       "keywords": [
         "ai-employee",
         "capability"
