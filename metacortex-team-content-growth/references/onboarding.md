@@ -6,7 +6,7 @@
 
 # 从零开通：按此顺序续做，不能跳步
 
-完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x不进入频率、汇报或就绪；同意记录按当前setup_stage沿用。
+完整、精简、增长与兼容入口只执行setup-sequence.md的同一套开通和彩排步骤；不得另写精简分支或从通用搭建建议跳步。入口正文由content_setup_contract.py生成。发布员X与Google在开通同轮配齐，缺publisher_x保持production暂停，Google与内部彩排继续；同意记录按当前setup_stage沿用。
 
 本节优先于彩排说明和通用团队建议；owner NyxBot只搭建，员工自己工作。先识别当前阶段，再只加载该阶段材料；不用反复读所有岗位skill。首次开通不执行员工空班入口。持久保存setup_stage和下列已核实结果，跨老板回合续做，不重建资源或员工。
 
@@ -35,8 +35,10 @@ owner只保留搭建所需的结构写入（新建资源的空表头/固定ID/�
 每个回合单独按call-budget.md核算，包含开场、全部工作区初始化、8岗创建/精确pin/完整Role与Persona、下一轮完整授权、偏好与常规日程；禁止用授权回合预算冒充整段开通。创建与授权两个回合严格分开，不能凭估计还够就合并。精简/增长同样分轮，预算按实际岗位数重新算。
 
 
-X连接确认、发布员完整只读授权、真实汇报位置三项按connections-reporting.md；任何一项缺失不得报开通完成。
+X连接状态与真实汇报位置按connections-reporting.md保存；X待恢复不阻止其他配置。
 
 配方资源按perf-recipe.md、resource-table.json及work-orders.json同源建好：内容配方、表现收数及配方计算页；ContentGate、A:P与12槽不移动，公式页只由owner初始化。新开通在工作区初始化回合做；已有团队先独立资源迁移回合（含分片/重试不超200）保存checkpoint再结束，下一回合做现有升级；不把额外公式写塞进升级授权轮。各员工只按生成规则新增本岗配方只读，复盘员写权单独配置，不给任何人排班表写权。
 
 可选邀请统一为“想每周按表现调整内容，可以回我「再请一位复盘分析员」”，放在固定就绪句之前，和已有设备推送提醒一样不增加回合、不等回复。就绪句本身仍逐字使用READY，彩排/加急排班成功仍只能回各自固定一句，不能在彩排回复附邀请。
+
+第二代四岗集成以role-setup.md为优先。X不可用只停X相关，不停Google或内部彩排；核实的账号可留作identity但status=unavailable，不伪造get_me成功。Google配置用workspace_operations.py的content_rules合并固定档案/知识/FAQ只读，写权限仍原槽不变。公司档案必须按workspace-v2同一份建立且填实际resource_bindings，不能只保留owner记忆。
