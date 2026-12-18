@@ -1,16 +1,16 @@
 ---
 name: metacortex-reception-workflow
 description: 自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。
-version: '1.11'
+version: '1.12'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.8
-  - metacortex-telegram-reception-channel@1.8
-  - metacortex-details-readback-workflow@1.8
+  - metacortex-google-workspace-records@1.9
+  - metacortex-telegram-reception-channel@1.9
+  - metacortex-details-readback-workflow@1.9
 ---
 
 ## Overview
@@ -91,3 +91,5 @@ English examples:
 开放边界（硬规则）：机器人绑定仅是连接，不是开放授权。遵守平台事件：老板主动要求开放，或业务配置与真实来宾试用已有证据支持就绪，才可提议向所有人开放。只有店主问答通过不满足条件；不能把合并问句、选模板、绑定或“好了”解释成开放请求。无明确请求且无来宾就绪证据，保持owner范围，只问“店主这边试好了。还有想调整的答复吗？没有的话，回我『好了』，我接着安排汇报，可以吗？”。老板已明确请求开放时，前台可问“店主这边试好了。接下来用另一个 Telegram 号当客人试一下：回我『开放』，我就让客人也能找到前台，可以吗？”；社群用对应群内提问说法。收到真实“开放”后才按已定渠道范围执行并回读；平台确认卡照办。不能宣称模型ready等于业务ready；已有开放选择续办时直接复用，不重复问。
 
 最终回复和保存的文字，先确定性清理：删除原生或扁平工具引用（citeturn…、turn数字view/search数字、【…†…】、专用引用符号），删除URL中utm_*及fbclid/gclid等追踪参数，保留业务参数；再全文复查，无残留才发送。来源只用真实普通链接，不编网址；内部ID不做替换。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
