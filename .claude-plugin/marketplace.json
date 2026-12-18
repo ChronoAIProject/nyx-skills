@@ -1991,7 +1991,7 @@
       "name": "metacortex-reception-workflow",
       "source": "./metacortex-reception-workflow",
       "description": "自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "workflow"

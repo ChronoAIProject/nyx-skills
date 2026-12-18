@@ -1,17 +1,16 @@
 ---
 name: metacortex-reception-workflow
 description: 自动登记有余量的预约，写后复算并精准补偿超额，返回预约码；取消改约凭码加称呼。
-version: '1.10'
+version: '1.11'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.7
-  - metacortex-telegram-reception-channel@1.7
-  - metacortex-booking-availability-workflow@1.7
-  - metacortex-details-readback-workflow@1.7
+  - metacortex-google-workspace-records@1.8
+  - metacortex-telegram-reception-channel@1.8
+  - metacortex-details-readback-workflow@1.8
 ---
 
 ## Overview
@@ -25,7 +24,7 @@ metadata:
 1. **取齐预约字段** 直接用来宾已给的称呼、场次与人数，只澄清缺项，不要求Telegram身份。
    Uses: metacortex-details-readback-workflow
 2. **自动办预约或取消** 查余量与重复，写后复算，超额追加补偿并释放名额；改约取消凭预约码加称呼。
-   Uses: metacortex-booking-availability-workflow
+   Uses: metacortex-google-workspace-records
 3. **核对保存结果** 直接调用已授权读写，重读预约码与有效状态，再保存业务事件。
    Uses: metacortex-google-workspace-records
 4. **告知成功与下一步** 来宾收到预约码及结果，业务结果留记录供下一次汇报，不再要求老板确认普通预约。
