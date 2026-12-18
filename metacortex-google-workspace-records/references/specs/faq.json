@@ -1,5 +1,5 @@
 {
-  "spec_version": 2,
+  "spec_version": 3,
   "template": "资料库｜FAQ 表",
   "kind": "sheet",
   "file_name": "资料库｜FAQ 表",
@@ -14,7 +14,7 @@
         ],
         [
           "这张表",
-          "待补依据。未知问题由社群员工自动记录并回复会有人跟进；按已有可信资料核对，有充分依据才转正式FAQ，否则保持待办并通知老板，不创建额外资料管理员。"
+          "待补依据。未知问题由社群员工自动记录并回复会有人跟进；按已有可信资料核对，有充分依据才转正式FAQ，否则保持待办并通知老板，已开通资料管理员时由其维护；未开通时仍只记录缺口，不自动加人。"
         ],
         [
           "FAQ",
@@ -30,11 +30,11 @@
         ],
         [
           "FAQ_Pending",
-          "待补依据。未知问题由社群员工自动记录并回复会有人跟进；按已有可信资料核对，有充分依据才转正式FAQ，否则保持待办并通知老板，不创建额外资料管理员。"
+          "待补依据。未知问题由社群员工自动记录并回复会有人跟进；按已有可信资料核对，有充分依据才转正式FAQ，否则保持待办并通知老板，已开通资料管理员时由其维护；未开通时仍只记录缺口，不自动加人。"
         ],
         [
           "怎么看 FAQ_Pending",
-          "待补依据。未知问题由社群员工自动记录并回复会有人跟进；按已有可信资料核对，有充分依据才转正式FAQ，否则保持待办并通知老板，不创建额外资料管理员。"
+          "待补依据。未知问题由社群员工自动记录并回复会有人跟进；按已有可信资料核对，有充分依据才转正式FAQ，否则保持待办并通知老板，已开通资料管理员时由其维护；未开通时仍只记录缺口，不自动加人。"
         ],
         [
           "人工修改",
@@ -45,6 +45,10 @@
       "col_widths": {
         "A": 150,
         "B": 720
+      },
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
       }
     },
     {
@@ -75,7 +79,11 @@
           "notes"
         ]
       ],
-      "frozen_rows": 1
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
     },
     {
       "title": "FAQ_Index",
@@ -89,7 +97,11 @@
           "state"
         ]
       ],
-      "frozen_rows": 1
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
     },
     {
       "title": "FAQ_Sources",
@@ -111,7 +123,11 @@
           "notes"
         ]
       ],
-      "frozen_rows": 1
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
     },
     {
       "title": "FAQ_Pending",
@@ -132,7 +148,45 @@
           "notes"
         ]
       ],
-      "frozen_rows": 1
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    }
+  ],
+  "named_ranges": [
+    {
+      "name": "FAQ",
+      "tab": "FAQ",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 22
+    },
+    {
+      "name": "FAQIndex",
+      "tab": "FAQ_Index",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 6
+    },
+    {
+      "name": "FAQSources",
+      "tab": "FAQ_Sources",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 14
+    },
+    {
+      "name": "FAQPending",
+      "tab": "FAQ_Pending",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
     }
   ]
 }

@@ -37,6 +37,10 @@
       "protection": {
         "warning_only": true,
         "description": "建议：B 列状态只有人改：提议 / 批准 / 否决 / 改动中 / 已上线 / 已量效果"
+      },
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
       }
     },
     {
@@ -66,6 +70,10 @@
       "protection": {
         "warning_only": true,
         "description": "报告：机器人按固定列顺序写入，请勿挪动或插入列；看数据请用筛选或自建筛选视图"
+      },
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
       }
     },
     {
@@ -88,7 +96,37 @@
       "protection": {
         "warning_only": true,
         "description": "日志：只追加，谁都不改、不删已有行"
+      },
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
       }
+    }
+  ],
+  "named_ranges": [
+    {
+      "name": "RetroSuggestions",
+      "tab": "建议",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 18
+    },
+    {
+      "name": "RetroReports",
+      "tab": "报告",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 12
+    },
+    {
+      "name": "RetroLogs",
+      "tab": "日志",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 7
     }
   ]
 }

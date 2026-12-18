@@ -1,7 +1,7 @@
 ---
 name: metacortex-google-workspace-records
 description: 通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。
-version: '1.7'
+version: '1.8'
 metadata:
   category: tool-based
   tool-list:
@@ -55,3 +55,5 @@ Produces: 核验过的文件或记录、预约码与业务记录；异常附明�
 
 来宾可用的完整操作名为api-google-workspace__sheets_get_values、api-google-workspace__sheets_append_values、api-google-workspace__sheets_update_values；nyx__call_tool用tool_name和arguments_json，不能用operation_id代替tool_name。每次指定实际spreadsheetId/range，append固定valueInputOption=RAW、insertDataOption=INSERT_ROWS，update固定valueInputOption=RAW，values为二维数组。问答表写处理记录、待办表写未知/例外并可更新本次记录，追加/更新后get核对，不自动发布未知FAQ。
 写表开通按references/guest-write-approval-v078.md由老板在对话同意后设置服务审批并读回；精确规则仅为自选高级做法；普通operations继续固定本公司表格和岗位端点，不放宽all_operations，不加删除。
+
+公开第二代工作区以references/workspace-v2.md及cross-role-contract.md为唯一标准。owner在开通填同一profile_doc_id和0/1/4/5/7/8节：复盘覆盖与数据来源、X自身账号与同行、支柱配比、负责人和时区；已知资料自动填，缺项留待确认，不重复问已有答案。按specs复用唯一经营分析｜指标表（结果A:I）和建议表，知识库与巡检按同一spec建；不另建第一代档案或依赖私有技能。新岗位未开通只登记空资源，不加员工。只在五类人工关卡前问。

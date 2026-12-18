@@ -1574,7 +1574,7 @@
       "name": "metacortex-company-facts-workflow",
       "source": "./metacortex-company-facts-workflow",
       "description": "自动沿用或建立客户公司的事实包并整理已给资料；只追问业务必需的缺项。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1867,7 +1867,7 @@
       "name": "metacortex-employee-goal-intake",
       "source": "./metacortex-employee-goal-intake",
       "description": "复用模板与已有信息明确岗位目标，仅追问必要缺项；选择模板即授权建立该员工。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1917,7 +1917,7 @@
       "name": "metacortex-google-workspace-records",
       "source": "./metacortex-google-workspace-records",
       "description": "通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
@@ -1937,7 +1937,7 @@
       "name": "metacortex-nyxid-employee-setup",
       "source": "./metacortex-nyxid-employee-setup",
       "description": "通过 NyxID 自动连接已有服务、建立选中的员工、安装精确技能并按已定规则排班；仅本人授权等必要关卡停下。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
