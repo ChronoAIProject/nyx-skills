@@ -1534,7 +1534,7 @@
       "name": "metacortex-brand-listening-workflow",
       "source": "./metacortex-brand-listening-workflow",
       "description": "自动监测公开讨论、去重分级并内部报告；只有危机等公开表态才请老板决定。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2097,7 +2097,7 @@
       "name": "metacortex-team-store-reception",
       "source": "./metacortex-team-store-reception",
       "description": "按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.11",
+      "version": "1.12",
       "keywords": [
         "ai-employee",
         "combination"
