@@ -1,18 +1,18 @@
 ---
 name: metacortex-team-store-reception
 description: 按既定规则自动建立门店接待所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。
-version: '1.10'
+version: '1.11'
 metadata:
   category: plain
   tag:
   - ai-employee
   - combination
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-employee-front-desk@1.10
-  - metacortex-employee-community-support@1.10
-  - metacortex-employee-routine-workflow@1.7
+  - metacortex-employee-goal-intake@1.8
+  - metacortex-company-facts-workflow@1.8
+  - metacortex-employee-front-desk@1.11
+  - metacortex-employee-community-support@1.11
+  - metacortex-employee-routine-workflow@1.8
 ---
 
 ## Overview
