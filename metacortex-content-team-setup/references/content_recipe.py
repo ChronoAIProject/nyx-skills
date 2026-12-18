@@ -221,7 +221,7 @@ def producer_rules(sheet_id):
 
 
 def producer_x_rules(account_id):
-    """mc-test/catalog path is get_user_tweets, not nonexistent GET/tweets.
+    """example-company/catalog path is get_user_tweets, not nonexistent GET/tweets.
 
     Owner resolves this operation name to the actual service endpoint ID. Only
     the already verified account timeline may be read; post IDs are filtered

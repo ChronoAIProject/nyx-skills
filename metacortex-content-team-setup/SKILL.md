@@ -1,15 +1,15 @@
 ---
 name: metacortex-content-team-setup
 description: 为独立内容岗位建员工、精确授权并调度，商户只看成果和下一步。
-version: '1.42'
+version: '1.43'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-nyxid-employee-setup@1.7
-  - metacortex-content-handoff-workflow@1.42
+  - metacortex-nyxid-employee-setup@1.8
+  - metacortex-content-handoff-workflow@1.43
 ---
 
 ## Overview
@@ -74,3 +74,7 @@ owner首次开通先读references/onboarding.md，再读references/phases.md；�
 
 
 升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
+
+公开第二代工作区以references/workspace-v2.md及cross-role-contract.md为唯一标准。owner在开通填同一profile_doc_id和0/1/4/5/7/8节：复盘覆盖与数据来源、X自身账号与同行、支柱配比、负责人和时区；已知资料自动填，缺项留待确认，不重复问已有答案。按specs复用唯一经营分析｜指标表（结果A:I）和建议表，知识库与巡检按同一spec建；不另建第一代档案或依赖私有技能。新岗位未开通只登记空资源，不加员工。只在五类人工关卡前问。
+
+第二代集成开通：先读workspace-v2.md与role-setup.md，共用profile_doc_id/FAQ/知识索引/巡检/经营结果与建议表，映射写档案0/4/5/7/8。给planner/writer/fact-review或reviewer授workspace_operations.py的content_rules精确只读；所有原两格状态PUT不扩，setup-gate逐一核对跨表GET。已有X不可用时Google/建队/彩排仍可完成，publisher记录X核验待恢复，正式生产保持暂停；真人恢复后只补X段，不重建员工。不因为缺X改变固定就绪句。

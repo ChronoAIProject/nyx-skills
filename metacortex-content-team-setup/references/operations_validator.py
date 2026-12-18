@@ -18,7 +18,7 @@ U64_MAX = 2**64-1
 MAX_BODY_BYTES = 65536
 MAX_QUERY_BYTES = 8192
 MAX_RULE_VALUES = 100
-PROJECT_RULE_VALUES = 90
+PROJECT_RULE_VALUES = 100
 # MCP envelope limit is configurable. This is the dev default, not a live claim.
 DEFAULT_MCP_BYTES = 100*1024*1024
 # Additional project budget, comfortably under both MCP and REST JSON limits.
@@ -259,7 +259,7 @@ def validate_payload(payload,catalog,context=None,mcp_max_bytes=DEFAULT_MCP_BYTE
         if size>PROJECT_MANAGEMENT_BYTES:fail('request','project management safety budget exceeded')
         def budget(node):
             if isinstance(node,dict):
-                if node.get('type')=='one_of' and len(node.get('values',[]))>PROJECT_RULE_VALUES:fail('inputs','project one_of budget 90 (native 100)')
+                if node.get('type')=='one_of' and len(node.get('values',[]))>PROJECT_RULE_VALUES:fail('inputs','native one_of limit 100')
                 for v in node.values():budget(v)
             elif isinstance(node,list):
                 for v in node:budget(v)
