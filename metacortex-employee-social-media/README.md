@@ -1,6 +1,6 @@
 # metacortex-employee-social-media
 
-> 精简内容团队：写手、综合审稿、配图工作室、发布员，必须配图，按规则自动工作并按你的选择汇报。
+> 精简内容团队的旧名称；请使用当前精简团队入口，不另建一位社媒员工。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.42`
-- Last synced: `2026-12-18T12:00:28.885Z`
+- Latest version: `1.44`
+- Last synced: `2026-12-18T13:04:44.862Z`
 
 ## Install
 

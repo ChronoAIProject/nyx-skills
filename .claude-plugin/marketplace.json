@@ -1917,7 +1917,7 @@
       "name": "metacortex-employee-social-media",
       "source": "./metacortex-employee-social-media",
       "description": "精简内容团队的旧名称；请使用当前精简团队入口，不另建一位社媒员工。",
-      "version": "1.43",
+      "version": "1.44",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2047,7 +2047,7 @@
       "name": "metacortex-team-business-checkup",
       "source": "./metacortex-team-business-checkup",
       "description": "按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "combination"

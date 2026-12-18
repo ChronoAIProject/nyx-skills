@@ -1,7 +1,0 @@
-# 同稿核对只比较 Drive modifiedTime
-
-draft_ref={doc_id,revisionId,modifiedTime}由COLUMNS同源schema生成。写手原值取Docs和Drive原始返回，通过write-helper.md的draft_sources绑定，不手抄。跨岗位只比较doc_id+modifiedTime；version和revisionId不同均不退稿，revisionId仅溯源及本次条件写。时间变化按新一轮重新配图、审稿与发布核对；旧引用缺时间不能补认。事件只记录引用与结论，不存正文或快照。
-
-modifiedTime不是正文指纹，元数据改动也会让它变化，最坏情况多重审一轮，不会把已变化的稿件直接放行。登记后禁止工作室/审稿改名或写Doc，员工无设置modifiedTime的权限；时间变化或缺失不追认旧审稿。
-
-详细读取、迁移与失败处理见revision-binding.md。content_fingerprint.py仅为未接入的候选，员工不计算正文哈希。
