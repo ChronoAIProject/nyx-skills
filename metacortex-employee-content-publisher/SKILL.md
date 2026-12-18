@@ -1,17 +1,17 @@
 ---
 name: metacortex-employee-content-publisher
 description: 建立一位发布员，只把审好且配好图的内容按时发出，自动交接成果并按你的选择汇报。
-version: '1.42'
+version: '1.43'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-content-team-setup@1.42
-  - metacortex-content-publisher-workflow@1.42
+  - metacortex-employee-goal-intake@1.8
+  - metacortex-company-facts-workflow@1.8
+  - metacortex-content-team-setup@1.43
+  - metacortex-content-publisher-workflow@1.43
 ---
 
 ## Overview
