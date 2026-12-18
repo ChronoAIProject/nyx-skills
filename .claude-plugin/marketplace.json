@@ -1857,7 +1857,7 @@
       "name": "metacortex-employee-front-desk",
       "source": "./metacortex-employee-front-desk",
       "description": "建立一位前台接待，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.10",
+      "version": "1.11",
       "keywords": [
         "ai-employee",
         "employee"
@@ -2091,7 +2091,7 @@
       "name": "metacortex-telegram-community-channel",
       "source": "./metacortex-telegram-community-channel",
       "description": "经 NyxID 自动配置 Telegram 社群答疑，按老板明确选择配置开放，规则内回复自动完成。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "capability"
