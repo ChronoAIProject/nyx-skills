@@ -53,10 +53,10 @@ def supporting_rules(role,workspace):
   # Recipe producer keeps its own exact94-row-path rules, plus short report
   # append endpoints. No mutation of BusinessResults, Gate or schedule data.
   from content_recipe import producer_rules
-  recipe=producer_rules(workspace['content_id']);rules['sheets_update_values']=recipe['sheets_update_values']
-  # Combine fixed company read IDs/ranges only; no arbitrary discovery.
-  rules['sheets_get_values']['path']['spreadsheetId']=ONE(cross['sheet_ids']+[workspace['content_id']])
-  rules['sheets_get_values']['path']['range']=ONE(cross['ranges']+recipe['sheets_get_values']['path']['range']['values'])
+  if workspace.get('content_id'):
+   recipe=producer_rules(workspace['content_id']);rules['sheets_update_values']=recipe['sheets_update_values']
+   rules['sheets_get_values']['path']['spreadsheetId']=ONE(cross['sheet_ids']+[workspace['content_id']])
+   rules['sheets_get_values']['path']['range']=ONE(cross['ranges']+recipe['sheets_get_values']['path']['range']['values'])
   rules['sheets_append_values']=row_rule([workspace['metrics_id'],workspace['suggestions_id']],['RetroWeekly','RetroRuns','RetroSuggestions','RetroReports','RetroLogs'],18,append=True)
  for rule in rules.values():
   for v in rule['path'].values():

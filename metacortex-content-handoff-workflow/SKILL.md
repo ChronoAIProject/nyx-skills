@@ -1,14 +1,14 @@
 ---
 name: metacortex-content-handoff-workflow
 description: 按独立岗位与文图同轮证据交接内容工作，只用业务记录推进，不替别人干活。
-version: '1.43'
+version: '1.44'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-google-workspace-records@1.8
+  - metacortex-google-workspace-records@1.9
 ---
 
 ## Overview
@@ -44,3 +44,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 升级与排班先读references/call-budget.md：共享完整证据，替换前不重复读取，替换后仍完整核对。checkpoint只有snapshot、revision与目标都不变才轻量核对；分片逐份读取一次。先算实际完整调用成本，不忽略分片或失败恢复成本，按references/phases.md实施已批准两阶段；升级后本轮结束，彩排下一轮只轻量核对、清理与建班，变化另轮升级。
 
 最终回复与每次写入的人类文本先经sanitize_output硬清理，再require_plain校验：去掉原生/扁平工具引用标记，URL去utm_*等追踪参数；真实来源用普通链接，ID不改。按references/output-policy.md执行。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
