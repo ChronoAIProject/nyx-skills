@@ -1544,7 +1544,7 @@
       "name": "metacortex-business-analysis-workflow",
       "source": "./metacortex-business-analysis-workflow",
       "description": "自动读取已有经营表、计算同口径指标并交付报告；规则内整理与报告自动做，资金和规则外执行另问。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1836,7 +1836,7 @@
       "name": "metacortex-employee-data-analyst",
       "source": "./metacortex-employee-data-analyst",
       "description": "建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "employee"
@@ -1917,7 +1917,7 @@
       "name": "metacortex-employee-social-media",
       "source": "./metacortex-employee-social-media",
       "description": "精简内容团队的旧名称；请使用当前精简团队入口，不另建一位社媒员工。",
-      "version": "1.43",
+      "version": "1.44",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2027,7 +2027,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.43",
+      "version": "1.44",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2047,7 +2047,7 @@
       "name": "metacortex-team-business-checkup",
       "source": "./metacortex-team-business-checkup",
       "description": "按既定规则自动建立经营体检所列员工，交真实成果并安排日常，由老板选择汇报时间或不用汇报。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "combination"
@@ -2067,7 +2067,7 @@
       "name": "metacortex-team-content-growth",
       "source": "./metacortex-team-content-growth",
       "description": "内容增长：四位内容同事与一位舆情分析师配合，必须配图，按规则自动工作并按你的选择汇报。",
-      "version": "1.43",
+      "version": "1.44",
       "keywords": [
         "ai-employee",
         "combination"

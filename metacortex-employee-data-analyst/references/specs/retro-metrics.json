@@ -1,0 +1,186 @@
+{
+  "spec_version": 3,
+  "template": "经营分析｜指标表",
+  "kind": "sheet",
+  "file_name": "经营分析｜指标表",
+  "time_zone": "{公司时区}",
+  "tabs": [
+    {
+      "title": "指标字典",
+      "frozen_rows": 1,
+      "rows": [
+        [
+          "指标",
+          "期间",
+          "口径",
+          "分子",
+          "分母",
+          "计算式",
+          "币种或单位",
+          "负责人确认"
+        ]
+      ],
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    },
+    {
+      "title": "来源",
+      "frozen_rows": 1,
+      "rows": [
+        [
+          "来源文件链接",
+          "分页与范围",
+          "读取时间",
+          "期间",
+          "数据完整性",
+          "缺口"
+        ]
+      ],
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    },
+    {
+      "title": "结果",
+      "frozen_rows": 1,
+      "rows": [
+        [
+          "报告编号",
+          "指标",
+          "期间",
+          "数值",
+          "单位",
+          "计算式",
+          "来源范围",
+          "缺口",
+          "回读时间"
+        ]
+      ],
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    },
+    {
+      "title": "周指标",
+      "rows": [
+        [
+          "收数号",
+          "周",
+          "指标ID",
+          "岗位",
+          "数值",
+          "分子",
+          "分母",
+          "单位",
+          "来源范围",
+          "gap",
+          "口径",
+          "状态",
+          "复核时间",
+          "测试标记"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    },
+    {
+      "title": "收数记录",
+      "rows": [
+        [
+          "收数号",
+          "周",
+          "步骤",
+          "结果",
+          "开始时间",
+          "结束时间",
+          "gap",
+          "来源"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    },
+    {
+      "title": "覆盖",
+      "rows": [
+        [
+          "岗位",
+          "启用",
+          "资源键",
+          "来源范围",
+          "指标ID",
+          "说明"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    }
+  ],
+  "roles": {
+    "data-analyst": "write结果/来源; read指标字典及建议",
+    "ops-retro": "read结果; write周指标/收数记录; no result overwrite"
+  },
+  "named_ranges": [
+    {
+      "name": "BusinessResults",
+      "tab": "结果",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 9
+    },
+    {
+      "name": "BusinessSources",
+      "tab": "来源",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 6
+    },
+    {
+      "name": "BusinessDefinitions",
+      "tab": "指标字典",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 8
+    },
+    {
+      "name": "RetroWeekly",
+      "tab": "周指标",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 14
+    },
+    {
+      "name": "RetroRuns",
+      "tab": "收数记录",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 8
+    },
+    {
+      "name": "RetroCoverage",
+      "tab": "覆盖",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 6
+    }
+  ]
+}
