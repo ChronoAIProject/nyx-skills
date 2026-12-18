@@ -1,18 +1,18 @@
 ---
 name: metacortex-employee-brand-watch
 description: 建立一位舆情分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.7'
+version: '1.8'
 metadata:
   category: plain
   tag:
   - ai-employee
   - employee
   depends-on:
-  - metacortex-employee-goal-intake@1.7
-  - metacortex-company-facts-workflow@1.7
-  - metacortex-nyxid-employee-setup@1.7
-  - metacortex-employee-routine-workflow@1.7
-  - metacortex-brand-listening-workflow@1.7
+  - metacortex-employee-goal-intake@1.8
+  - metacortex-company-facts-workflow@1.8
+  - metacortex-nyxid-employee-setup@1.8
+  - metacortex-employee-routine-workflow@1.8
+  - metacortex-brand-listening-workflow@1.8
 ---
 
 ## Overview
