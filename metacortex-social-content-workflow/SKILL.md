@@ -1,14 +1,14 @@
 ---
 name: metacortex-social-content-workflow
 description: 旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。
-version: '1.43'
+version: '1.44'
 metadata:
   category: plain
   tag:
   - ai-employee
   - workflow
   depends-on:
-  - metacortex-content-team-setup@1.43
+  - metacortex-content-team-setup@1.44
 ---
 
 ## Overview
@@ -34,7 +34,7 @@ metadata:
 5. **问工作频率** 只在上步全部通过后问：“先每天9点、13点、17点各工作一轮，每天额度区间：按实测更新。想先这样安排吗？回我『每天三轮』或你想要的时间就行。”等回答再问汇报，保存明确选择，不自行代选；不能仅说“比如每天三轮”。
    Uses: metacortex-content-team-setup · Asks you
 
-6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？回我“每天 21:00 NyxID 手机推送”就行，也可“不用汇报”。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。固定就绪句为“团队已经就绪，回我『彩排』就开始”，就绪句前可附“想每周按表现调整内容，可以回我「再请一位复盘分析员」”；邀请不是关口，不等回答，本轮结束。
+6. **安排日常与汇报** 频率选好后必须问汇报，无论网页/API有无频道：你想什么时候收到汇报？优先给已核实可投递的Telegram及可照抄回复；NyxID手机推送和“不用汇报”保留。NyxID推送永远可选；同时列已连接可投递的Telegram私聊或群。选手机推送按connections-reporting.md提示开启通知。等回答再建员工自己的常规与汇报安排，核对并保存含publisher_x的就绪证明。固定就绪句为“团队已经就绪，回我『彩排』就开始”，就绪句前可附“想每周按表现调整内容，可以回我「再请一位复盘分析员」”；邀请不是关口，不等回答，本轮结束。
    Uses: metacortex-content-team-setup · Asks you
 
 7. **第二阶段：安排后结束** 已就绪后，老板另轮要求彩排或催办（含现在改稿接着走）才执行。按已有设置与记录核对；轻量核对就绪证明，变化先结束、另轮修复；清理旧班并核容量；先按rehearsal.md登记本槽完整请求并核对工单号，再建两轮员工班次。最终核对含本槽完整请求及员工班次；撤销误建的NyxBot自己班次并读回。只回复“彩排已经安排好，团队会接着做，结果会写进日报”，整条逐字固定，不加时间、样题、窗口或标点，立即结束。不给NyxBot自己另排任何核对、收尾或汇报，不继续安排日常或汇报，不派活、不等待。
@@ -62,3 +62,5 @@ owner先读references/phases.md；开通或升级先读references/call-budget.md
 暂停只拦正式生产，run_mode=rehearsal照常接力；不真上传/发帖、不改正式暂停，撤回仍停止。
 
 常规首岗（完整情报、精简写手）到点可筛空槽，再核计划与额度；其余无活即停。有活才读references/runtime.md、storage-d.md、write-helper.md、revision-binding.md、revision-recovery.md和resource-table.md，写前重核固定槽/认领；控制、成员、班次及N只读，只用两格范围改本槽，不改班次映射。owner开通/升级才读references/setup.md、employee.yaml及schedule-reconcile.md。彩排见references/rehearsal.md。不提前加载其他资料，不等通知。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。

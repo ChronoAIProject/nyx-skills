@@ -1524,7 +1524,7 @@
       "name": "metacortex-booking-availability-workflow",
       "source": "./metacortex-booking-availability-workflow",
       "description": "重复预约入口已停用；预约由当前接待流程统一执行。",
-      "version": "1.8",
+      "version": "1.9",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -2027,7 +2027,7 @@
       "name": "metacortex-social-content-workflow",
       "source": "./metacortex-social-content-workflow",
       "description": "旧单人内容执行入口已停用；仅引导迁移到独立分工团队，不再自写自审自发。",
-      "version": "1.43",
+      "version": "1.44",
       "keywords": [
         "ai-employee",
         "workflow"
