@@ -1884,6 +1884,16 @@
       ]
     },
     {
+      "name": "metacortex-employee-knowledge-maintainer",
+      "source": "./metacortex-employee-knowledge-maintainer",
+      "description": "维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。",
+      "version": "1.0",
+      "keywords": [
+        "ai-employee",
+        "workflow"
+      ]
+    },
+    {
       "name": "metacortex-employee-recruiter",
       "source": "./metacortex-employee-recruiter",
       "description": "建立一位招聘官，只为你和面试官工作：按岗位说明给候选人打分写依据，面试前发摘要、面试后收结论，发 offer 前逐项核对，卡住的候选人每周催；约谁、录谁由你定。",
