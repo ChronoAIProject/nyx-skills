@@ -1,8 +1,8 @@
-role: ops-retro
+role: data-analyst
 title:
   zh: 数据分析师
   en: Data analyst
-status: draft-1.7-not-published
+status: public-v2
 employee_count: 1
 spawn:
   name: data-analyst
@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-data-analyst
-  version: '1.7'
+  version: '1.8'
 service_slugs:
 - api-google-workspace
 optional_services: []
@@ -23,15 +23,14 @@ acceptance: 同一期间三项可复核指标、计算口径、单元格来源�
 schedule:
   default: auto-from-established-rules
   cron_suggestion: 30 9 * * 1
-  instruction: 先完整读取已装的 metacortex-employee-data-analyst@1.7（source_fingerprint、complete=true），从本公司资料区按名称找到公司档案与岗位记录，按员工执行入口自动完成已定规则内任务并回读。发前检查暂停/撤回/逐次询问模式，只有五类关卡或必需信息缺失才问；完成后保存业务结果，按老板所选时间由owner
-    NyxBot汇报，不逐次发消息。运行设定可写本公司必要ID与参数，对客绝不展示。
+  instruction: 先读同一第二代公司档案0/7/8及本岗runtime.md，读取原经营表、已批准本岗建议，追加BusinessResults/BusinessSources并读回；不派活、不等通知。
   ask_only_for_missing_parameters: true
   create_after: business-result-ready
   independent_of_reporting: true
-  agent: nyxbot
+  agent: <actual-data-analyst-id>
   thread_policy: dedicated
-  execution: owner-direct-service-calls
-  same_schedule_probe: true
+  execution: specialist-direct-service-calls
+  same_schedule_probe: false
   approval_probe: actual-scheduled-write
 review_gates:
 - source
@@ -47,8 +46,9 @@ operation_intent:
   - docs_batch_update_document
   - sheets_append_values
   - sheets_update_values
-operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从 get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id
-  和 revision，按当前 schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
+operation_resolution: 这里只是职责白名单意图。开通时解析真实tool_name及arguments_json schema，供nyx__call_tool调用；权限选择另外从
+  get_agent_operations 的完整分页取得 service_id、operations[].endpoint_id 和 revision，按当前
+  schema 保存。两类标识不可混用；解析失败停下，不放宽成全部操作。
 setup:
 - item: api-google-workspace
   required: true
@@ -68,22 +68,22 @@ autonomy:
   - withdraw
   - pause
   - ask-each
-runtime_resources: locate by company and document name; owner tasks may use private configuration; guest-required IDs, tools and parameters
-  must be in description/Role
+runtime_resources: locate by company and document name; owner tasks may use private
+  configuration; guest-required IDs, tools and parameters must be in description/Role
 reporting:
   selection: ask-once-reuse-answer
   question: 你想什么时候、多久收到一次汇报？
   suggestion: 每天打烊后一次
   allow_none: true
-  executor: owner-nyxbot
+  executor: data-analyst
   tools:
   - nyxid__create_schedule
   - nyxid__list_schedules
   - nyxid__update_schedule
   deliver_to_options:
-  - type: thread
+  - type: notification
   - type: chat
-    chat_id: <owner-chosen-authorized-chat>
+    chat_id: <verified-authorized-chat>
   destination: owner-selected-authorized
   guest_dispatch: false
   content:
@@ -103,8 +103,8 @@ reporting:
     reconcile: business-records
     restore_chosen_frequency: true
     failure_blocks_work: false
-  agent: nyxbot
-  thread_policy: home
+  agent: <actual-data-analyst-id>
+  thread_policy: dedicated
   wait_for_owner_choice: true
 first_role: production-only
 outward: results-and-next-action
@@ -118,12 +118,11 @@ upgrade:
   preserve_company_facts: true
   write_tool: nyxid__update_subagent
   read_tool: nyxid__list_subagents
-  readback_policy: exact-id-complete-profile-only
-  single_profile_rest: /api/v1/assistant/nyxagent/agents/{id}
+  readback_policy: successful-write-receipt-checkpoint
   native_single_profile_tool: unavailable-v078
   native_list_filter: unavailable-v078
   native_list_parts: unavailable-v078
-  max_read_retries: 2
+  max_read_retries: 0
   partial_readback_is_success: false
   owner_retry: 回我『继续』，我接着帮你完成更新，可以吗？
   verify_exact_fields: true
@@ -155,4 +154,5 @@ owner_communication_memory:
   error_is_success: false
   expose_diagnostics: false
   combination_reuse_success_receipt: true
-owner_troubleshooting: internal-only; never send owner to Conversation Routes or View messages
+owner_troubleshooting: internal-only; never send owner to Conversation Routes or View
+  messages

@@ -1,0 +1,46 @@
+{
+  "spec_version": 1,
+  "template": "资料库｜巡检记录",
+  "kind": "sheet",
+  "file_name": "资料库｜巡检记录",
+  "tabs": [
+    {
+      "title": "巡检",
+      "rows": [
+        [
+          "写入时间",
+          "巡检号",
+          "阶段",
+          "触发",
+          "计划时间",
+          "开始时间",
+          "结束时间",
+          "结果",
+          "知识页改动",
+          "FAQ改动",
+          "候选处理",
+          "原始资料",
+          "简报状态",
+          "说明",
+          "原始资料清单",
+          "=ARRAYFORMULA(IF(ROW(A:A)=1,\"按时\",IF(B:B=\"\",\"\",IF((C:C=\"end\")*(D:D=\"schedule\"),IF((ISNUMBER(E:E))*(ISNUMBER(F:F))*(ISNUMBER(G:G))*(F:F>=E:E)*(F:F-E:E<=30/1440)*(G:G-E:E<=45/1440)*(H:H<>\"blocked\")*(H:H<>\"failed\"),\"是\",\"否\"),\"\"))))"
+        ]
+      ],
+      "frozen_rows": 1,
+      "grid_properties": {
+        "rowCount": 1000,
+        "columnCount": 26
+      }
+    }
+  ],
+  "named_ranges": [
+    {
+      "name": "KBInspection",
+      "tab": "巡检",
+      "startRowIndex": 0,
+      "endRowIndex": 1000,
+      "startColumnIndex": 0,
+      "endColumnIndex": 16
+    }
+  ]
+}
