@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-publisher
-  version: '1.42'
+  version: '1.43'
 service_slugs:
 - api-google-workspace
 - api-twitter
