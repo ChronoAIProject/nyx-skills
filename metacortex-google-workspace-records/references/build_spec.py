@@ -29,7 +29,7 @@ def cell(value, bold=False):
     return result
 
 
-def sheet_body(spec, timezone, name=None):
+def sheet_body(spec, timezone, name=None, include_data=True):
     sheets = []
     for index, tab in enumerate(spec['tabs']):
         rows = tab['rows']
@@ -52,9 +52,17 @@ def sheet_body(spec, timezone, name=None):
             entry['protectedRanges'] = [{'range': {'sheetId': 1000 + index},
                                         'description': tab['protection']['description'],
                                         'warningOnly': True}]
+        if not include_data:entry['data']=[{'startRow':0,'startColumn':0,'columnMetadata':metadata}]
         sheets.append(entry)
+    ids={tab['title']:1000+i for i,tab in enumerate(spec['tabs'])}
+    named=[]
+    definitions=spec.get('named_ranges',[]) or [dict(name=n,**r) for n,r in spec.get('namedRanges',{}).items()]
+    for item in definitions:
+        grid={k:v for k,v in item.items() if k not in ('name','tab')}
+        grid['sheetId']=ids[item['tab']]
+        named.append({'name':item['name'],'range':grid})
     return {'properties': {'title': name or spec['file_name'], 'timeZone': timezone,
-                           'locale': 'zh_CN'}, 'sheets': sheets}
+                           'locale': 'zh_CN'}, 'sheets': sheets,'namedRanges':named}
 
 
 def render(spec, parent, timezone, name=None):
@@ -70,19 +78,35 @@ def render(spec, parent, timezone, name=None):
         body = (f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}'
                 f'\r\n--{boundary}\r\nContent-Type: text/markdown; charset=UTF-8\r\n\r\n'
                 f'{spec["body"]}\r\n--{boundary}--\r\n')
+        if len(body.encode('utf-8'))>65536:raise ValueError('document request exceeds native64KiB')
         return [{'method': 'POST', 'path': '/upload/drive/v3/files?uploadType=multipart&fields=id',
                  'content_type': f'multipart/related; boundary={boundary}', 'body': body}]
     if spec['kind'] != 'sheet':
         raise ValueError('unsupported specification kind')
-    return [
-        {'method': 'POST', 'path': '/v4/spreadsheets?fields=spreadsheetId',
-         'body': sheet_body(spec, timezone, name), 'save_response_as': 'created'},
-        {'method': 'GET', 'path': '/drive/v3/files/<created.spreadsheetId>?fields=parents',
-         'save_response_as': 'existing_parent'},
-        {'method': 'PATCH', 'path': '/drive/v3/files/<created.spreadsheetId>',
-         'query': {'addParents': parent, 'removeParents': '<join(existing_parent.parents)>',
-                   'fields': 'id'}, 'body': {}},
-    ]
+    # Native transport admits at most64KiB per body, with no percentage reserve.
+    # Create grid/ranges first, then greedily pack actual typed row bytes. A row
+    # is atomic; oversize rows fail rather than being silently truncated.
+    def size(x):return len(json.dumps(x,ensure_ascii=False,separators=(',',':')).encode())
+    initial=sheet_body(spec,timezone,name,include_data=False)
+    if size(initial)>65536:raise ValueError('spreadsheet metadata exceeds native64KiB')
+    requests=[{'method':'POST','path':'/v4/spreadsheets?fields=spreadsheetId',
+               'body':initial,'save_response_as':'created'}]
+    pending=[]
+    def flush():
+        if pending:
+            requests.append({'method':'POST','path':'/v4/spreadsheets/<created.spreadsheetId>:batchUpdate','body':{'requests':list(pending)}});pending.clear()
+    for i,tab in enumerate(spec['tabs']):
+        for r,row in enumerate(tab['rows']):
+            request={'updateCells':{'start':{'sheetId':1000+i,'rowIndex':r,'columnIndex':0},'rows':[{'values':[cell(v,r==0) for v in row]}],'fields':'userEnteredValue,userEnteredFormat.textFormat.bold'}}
+            if size({'requests':[request]})>65536:raise ValueError('one spec row exceeds native64KiB')
+            if size({'requests':pending+[request]})>65536:flush()
+            pending.append(request)
+    flush()
+    requests.extend([
+        {'method':'GET','path':'/drive/v3/files/<created.spreadsheetId>?fields=parents','save_response_as':'existing_parent'},
+        {'method':'PATCH','path':'/drive/v3/files/<created.spreadsheetId>','query':{'addParents':parent,'removeParents':'<join(existing_parent.parents)>','fields':'id'},'body':{}}])
+    return requests
+
 
 
 def main():

@@ -1,7 +1,7 @@
 ---
 name: metacortex-google-workspace-records
 description: 通过 NyxID 自动读写客户自己的公司档案、表格与成果；预约写后重读并可精准补偿本次失败写入。
-version: '1.8'
+version: '1.9'
 metadata:
   category: tool-based
   tool-list:
@@ -35,7 +35,7 @@ Produces: 核验过的文件或记录、预约码与业务记录；异常附明�
 
 只经 NyxID 的 api-google-workspace。NyxBot 开通时用 list_connected_services 验证客户账号，用 search_tools 解析真实 schema/tool_name 后 call_tool；来宾所需真实工具名和参数直接写入Role。客户身份用来确定 Drive 归属，不是核验来宾身份的关卡。对客专员直接使用Role里的本公司实际表格ID，不依赖按名称搜索；不为来宾新增drive_list_files。老板开通/管理时可按获准范围定位资料。
 常用操作为 drive_list_files、drive_get_file、drive_export_file、drive_create_file、drive_update_file、docs_batch_update_document、sheets_get_values、sheets_append_values、sheets_update_values，按当前 schema 和岗位最小白名单授予。来宾预约回合直接使用后三项，不以反复搜索代替写入。所有分页/截断结果读完，响应不明先查，不能为取输出重复写。
-根目录“AI 员工 · <公司名>”，公司档案与工作表按 references/specs 创建，不复制维护者文件。build_spec.py 仅离线渲染请求，无代码工具时直接读规格。Google 表格 POST /v4/spreadsheets 一次放入分页/表头/公式/时区，按真实 parents 移动；文档上传转换为 Google 文档。已有1.0表保留旧列，通过表头映射复用，旧“负责人确认”列仅历史不再作为预约状态条件；缺预约码列就自动增加，不重建、不删历史。
+根目录“AI 员工 · <公司名>”，公司档案与工作表按 references/specs 创建，不复制维护者文件。build_spec.py 仅离线渲染请求，无代码工具时直接读规格。Google表格按references/build_spec.py先POST分页/时区/命名范围，再按实际JSON字节≤65536分块写入表头和formulaValue公式，按真实parents移动并读回；文档上传转换为 Google 文档。已有1.0表保留旧列，通过表头映射复用，旧“负责人确认”列仅历史不再作为预约状态条件；缺预约码列就自动增加，不重建、不删历史。
 每次写入立即读回归属和关键字段。预约用称呼、场次、人数和预约码；聊天标识可空。append 返回的 updatedRange 是本次行定位依据，补偿前重读请求键与预约码，update_values 对该行所有业务单元格写空字符串，不用结构性删行、不可清除其他预约；补偿后重读释放并留事件。
 预约记录统一规则：读取完整相关分页并按表头映射，使用请求页现有九列（请求编号、创建时间、对话引用、称呼、预约日期时间、人数、状态、预约码、备注），不迁移或清空历史。状态新增取消事件、补偿事件、改约预留、改约提交，全部追加到同一请求页；备注用JSON保存intent、from、to、test。旧有效/已取消状态兼容，旧事件页的可定位取消/补偿也合并，不能把同一事实释放两次。唯一请求编号/同意图同动作去重；预约码全历史唯一，取消后不得复用。
 容量按事件折叠：有效预约和未提交改约预留占位；取消/补偿事件以原预约码+称呼释放一次，不按事件人数反复相减。改约预留引用from旧码；同场预留只占正增量，跨场占全人数。提交引用旧码与to新码，首个匹配且旧码仍有效的提交一次切换两码；重复或冲突提交不重复生效。原码有未决改约先续办，不同时派两次。若原码已取消、预留冲突或提交无效，只补偿未提交新预留；已提交先续办，绝不盲补偿已成功新预约。新场失败保留原预约。当前余位=max(容量-折叠占位,0)，未知值不是零；所有查询、写后核对、改约、汇报共用此算法，不能只SUMIF状态=有效。内部数据规则（严禁作为对客文案）：备注test=true的记录仍按普通流程计算容量，取消才释放，只从经营新增量等统计排除；绝不对客解释测试、备注或占位算法。
@@ -57,3 +57,5 @@ Produces: 核验过的文件或记录、预约码与业务记录；异常附明�
 写表开通按references/guest-write-approval-v078.md由老板在对话同意后设置服务审批并读回；精确规则仅为自选高级做法；普通operations继续固定本公司表格和岗位端点，不放宽all_operations，不加删除。
 
 公开第二代工作区以references/workspace-v2.md及cross-role-contract.md为唯一标准。owner在开通填同一profile_doc_id和0/1/4/5/7/8节：复盘覆盖与数据来源、X自身账号与同行、支柱配比、负责人和时区；已知资料自动填，缺项留待确认，不重复问已有答案。按specs复用唯一经营分析｜指标表（结果A:I）和建议表，知识库与巡检按同一spec建；不另建第一代档案或依赖私有技能。新岗位未开通只登记空资源，不加员工。只在五类人工关卡前问。
+
+老板通知和确认统一按references/owner-notifications.md：已核实可投递的Telegram优先；其他可用通知与“不用汇报”保留。汇报始终由本岗员工执行，沿用老板已有选择。
