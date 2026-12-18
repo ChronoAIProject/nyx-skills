@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-data-analyst
-  version: '1.9'
+  version: '1.10'
 service_slugs:
 - api-google-workspace
 optional_services: []

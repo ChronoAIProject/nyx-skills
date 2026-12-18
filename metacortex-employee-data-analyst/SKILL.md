@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-data-analyst
 description: 建立一位数据分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.9'
+version: '1.10'
 metadata:
   category: plain
   tag:
@@ -33,9 +33,9 @@ metadata:
    Uses: metacortex-nyxid-employee-setup
 4. **建好你的数据分析师** 自动建立一位数据分析师，准备报告表，按你关心的问题分析经营情况。
    Uses: metacortex-nyxid-employee-setup
-5. **当场试一试** 读取已有经营表，交出同一时间段的三项关键数字、变化原因和建议；同时说明数字来自哪里、缺哪些数据。
+5. **当场试一试** 由这位数据分析师读取已有经营表，交出同一时间段的三项关键数字、变化原因和建议，并说明数字来自哪里、缺哪些数据。
    Uses: metacortex-business-analysis-workflow
-6. **安排日常与汇报** 试用完成后，或你说“好了”后，接着问：你想什么时候、多久收到一次汇报？建议每天打烊后一次，直接回我“每天 21:00 发到这里”或“不用汇报”就行。按你的选择安排，先试发一份，确认你收到了、内容与实际记录一致，再告诉你下次汇报时间；不用汇报也照常工作。
+6. **安排日常与汇报** 试用完成后询问频率和汇报方式，各附一句可照抄回复。优先给已核实可投递的 Telegram，比如“每天21:00发到Telegram私聊1”，同时保留 NyxID 手机推送和“不用汇报”；没有可投递 Telegram 时建议“每天21:00 NyxID手机推送”。按你的选择安排，由数据分析师执行汇报；不用汇报也照常工作。
    Uses: metacortex-employee-routine-workflow · Asks you
 
 ## Needs and produces
