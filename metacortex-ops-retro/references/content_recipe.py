@@ -220,16 +220,17 @@ def producer_rules(sheet_id):
                     'majorDimension':exact('ROWS')}}}}
 
 
-def producer_x_rules(account_id):
-    """mc-test/catalog path is get_user_tweets, not nonexistent GET/tweets.
+def producer_x_rules(account_id,peer_ids=()):
+    """Public catalog path is get_user_tweets, not nonexistent GET/tweets.
 
     Owner resolves this operation name to the actual service endpoint ID. Only
     the already verified account timeline may be read; post IDs are filtered
-    to the publisher's real receipts by public_posts(). Peer priors reuse the
-    existing retrospective benchmark table, never broaden this account path.
+    to the publisher's real receipts by public_posts(). Peer priors read only the same profile's explicitly resolved peer IDs.
     """
     if not isinstance(account_id,str) or not re.fullmatch(r'[0-9]{1,32}',account_id):raise ValueError('original verified numeric X account ID required')
-    return {'get_user_tweets':{'path':{'id':{'type':'exact','value':account_id}},'query':{
+    ids=list(dict.fromkeys([account_id]+list(peer_ids)))
+    if len(ids)>100 or not all(isinstance(v,str) and re.fullmatch(r'[0-9]{1,32}',v) for v in ids):raise ValueError('native100 verified numeric account IDs required')
+    return {'get_user_tweets':{'path':{'id':{'type':'one_of','values':ids}},'query':{
         'max_results':{'required':True,'rule':{'type':'exact','value':'100'}},
         'tweet.fields':{'required':True,'rule':{'type':'exact','value':'public_metrics,created_at'}},
         'pagination_token':{'required':False,'rule':{'type':'max_length','value':512}}}}}

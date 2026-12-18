@@ -1,6 +1,6 @@
 # metacortex-ops-retro
 
-> 每周复盘现有岗位的真实表现，写Google周报和建议，并为内容团队生成自动适用的下周内容配方；流程建议仍由老板决定。
+> 读取本公司员工成果，生成Google周报、改进建议和每周内容配方；核心功能不依赖计算沙箱。
 
 ---
 
@@ -8,8 +8,8 @@
 
 Edits here are NOT propagated back. Submit changes on Ornn.
 
-- Latest version: `1.6`
-- Last synced: `2026-12-18T12:00:40.453Z`
+- Latest version: `1.8`
+- Last synced: `2026-12-18T13:05:10.361Z`
 
 ## Install
 

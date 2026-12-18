@@ -1887,7 +1887,7 @@
       "name": "metacortex-employee-knowledge-maintainer",
       "source": "./metacortex-employee-knowledge-maintainer",
       "description": "维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。",
-      "version": "1.0",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1947,7 +1947,7 @@
       "name": "metacortex-kb-maintenance-workflow",
       "source": "./metacortex-kb-maintenance-workflow",
       "description": "维护本公司Google知识页和FAQ，按来源核实变化并记录巡检；供内容与复盘读取。",
-      "version": "1.0",
+      "version": "1.1",
       "keywords": [
         "ai-employee",
         "workflow"
@@ -1987,7 +1987,7 @@
       "name": "metacortex-ops-retro",
       "source": "./metacortex-ops-retro",
       "description": "读取本公司员工成果，生成Google周报、改进建议和每周内容配方；核心功能不依赖计算沙箱。",
-      "version": "1.7",
+      "version": "1.8",
       "keywords": [
         "ai-employee",
         "workflow"
