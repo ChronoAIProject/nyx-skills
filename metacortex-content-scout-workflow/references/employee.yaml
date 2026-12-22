@@ -11,7 +11,7 @@ spawn:
   task: null
 attach:
 - name: metacortex-employee-content-scout
-  version: '1.44'
+  version: '1.45'
 service_slugs:
 - api-google-workspace
 - api-tavily
@@ -48,8 +48,8 @@ operation_intent:
   - drive_get_file
   api-tavily:
   - search
-  twitterapi.io:
-  - search
+  ScrapeCreators:
+  - GET /v1/twitter/search/posts
 write_approval:
   stage: before-create
   consent: owner-chat
@@ -165,7 +165,7 @@ continuation:
 first_role: scheduled-state-worker
 outward: results-and-next-action
 optional_services:
-- twitterapi.io
+- ScrapeCreators
 rehearsal:
   supported: true
   runtime_field: 运行模式与编号
