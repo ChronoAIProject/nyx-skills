@@ -90,9 +90,9 @@
     {
       "role": "brand-watch",
       "root": "metacortex-employee-brand-watch",
-      "version": "1.9",
+      "version": "1.10",
       "skillId": "28c452d6-1e93-41f5-a82d-17e0b83b6f89",
-      "sha256": "a2858e13d1965a57cc06c32a46f3e2c2190510215b7546e2a265b089ad2784d3",
+      "sha256": "705189e36d1d8f35dc5413274a5949e2269b0c2c08d2f9638da919d091edf406",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [

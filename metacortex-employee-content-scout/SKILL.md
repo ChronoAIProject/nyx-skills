@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-content-scout
 description: 建立一位情报员，只搜集和核对公开线索，自动交接成果并按你的选择汇报。
-version: '1.44'
+version: '1.45'
 metadata:
   category: plain
   tag:
@@ -11,7 +11,7 @@ metadata:
   - metacortex-employee-goal-intake@1.9
   - metacortex-company-facts-workflow@1.9
   - metacortex-content-team-setup@1.44
-  - metacortex-content-scout-workflow@1.44
+  - metacortex-content-scout-workflow@1.45
 ---
 
 ## Overview
