@@ -1,7 +1,7 @@
 ---
 name: metacortex-team-content-full
 description: 完整内容团队：情报员、选题员、写手、事实审稿、语气审稿、配图工作室、发布员、内容账房，必须配图，按规则自动工作并按你的选择汇报。
-version: '1.44'
+version: '1.45'
 metadata:
   category: plain
   tag:

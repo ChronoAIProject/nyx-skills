@@ -12,7 +12,7 @@
     {
       "role": "scout",
       "root": "metacortex-employee-content-scout",
-      "version": "1.44",
+      "version": "1.45",
       "agentId": "<resolved-at-onboarding>",
       "independentRoot": true,
       "closure": [
@@ -28,7 +28,7 @@
       ],
       "closureCount": 9,
       "skillId": "523e6151-9419-4261-ba82-4e7daaa84efe",
-      "sha256": "745103a2d466cb82765376174b14da613802e42564a1161b47285f44b7725e61"
+      "sha256": "75698bf7c9cc501e7dbbb6de465721ecead447c6997b90b6fcdbb3ca2454d9d5"
     },
     {
       "role": "planner",
