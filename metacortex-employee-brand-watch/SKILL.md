@@ -1,7 +1,7 @@
 ---
 name: metacortex-employee-brand-watch
 description: 建立一位舆情分析师，规则内工作自动完成，汇报时间由老板选择；只在必要关卡询问老板。
-version: '1.9'
+version: '1.10'
 metadata:
   category: plain
   tag:
@@ -12,7 +12,7 @@ metadata:
   - metacortex-company-facts-workflow@1.9
   - metacortex-nyxid-employee-setup@1.9
   - metacortex-employee-routine-workflow@1.9
-  - metacortex-brand-listening-workflow@1.9
+  - metacortex-brand-listening-workflow@1.10
 ---
 
 ## Overview
@@ -21,7 +21,7 @@ metadata:
 
 不适合监控私信或让员工代公司公开回应危机。没有找到讨论时，会说明查了什么、还有哪里没查到；危机、法律、安全或负面舆情的公开回应交你决定，整理发现和提出建议自动完成。
 
-请准备品牌关键词、关注时间范围、Google 和 Tavily 账号；需要查看 X 公开讨论时可另接 twitterapi.io。开通会整理公司资料、建立监测记录和一位舆情分析师。员工每天工作会持续消耗 NyxID 额度。
+请准备品牌关键词、关注时间范围、Google 和 Tavily 账号；需要查看 X 公开讨论时可另接 ScrapeCreators。开通会整理公司资料、建立监测记录和一位舆情分析师。员工每天工作会持续消耗 NyxID 额度。
 
 ## Approach
 
@@ -29,7 +29,7 @@ metadata:
    Uses: metacortex-employee-goal-intake · Asks you
 2. **整理公司资料** 整理你自己 Google Drive 里的品牌介绍、常见误解和需要关注的问题。
    Uses: metacortex-company-facts-workflow
-3. **连接所需账号** 连接 Google 监测记录、Tavily 公开搜索；如需查看 X 公开讨论，再连接 twitterapi.io。已有账号直接沿用，缺少授权时请你操作。
+3. **连接所需账号** 连接 Google 监测记录、Tavily 公开搜索；如需查看 X 公开讨论，再连接 ScrapeCreators。已有账号直接沿用，缺少授权时请你操作。
    Uses: metacortex-nyxid-employee-setup
 4. **建好你的舆情分析师** 自动建立一位舆情分析师，准备监测记录，按你的关键词持续查看公开讨论。
    Uses: metacortex-nyxid-employee-setup
@@ -40,7 +40,7 @@ metadata:
 
 ## Needs and produces
 
-Needs: 品牌关键词、时间窗口、Google、Tavily及可选twitterapi.io。
+Needs: 品牌关键词、时间窗口、Google、Tavily及可选ScrapeCreators。
 Produces: 来源简报、内部预警、覆盖缺口和日常监测安排。
 
 ## Details
